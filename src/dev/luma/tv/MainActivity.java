@@ -1564,7 +1564,8 @@ public final class MainActivity extends Activity {
         FrameLayout o=openOverlay(0xA6000000);
         FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(460),px(238));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
-        panel.addView(text("Allow Luma to install updates",22,Color.WHITE,"sans-serif-medium"),pos(412,30,24,26));
+        TextView head=text("Allow Luma to install updates",22,Color.WHITE,"sans-serif-medium");head.setMaxLines(1); // longer in other languages: it shrinks to one line
+        head.setAutoSizeTextTypeUniformWithConfiguration(px(14),px(22),1,android.util.TypedValue.COMPLEX_UNIT_PX);panel.addView(head,pos(412,30,24,26));
         TextView body=text("Android asks once. In Settings → Apps → Security & restrictions → Unknown sources, turn on Luma TV, then come back: the update continues by itself.",14,0xC7FFFFFF,"sans-serif");
         body.setSingleLine(false);body.setLineSpacing(px(5),1);panel.addView(body,pos(412,100,24,68));
         LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.HORIZONTAL);panel.addView(list,pos(412,42,24,174));
