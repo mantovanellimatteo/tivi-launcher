@@ -157,7 +157,7 @@ final class UpNextWidget extends Widget {
         Context c=getContext();
         FrameLayout cell=new FrameLayout(c);cell.setClipChildren(false);
         FrameLayout face=new FrameLayout(c);face.setClipToOutline(true);face.setElevation(px(2));
-        GradientDrawable bg=round(item.allow?(light()?0x14000000:0x1AFFFFFF):0xFF1C1C1E,12);face.setBackground(bg);
+        GradientDrawable bg=round(item.allow?(light()?0x14000000:0x1AFFFFFF):0xFF1C1C1E,16);face.setBackground(bg);
         cell.addView(face,pos(cardW,cardH,0,0));
         if(item.allow){
             Glyph g=new Glyph(c).kind("tv").color(ink(0xD9));face.addView(g,pos(30,30,(cardW-30)/2,cardH/2-24));
@@ -170,11 +170,11 @@ final class UpNextWidget extends Widget {
             if(item.art!=null)loadPoster(item.art,poster,art);
             View shade=new View(c);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x00000000,0x8C000000}));face.addView(shade,new LayoutParams(-1,-1));
             if(item.progress>0){
-                View track=new View(c);track.setBackground(round(0x59FFFFFF,1.5f));face.addView(track,pos(cardW-20,3,10,cardH-10));
-                View fill=new View(c);fill.setBackground(round(Color.WHITE,1.5f));face.addView(fill,pos((cardW-20)*item.progress,3,10,cardH-10));
+                View track=new View(c);track.setBackground(round(0x40FFFFFF,2));face.addView(track,pos(cardW-20,4,10,cardH-12));
+                View fill=new View(c);fill.setBackground(round(Theme.now.primary,2));face.addView(fill,pos((cardW-20)*item.progress,4,10,cardH-12));
             }
         }
-        GradientDrawable rim=round(Color.TRANSPARENT,12);rim.setStroke(px(1.2f),0xF0FFFFFF);rim.setAlpha(0);face.setForeground(rim);
+        GradientDrawable rim=round(Color.TRANSPARENT,16);rim.setStroke(px(3),focusFill());rim.setAlpha(0);face.setForeground(rim);
         TextView title=text(L.v(item.title),13,ink(0xF2),"sans-serif-medium");cell.addView(title,pos(cardW,17,1,cardH+9));
         TextView line=text(item.line==null?"":item.line,11.5f,ink(0x99),"sans-serif");cell.addView(line,pos(cardW,15,1,cardH+28));cell.setTag(line);
         face.setPivotX(px(cardW/2));face.setPivotY(px(cardH/2));
@@ -184,7 +184,7 @@ final class UpNextWidget extends Widget {
             if(motion()){face.animate().scaleX(s).scaleY(s).translationY(f?-px(2):0).setDuration(f?460:300).setInterpolator(f?spring:ease).start();
                 title.animate().translationY(f?px(5):0).setDuration(300).setInterpolator(ease).start();line.animate().translationY(f?px(5):0).setDuration(300).setInterpolator(ease).start();}
             else{face.setScaleX(s);face.setScaleY(s);}
-            face.setElevation(px(f?14:2));rim.setAlpha(f?220:0);cell.setTranslationZ(px(f?20:0));
+            face.setElevation(px(f?14:2));rim.setAlpha(f?255:0);cell.setTranslationZ(px(f?20:0));
             if(f){host.hero("upnext:"+item.key,item.title,item.detail);host.step(slot);}
         });
         cell.setOnClickListener(v->{host.open();press(face,1.08f);open(item);});
@@ -219,7 +219,7 @@ final class UpNextWidget extends Widget {
             if(result!=null)view.post(()->{posters.put(link,result);view.setImageBitmap(result);view.setAlpha(0f);view.animate().alpha(1).setDuration(motion()?320:0).withEndAction(()->{if(fallback!=null)fallback.setVisibility(INVISIBLE);}).start();});
         });
     }
-    private static byte[] read(Context context,String link)throws Exception{
+    static byte[] read(Context context,String link)throws Exception{
         InputStream in;
         if(link.startsWith("res:")){try(InputStream s=context.getResources().openRawResource(Integer.parseInt(link.substring(4)));java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){byte[] buf=new byte[65536];int n;while((n=s.read(buf))>0)out.write(buf,0,n);return out.toByteArray();}}
         if(link.startsWith("http://")||link.startsWith("https://")){HttpURLConnection c=(HttpURLConnection)new URL(link).openConnection();c.setConnectTimeout(6000);c.setReadTimeout(8000);in=c.getInputStream();}

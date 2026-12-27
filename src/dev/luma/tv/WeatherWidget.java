@@ -49,8 +49,8 @@ final class WeatherWidget extends Widget {
         if(value&&!was)post(tick);
     }
     private void paintFocus(){
-        GradientDrawable bg=round(focused?(light()?0xF2FFFFFF:0x38FFFFFF):(light()?0x8CFFFFFF:0x1FFFFFFF),22);
-        bg.setStroke(Math.max(1,px(focused?1.2f:.8f)),focused?(light()?0x33000000:0xB3FFFFFF):(light()?0x14000000:0x1FFFFFFF));setBackground(bg);
+        GradientDrawable bg=round(focused&&!Theme.plain?(light()?0xF2FFFFFF:0x38FFFFFF):Theme.card(light()),24);
+        bg.setStroke(Math.max(1,px(focused?3:.8f)),focused?focusFill():Theme.edge(light()));setBackground(bg);
         animate().cancel();float s=focused?1.04f:1;
         // A modest shadow: the card is large, and its shadow is drawn every frame.
         if(motion())animate().scaleX(s).scaleY(s).translationY(focused?-px(3):0).setDuration(focused?460:300).setInterpolator(focused?spring:ease).start();else{setScaleX(s);setScaleY(s);}
@@ -61,14 +61,31 @@ final class WeatherWidget extends Widget {
     String city(){Places.Place p=place();return p==null?Daylight.city():p.name;}
     static boolean fahrenheit(android.content.SharedPreferences prefs,Places.Place place){
         String unit=prefs.getString("temp_unit","auto");if(!unit.equals("auto"))return unit.equals("f");
-        if(Promo.on)return true;
+        if(Promo.on)return Locale.getDefault().getLanguage().equals("en"); // a film speaks its viewers' degrees
         if(place!=null&&!place.country.isEmpty())return Arrays.asList("US","PR","GU","VI","AS","MP","LR","FM","MH","PW","BS","BZ","KY").contains(place.country);
         // By the TV's time zone, not its language: many TVs outside the US run in US English.
         String zone=TimeZone.getDefault().getID();
         if(zone.startsWith("US/")||zone.equals("Pacific/Honolulu")||zone.startsWith("America/Indiana/")||zone.startsWith("America/Kentucky/")||zone.startsWith("America/North_Dakota/"))return true;
         return zone.startsWith("America/")&&Arrays.asList("New_York","Chicago","Denver","Los_Angeles","Phoenix","Anchorage","Adak","Boise","Detroit","Juneau","Menominee","Metlakatla","Nome","Sitka","Yakutat").contains(zone.substring(8));
     }
-    private String key(Places.Place p){return (p==null?"?":String.format(Locale.US,"%.2f,%.2f",p.lat,p.lon))+(fahrenheit(host.prefs(),p)?"F":"C");}
+    private String key(Places.Place p){return key(host.prefs(),p);}
+    static String key(android.content.SharedPreferences prefs,Places.Place p){return (p==null?"?":String.format(Locale.US,"%.2f,%.2f",p.lat,p.lon))+(fahrenheit(prefs,p)?"F":"C");}
+    /** The forecast from Open-Meteo, or null. Blocks. */
+    private static JSONObject ask(Places.Place place,String key){
+        try{
+                String url=String.format(Locale.US,"https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,is_day"
+                    +"&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6&forecast_hours=6%s",
+                    place.lat,place.lon,key.endsWith("F")?"&temperature_unit=fahrenheit":"");
+                JSONObject result=new JSONObject(Places.get(url));
+                return result.has("current")?result:null;
+            }catch(Exception e){Diag.warn("Weather","forecast failed: "+e.getClass().getSimpleName());return null;} // not the message: it holds the location
+    }
+    /** For the screensaver: refreshes the forecast Home keeps, when it is due. Blocks; null when nothing is new. */
+    static JSONObject fetch(Context context,android.content.SharedPreferences prefs,boolean force){
+        Places.locate(prefs);Places.Place place=Places.current(context,prefs);if(place==null)return null;String key=key(prefs,place);
+        if(!force&&key.equals(prefs.getString("weather_key",""))&&System.currentTimeMillis()-prefs.getLong("weather_at",0)<FRESH)return null;
+        JSONObject o=ask(place,key);if(o!=null)prefs.edit().putString("weather_json",o.toString()).putLong("weather_at",System.currentTimeMillis()).putString("weather_key",key).apply();return o;
+    }
     void load(boolean force){
         long at=host.prefs().getLong("weather_at",0);
         if(loading||!force&&data!=null&&System.currentTimeMillis()-at<FRESH&&(Promo.on||!Places.due(host.prefs())))return;
@@ -76,15 +93,7 @@ final class WeatherWidget extends Widget {
         WidgetBoard.IO.execute(()->{
             if(!Promo.on)Places.locate(host.prefs()); // the automatic city first, at most twice a day
             final Places.Place place=place();final String key=key(place);
-            JSONObject result=null;
-            if(place!=null)try{
-                String url=String.format(Locale.US,"https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,is_day"
-                    +"&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6&forecast_hours=6%s",
-                    place.lat,place.lon,key.endsWith("F")?"&temperature_unit=fahrenheit":"");
-                result=new JSONObject(Places.get(url));
-                if(!result.has("current"))result=null;
-            }catch(Exception e){Diag.warn("Weather","forecast failed: "+e.getClass().getSimpleName());} // not the message: it holds the location
-            final JSONObject done=result;
+            final JSONObject done=place==null?null:ask(place,key);
             post(()->{loading=false;
                 if(place==null){showError("Set the TV's time zone to see the weather");return;}
                 if(done!=null){host.prefs().edit().putString("weather_json",done.toString()).putLong("weather_at",System.currentTimeMillis()).putString("weather_key",key).apply();data=done;city.setText(place.name);fill();if(focused)heroNow();}

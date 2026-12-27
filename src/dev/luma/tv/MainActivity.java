@@ -25,7 +25,7 @@ public final class MainActivity extends Activity {
     private final ExecutorService appLoader = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ArrayList<App> apps = new ArrayList<>();
-    private final ArrayList<View> tabs = new ArrayList<>();
+    private final ArrayList<NavBar.Tab> tabs = new ArrayList<>();
     private final ArrayList<Tile> tiles = new ArrayList<>();
     private SharedPreferences prefs;
     private HomeArtCache homeArt;
@@ -54,7 +54,7 @@ public final class MainActivity extends Activity {
     private boolean light;
     private Daylight daylight;
     private final Runnable daylightTick=this::syncDaylight;
-    private FrameLayout tabBar;
+    private NavBar tabBar;
     /** House Control TV is installed and enabled: only then does Home show the scenes and the 3D home. */
     private boolean house;
     /** Home pages of widgets chosen in Settings (WidgetBoard); homePage is the page shown, kept across rebuilds. */
@@ -115,20 +115,15 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         sonic=new SonicFeedback(this);
         daylight=new Daylight(this);
-        // 2.2 introduced Silver, light by day and dark after sunset, as the default wallpaper; 2.8 makes Rose Gold the
-        // default, once: it is warmer by day and a sunset colour at night instead of near-black. Silver stays a choice.
-        if(!prefs.getBoolean("silver_default",false))prefs.edit().putInt("wallpaper",ROSE_GOLD).putBoolean("silver_default",true).putBoolean("rose_default",true).apply();
-        if(!prefs.getBoolean("rose_default",false)){
-            SharedPreferences.Editor e=prefs.edit().putBoolean("rose_default",true);
-            if(prefs.getInt("wallpaper",SILVER)==SILVER)e.putInt("wallpaper",ROSE_GOLD);
-            e.apply();
-        }
+        // The theme's own background is the default, set once for a TV that ran the launcher before it had themes.
+        if(!prefs.getBoolean("tivi_default",false))prefs.edit().putInt("wallpaper",TIVI).putBoolean("tivi_default",true).apply();
         migrateHolidayWallpaper();
         house=houseInstalled();
-        light=pale(variant(homeStyle()));
+        syncLook();
         IntentFilter filter=new IntentFilter();filter.addAction(Intent.ACTION_PACKAGE_ADDED);filter.addAction(Intent.ACTION_PACKAGE_REMOVED);filter.addAction(Intent.ACTION_PACKAGE_CHANGED);filter.addDataScheme("package");
         registerReceiver(packages,filter);
         updater=Updater.get(this);
+        suite=Suite.get(this);suite.listener=suiteListener;
         createShell();
         // Back from Settings → Language: the page reopens on the row, now in the new language.
         if(state!=null&&state.getBoolean("luma.language")){showPage("settings",false);controlsFocus(uiLanguageRow);}
@@ -150,6 +145,10 @@ public final class MainActivity extends Activity {
         if(loaded && page.equals("home")){selectedPackage=firstFavorite();showGreeting();root.post(()->{holdGreeting=true;focusFirst();});}
         if(loaded)refreshUsage(true);
         syncHouse();
+        if(suiteLate)applySuite();
+        // A moment later, so that waking TiVì never competes with Home coming back.
+        handler.removeCallbacks(suiteTick);handler.postDelayed(suiteTick,1500);
+        used();
         updater.resumeIfAllowed();
         // A sunrise or sunset that passed while an app was open switches a moment after Home returns, once that
         // app has given back its GPU memory: switching at once could fail to allocate (EGL_BAD_ALLOC) on this stick.
@@ -161,6 +160,41 @@ public final class MainActivity extends Activity {
         if(page.equals("settings")&&overlay==null&&remoteAccess!=RemoteControl.enabled(this)){View f=getCurrentFocus();int row=f!=null&&content.getTag() instanceof ArrayList?((ArrayList<?>)content.getTag()).indexOf(f):-1;showPage("settings",row<0);if(row>=0)controlsFocus(row);}
         else if(page.equals("home"))syncRemoteBadge();
     }
+    /* ---------- TiVì (Suite) and the screensaver ---------- */
+    private Suite suite;
+    /** Something new from TiVì or another TV waits for Home to be in front with no dialog open. */
+    private boolean suiteLate;
+    private final Runnable suiteTick=new Runnable(){public void run(){if(!started)return;suite.refresh();handler.postDelayed(this,Suite.PULL);}};
+    private final Suite.Listener suiteListener=new Suite.Listener(){
+        public void suiteChanged(boolean look){suiteLate=true;if(started&&overlay==null&&!sceneTransition)applySuite();}
+        public void channelsChanged(){if(started&&board!=null)board.refresh();}
+    };
+    private void applySuite(){
+        suiteLate=false;syncLook();wallpaper.repaint();
+        View f=getCurrentFocus();int row=page.equals("settings")&&f!=null&&content.getTag() instanceof ArrayList?((ArrayList<?>)content.getTag()).indexOf(f):-1;
+        boolean bar=focusedTab()>=0;
+        showPage(page,row<0&&!bar);if(row>=0)controlsFocus(row);
+        saveHomeArt();used();
+    }
+    private Saver saver;private int saverKey=-1;
+    private final Runnable saverTick=()->{if(started&&saver==null&&hasWindowFocus()&&!sceneTransition&&!Voice.get(this).listening())showSaver();};
+    /** The remote was used: the minutes start again. */
+    private void used(){handler.removeCallbacks(saverTick);int m=Saver.minutes(prefs);if(started&&m>0)handler.postDelayed(saverTick,m*60000L);}
+    private void showSaver(){
+        if(saver!=null)return;saver=new Saver(this);saver.setTranslationZ(px(200));root.addView(saver,new FrameLayout.LayoutParams(-1,-1));saver.start();
+        // Covered, Home stops drawing: its widgets, snow and moving wallpaper rest.
+        if(board!=null)board.setActive(false);if(houseWidgets!=null)houseWidgets.setActive(false);wallpaper.pauseAmbient();syncSnowfall();
+    }
+    private void hideSaver(){
+        if(saver==null)return;Saver s=saver;saver=null;s.stop();root.removeView(s);
+        if(!started)return;
+        if(board!=null){board.setActive(true);board.refresh();}if(houseWidgets!=null)houseWidgets.setActive(board==null||board.onHouse());wallpaper.syncAmbient();syncSnowfall();used();
+    }
+    @Override public boolean dispatchTouchEvent(MotionEvent e){used();if(saver!=null){if(e.getActionMasked()==MotionEvent.ACTION_DOWN)hideSaver();return true;}return super.dispatchTouchEvent(e);}
+    /** The TV's own screensaver is this one. */
+    private boolean saverIsTv(){try{String c=Settings.Secure.getString(getContentResolver(),"screensaver_components");return c!=null&&c.startsWith(getPackageName()+"/");}catch(RuntimeException e){return false;}}
+    private void tvSaver(){try{startActivity(new Intent(Settings.ACTION_DREAM_SETTINGS));}catch(RuntimeException e){Lang.toast(this,"This can't be opened on this TV.");}}
+
     /* ---------- Memory while Home is out of sight ---------- */
     private boolean stopped;
     private final Runnable releaseScenery=()->{if(stopped&&wallpaper!=null)wallpaper.release();};
@@ -182,13 +216,13 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
-        super.onPause(); Voice.get(this).homeClosing(this); if(houseWidgets!=null)houseWidgets.setActive(false); if(board!=null)board.setActive(false); started = false; handler.removeCallbacks(clockTick); handler.removeCallbacks(daylightTick);
+        super.onPause(); hideSaver(); handler.removeCallbacks(saverTick); handler.removeCallbacks(suiteTick); Voice.get(this).homeClosing(this); if(houseWidgets!=null)houseWidgets.setActive(false); if(board!=null)board.setActive(false); started = false; handler.removeCallbacks(clockTick); handler.removeCallbacks(daylightTick);
         if(!sceneTransition&&revealed){content.animate().cancel();content.setAlpha(1);}
         for(Tile tile:tiles) tile.movement.snap();
         wallpaper.pauseAmbient();wallpaper.rest();syncSnowfall();
     }
     @Override public void onWindowFocusChanged(boolean focused) { super.onWindowFocusChanged(focused);if(wallpaper!=null)wallpaper.syncAmbient();syncSnowfall(); }
-    @Override protected void onDestroy() { if(updater!=null)updater.unlisten(updateListener); try{unregisterReceiver(packages);}catch(IllegalArgumentException ignored){} if(wallpaper!=null){wallpaper.pauseAmbient();wallpaper.surfaceThread.quitSafely();}super.onDestroy(); handler.removeCallbacksAndMessages(null); loader.shutdownNow();appLoader.shutdownNow(); if(sonic!=null)sonic.release(); }
+    @Override protected void onDestroy() { if(suite!=null&&suite.listener==suiteListener)suite.listener=null; if(updater!=null)updater.unlisten(updateListener); try{unregisterReceiver(packages);}catch(IllegalArgumentException ignored){} if(wallpaper!=null){wallpaper.pauseAmbient();wallpaper.surfaceThread.quitSafely();}super.onDestroy(); handler.removeCallbacksAndMessages(null); loader.shutdownNow();appLoader.shutdownNow(); if(sonic!=null)sonic.release(); }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         String date=intent.getStringExtra("luma.date");
@@ -221,6 +255,10 @@ public final class MainActivity extends Activity {
     /** The remote's mic button talks to Luma (unless Settings → Voice gives it back to Google), and Back while Luma
      *  listens stops listening. In other apps the accessibility service does the same. */
     @Override public boolean dispatchKeyEvent(KeyEvent e){
+        used();
+        // The key that ends the screensaver does nothing else, its release included.
+        if(saver!=null&&e.getAction()==KeyEvent.ACTION_DOWN){saverKey=e.getKeyCode();hideSaver();return true;}
+        if(saverKey==e.getKeyCode()){if(e.getAction()==KeyEvent.ACTION_UP){saverKey=-1;return true;}if(e.getRepeatCount()>0)return true;saverKey=-1;}
         int key=e.getKeyCode();Voice voice=Voice.get(this);
         if(Voice.micKey(key)&&voice.ownsMic()){if(e.getAction()==KeyEvent.ACTION_DOWN&&e.getRepeatCount()==0)voice.toggle();return true;}
         if(key==KeyEvent.KEYCODE_BACK&&voice.listening()){if(e.getAction()==KeyEvent.ACTION_UP)voice.cancel();return true;}
@@ -369,8 +407,8 @@ public final class MainActivity extends Activity {
     private void syncSnowfall(){
         if(wallpaper==null)return;
         HolidayArt art=holidayArt(wallpaper.requestedStyle);
-        boolean show=started&&snowFalling()&&art!=null&&art.snow!=SNOW_NONE&&(holidayPicking||(!page.equals("settings")&&overlay==null));
-        float sky=started&&art!=null&&art.snow!=SNOW_NONE&&(holidayPicking||(!page.equals("settings")&&overlay==null))?fireworks():-1;
+        boolean show=started&&saver==null&&snowFalling()&&art!=null&&art.snow!=SNOW_NONE&&(holidayPicking||(!page.equals("settings")&&overlay==null));
+        float sky=started&&saver==null&&art!=null&&art.snow!=SNOW_NONE&&(holidayPicking||(!page.equals("settings")&&overlay==null))?fireworks():-1;
         wallpaper.setSnow(show,sky,(show||sky>=0)&&hasWindowFocus()&&motion());
     }
     private boolean revealed;
@@ -384,7 +422,7 @@ public final class MainActivity extends Activity {
         TextView view = Lang.text(this);
         view.setText(value); view.setTextColor(color);
         view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size));
-        view.setTypeface(Typeface.create(family, Typeface.NORMAL));
+        view.setTypeface(size>=19&&family.equals("sans-serif-medium")?Typeface.create("sans-serif",Typeface.BOLD):Typeface.create(family, Typeface.NORMAL)); // titles are bold, as in TiVì
         view.setIncludeFontPadding(false);
         return view;
     }
@@ -396,9 +434,9 @@ public final class MainActivity extends Activity {
         GradientDrawable gd = new GradientDrawable(); gd.setColor(color); gd.setCornerRadius(px(radius)); return gd;
     }
     /** Text and glyph colour with the given alpha: near-black on a pale wallpaper, white elsewhere. */
-    private int ink(int alpha){return (alpha<<24)|(light?0x1D1D1F:0xFFFFFF);}
-    /** Unfocused glass: frosted white on a pale wallpaper, a faint white veil on dark ones. */
-    private int glass(){return light?0x8CFFFFFF:0x1FFFFFFF;}
+    private int ink(int alpha){return Theme.ink(light,alpha);}
+    /** Unfocused cards: the theme's surface, or on a photo frosted white or a faint white veil. */
+    private int glass(){return Theme.card(light);}
     private void shadow(TextView t,float radius){if(light)t.setShadowLayer(0,0,0,0);else t.setShadowLayer(px(radius),0,px(1),0x55000000);}
     /** Test builds before 2.6 listed the holiday pictures among the everyday wallpapers (indices 8–19). A TV that
      *  chose one keeps it: it becomes Christmas mode's picture, and the everyday wallpaper returns to the default. Pictures
@@ -413,7 +451,7 @@ public final class MainActivity extends Activity {
         prefs.edit().putInt("migrated_wallpaper",saved).putInt("wallpaper",ROSE_GOLD).putBoolean(CHRISTMAS_MODE,true).putInt(HOLIDAY_WALLPAPER,holiday).apply();
     }
     /** The everyday wallpaper chosen in Settings → Wallpaper. */
-    private int wallpaperStyle(){return Math.max(0,Math.min(WALLPAPERS.length-1,prefs.getInt("wallpaper",ROSE_GOLD)));}
+    private int wallpaperStyle(){return Math.max(0,Math.min(WALLPAPERS.length-1,prefs.getInt("wallpaper",TIVI)));}
     /** What Home shows now: the everyday wallpaper, or in Christmas mode the holiday one. */
     private int homeStyle(){return christmasMode()?holidayStyle():wallpaperStyle();}
     /** Settings → Holiday wallpaper: a picture, or AUTOMATIC (-1). */
@@ -444,6 +482,9 @@ public final class MainActivity extends Activity {
     /** QA: am start -n dev.luma.tv/.MainActivity --es luma.daylight day|night|auto previews either look (not saved). */
     private String daylightOverride="auto";
     private boolean isDay(){return daylightOverride.equals("auto")?daylight.isDay(System.currentTimeMillis()):daylightOverride.equals("day");}
+    /** The background Home shows is pale and needs dark text. */
+    private boolean paleNow(){int v=variant(homeStyle());return v==TIVI?Theme.now.light:pale(v);}
+    private void syncLook(){Theme.now=Theme.ALL[Theme.index(prefs.getString(Theme.KEY,""))];Theme.plain=homeStyle()==TIVI;light=paleNow();}
     private static boolean pale(int variant){return variant==SILVER||variant==ROSE_GOLD;}
     /** Follows sunrise and sunset: switches Silver's and Rose Gold's picture and, with it, the colours of the page. */
     private void syncDaylight(){
@@ -454,7 +495,7 @@ public final class MainActivity extends Activity {
         handler.postDelayed(daylightTick,Math.max(30000,Math.min(3600000,daylight.nextChange(now)-now+2000)));
         if(overlay!=null)return; // the wallpaper picker previews freely; the theme follows once it closes
         wallpaper.update();
-        boolean next=pale(variant(homeStyle()));
+        boolean next=paleNow();
         if(next==light)return;
         if(!motion()||sceneTransition){showPage(page,true);return;}
         content.animate().cancel();
@@ -464,9 +505,9 @@ public final class MainActivity extends Activity {
     }
     /** Colours of the parts that stay across pages: tab bar, clock and the settings scrim. */
     private void paintChrome(){
-        if(tabBar!=null)tabBar.setBackground(shape(light?0x47FFFFFF:0x1FFFFFFF,22));
+        if(tabBar!=null)tabBar.theme();
         if(clock!=null){clock.setTextColor(ink(0xF2));shadow(clock,6);}
-        if(sceneryShade!=null)sceneryShade.setBackgroundColor(light?0x73F2F2F5:0x80000000);
+        if(sceneryShade!=null)sceneryShade.setBackgroundColor(Theme.plain?0:light?0x73F2F2F5:0x80000000);
     }
 
     private void createShell() {
@@ -478,22 +519,21 @@ public final class MainActivity extends Activity {
         // No wordmark: the page opens with the greeting, as on tvOS.
         brand = text("luma", 23, Color.WHITE, "sans-serif-medium"); brand.setVisibility(View.GONE);
         root.addView(brand, pos(120, 32, 48, 29));
-        LinearLayout navigation = new LinearLayout(this); navigation.setGravity(Gravity.CENTER);
         String[] titles = {"Home", "Apps", "Settings"};
         String[] pages = {"home", "apps", "settings"};
+        int[] icons = {R.drawable.nav_home, R.drawable.nav_apps, R.drawable.nav_settings};
         for (int i=0;i<titles.length;i++) {
             final int index=i;
-            TextView tab = text(titles[i], 14, 0xB3FFFFFF, "sans-serif-medium");
-            tab.setPadding(px(17), px(9), px(17), px(9)); tab.setGravity(Gravity.CENTER);
-            tab.setFocusable(true); tab.setFocusableInTouchMode(true); tab.setSoundEffectsEnabled(false);
+            NavBar.Tab tab = new NavBar.Tab(this, icons[i], L.t(titles[i]), unit);
             tab.setOnClickListener(v -> { sound(); showPage(pages[index], true); });
-            // One pill slides between tabs; leaving the bar it settles, translucent, on the current page.
+            // One capsule slides between the pages; leaving the bar it settles, translucent, on the current one.
             tab.setOnFocusChangeListener((v, focus) -> { if(focus) moveTabIndicator(true); else tab.post(()->{ if(focusedTab()<0)moveTabIndicator(true); }); });
             tab.setOnKeyListener((v,key,e) -> {
-                // The bar is centred with a translation, which focus search doesn't see: Left from the first tab
-                // reaches Home's Update button in the corner explicitly.
-                if (e.getAction()==KeyEvent.ACTION_DOWN && L.mirror(key)==KeyEvent.KEYCODE_DPAD_LEFT && updatePill!=null && updatePill.isAttachedToWindow() && firstVisibleTab()==index) { updatePill.requestFocus(); return true; }
-                if (e.getAction()==KeyEvent.ACTION_DOWN && key==KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (e.getAction()!=KeyEvent.ACTION_DOWN) return false;
+                int side=L.mirror(key)==KeyEvent.KEYCODE_DPAD_LEFT?-1:L.mirror(key)==KeyEvent.KEYCODE_DPAD_RIGHT?1:0;
+                // Home's Update button sits between the pages and Settings.
+                if (side!=0) { View next=besideTab(index,side); if(next!=null) next.requestFocus(); return true; }
+                if (key==KeyEvent.KEYCODE_DPAD_DOWN) {
                     if(minimalHome()&&pages[index].equals(page)){focusFirst();return true;}
                     View widget=index==0&&board!=null?board.first():null;
                     if (!page.equals(pages[index])) showPage(pages[index], true); else if(widget!=null)widget.requestFocus();else focusFirst();
@@ -501,21 +541,12 @@ public final class MainActivity extends Activity {
                 }
                 return false;
             });
-            tabs.add(tab); navigation.addView(tab, new LinearLayout.LayoutParams(-2, px(36)));
+            tabs.add(tab);
         }
-        FrameLayout bar = new FrameLayout(this); bar.setClipChildren(false); tabBar=bar;
-        tabIndicatorShape = shape(0x24FFFFFF, 18); tabIndicator = new View(this); tabIndicator.setBackground(tabIndicatorShape);
-        bar.addView(tabIndicator, new FrameLayout.LayoutParams(0, px(36), Gravity.LEFT|Gravity.CENTER_VERTICAL));
-        bar.addView(navigation, new FrameLayout.LayoutParams(-2, -1));
-        bar.setPadding(px(4),px(2),px(4),px(2)); bar.setBackground(shape(0x1FFFFFFF,22));
-        root.addView(bar, pos(-2, 40, 0, 26));
-        bar.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
-            if(r-l==or-ol)return;
-            bar.setTranslationX((L.rtl()?-1:1)*(getResources().getDisplayMetrics().widthPixels-bar.getWidth())/2f);
-            moveTabIndicator(false);
-        });
+        tabBar = new NavBar(this, unit, tabs);
+        root.addView(tabBar, pos(864, NavBar.H, 48, 13));
         clock = text("", 18, 0xF2FFFFFF, "sans-serif-medium"); clock.setGravity(Gravity.END | Gravity.CENTER_VERTICAL); clock.setLetterSpacing(.01f);
-        root.addView(clock, pos(130, 36, 782, 28));
+        root.addView(clock, pos(130, 36, 782, 18));
         paintChrome();
         setContentView(root);
         // Home appears with its wallpaper, not on black before it: the interface waits for the wallpaper surface's
@@ -635,11 +666,11 @@ public final class MainActivity extends Activity {
         if(board!=null)homePage=board.index;
         content.removeAllViews();houseWidgets=null;board=null;content.setTag(null);
         page=next;homeGreeting=page.equals("home");heroPackage=homeGreeting?"@greeting":"";tiles.clear();
-        light=pale(variant(homeStyle()));paintChrome();
+        syncLook();paintChrome();
         boolean minimal=minimalHome();
         tabs.get(0).setVisibility(minimal?View.GONE:View.VISIBLE);
         clock.setVisibility(!minimal&&prefs.getBoolean("clock", true) ? View.VISIBLE : View.GONE);
-        moveTabIndicator(transition);
+        tabBar.clock(clock.getVisibility()==View.VISIBLE);moveTabIndicator(transition);
         wallpaper.update();wallpaper.rest();wallpaper.syncAmbient();syncSnowfall();
         festiveShown=christmasMode()+"|"+homeStyle()+"|"+snowOnIcons();
         // Settings' scrim fades with the page change, as the page itself does, instead of switching at once.
@@ -648,8 +679,8 @@ public final class MainActivity extends Activity {
         if (page.equals("settings")) { settings(focus); animatePage(previous,transition); return; }
         boolean home=page.equals("home"), compact=compactHome();
         hero=new FrameLayout(this){@Override public boolean hasOverlappingRendering(){return false;}};
-        heroTitle=text(home ? welcome() : "All your apps", 42, ink(0xFF), "sans-serif-medium");
-        heroTitle.setLetterSpacing(-.035f); heroTitle.setSingleLine(true); heroTitle.setEllipsize(android.text.TextUtils.TruncateAt.END); shadow(heroTitle,10);
+        heroTitle=text(home ? welcome() : "All your apps", 40, ink(0xFF), "sans-serif-medium");
+        heroTitle.setLetterSpacing(-.0125f); heroTitle.setSingleLine(true); heroTitle.setEllipsize(android.text.TextUtils.TruncateAt.END); shadow(heroTitle,10);
         hero.addView(heroTitle,pos(home?392:860,54,0,0));
         heroDescription=text(home ? greetingLine() : "Everything installed on this TV.", 16, ink(0xB3), "sans-serif");
         heroDescription.setSingleLine(true); heroDescription.setEllipsize(android.text.TextUtils.TruncateAt.END); shadow(heroDescription,8); hero.addView(heroDescription,pos(home?392:860,22,1,60));
@@ -832,7 +863,7 @@ public final class MainActivity extends Activity {
     /** Settings → Your name: typed with the TV keyboard and kept only in this app's storage on the TV. */
     private void nameEditor(){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(440),px(232));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text("Your name",22,Color.WHITE,"sans-serif-medium"),pos(392,30,24,24));
         panel.addView(text("Home will say Hello and your name. Leave it empty for a plain Hello.",13,0xB3FFFFFF,"sans-serif"),pos(392,34,24,56));
@@ -859,7 +890,7 @@ public final class MainActivity extends Activity {
      *  it with a free request before keeping it, and keeps it only in its own storage on the TV. */
     private void claudeEditor(int row){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         // Near the top: the TV's keyboard covers the lower part of the screen.
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(520),px(256));lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;lp.topMargin=px(28);o.addView(panel,lp);
         Claude.Keys keys=Voice.get(this).keys;String saved=keys.active();
@@ -1012,38 +1043,23 @@ public final class MainActivity extends Activity {
     private String sceneApp(String scene){try{JSONObject saved=new JSONObject(prefs.getString("scene_app_packages","{}"));if(saved.has(scene))return saved.optString(scene);}catch(Exception ignored){}return scene.equals("movie")?"com.netflix.ninja":"";}
     private String appLabel(String pkg){if(pkg.isEmpty())return L.t("None");for(App app:apps)if(app.pkg.equals(pkg))return app.label;return pkg;}
     /* ---------- overlays: menus, notices and the wallpaper picker (no stock dialogs) ---------- */
-    private View nav(){return (View)tabs.get(0).getParent().getParent();}
-    private View tabIndicator;private GradientDrawable tabIndicatorShape;private ValueAnimator tabMove;private int tabColor=0x24FFFFFF;
-    private int firstVisibleTab(){for(int i=0;i<tabs.size();i++)if(tabs.get(i).getVisibility()==View.VISIBLE)return i;return 0;}
+    private View nav(){return tabBar;}
     private int focusedTab(){for(int i=0;i<tabs.size();i++)if(tabs.get(i).hasFocus())return i;return -1;}
     private int pageTab(){return page.equals("apps")?1:page.equals("settings")?2:0;}
-    /** Slides the tab pill under the focused tab (white), or the current page's tab (glass) when focus is elsewhere. */
+    private boolean pillShown(){return updatePill!=null&&updatePill.isAttachedToWindow();}
+    /** What Left (-1) or Right (1) reaches from a page of the bar, or null at its ends. */
+    private View besideTab(int index,int side){
+        if(pillShown()&&(index==1&&side>0||index==2&&side<0))return updatePill;
+        for(int i=index+side;i>=0&&i<tabs.size();i+=side)if(tabs.get(i).getVisibility()==View.VISIBLE)return tabs.get(i);
+        return null;
+    }
+    /** Slides the capsule under the focused page (solid), or the current one (a faint tint) when focus is elsewhere. */
     private void moveTabIndicator(boolean animate){
-        if(tabIndicator==null||tabs.isEmpty())return;
-        int focused=focusedTab();
-        if(minimalHome()&&focused<0){
-            if(tabMove!=null)tabMove.cancel();
-            tabIndicator.setVisibility(View.INVISIBLE);
-            for(View tab:tabs)((TextView)tab).setTextColor(ink(0xD9));
-            return;
-        }
-        tabIndicator.setVisibility(View.VISIBLE);
-        int index=focused>=0?focused:pageTab();View target=tabs.get(index),row=(View)target.getParent();
-        if(target.getWidth()==0){target.post(()->moveTabIndicator(false));return;}
-        final float fromX=tabIndicator.getTranslationX(),toX=row.getLeft()+target.getLeft()-((View)row.getParent()).getPaddingLeft();
-        final int fromW=tabIndicator.getLayoutParams().width,toW=target.getWidth(),fromColor=tabColor,toColor=focused>=0?(light?0xFF1D1D1F:0xF5FFFFFF):(light?0xE6FFFFFF:0x24FFFFFF);
-        final int[] fromText=new int[tabs.size()],toText=new int[tabs.size()];
-        for(int i=0;i<tabs.size();i++){fromText[i]=((TextView)tabs.get(i)).getCurrentTextColor();toText[i]=i==focused?(light?Color.WHITE:0xFF17202B):ink(i==pageTab()?0xFF:0xA6);}
-        if(tabMove!=null)tabMove.cancel();
-        ArgbEvaluator argb=new ArgbEvaluator();
-        ValueAnimator.AnimatorUpdateListener step=a->{float f=(float)a.getAnimatedValue();
-            tabIndicator.setTranslationX(fromX+(toX-fromX)*f);ViewGroup.LayoutParams lp=tabIndicator.getLayoutParams();lp.width=Math.round(fromW+(toW-fromW)*f);tabIndicator.setLayoutParams(lp);
-            tabColor=(int)argb.evaluate(f,fromColor,toColor);tabIndicatorShape.setColor(tabColor);
-            float t=Math.max(0,Math.min(1,(f-.12f)/.3f)); // text flips quickly, so it never matches the pill mid-way
-            for(int i=0;i<tabs.size();i++)((TextView)tabs.get(i)).setTextColor((int)argb.evaluate(t,fromText[i],toText[i]));};
-        tabMove=ValueAnimator.ofFloat(0,1);tabMove.addUpdateListener(step);
-        if(!animate||!motion()||fromW==0){tabMove.setDuration(0);}else{tabMove.setDuration(280);tabMove.setInterpolator(ease);}
-        tabMove.start();
+        if(tabBar==null)return;
+        int focused=focusedTab(),lit=focused>=0?focused:minimalHome()?-1:pageTab();
+        int[] colors=new int[tabs.size()];
+        for(int i=0;i<colors.length;i++)colors[i]=i==focused?Theme.onFocus(light):ink(i==lit?0xFF:0xB8);
+        tabBar.show(lit,focused>=0,focused>=0?Theme.focus(light):Theme.alpha(ink(0xFF),0x24),colors,animate);
     }
     private FrameLayout overlay;private View overlayReturn;private Runnable overlayCancel;
     private void closeOverlay(boolean cancelled){
@@ -1074,16 +1090,18 @@ public final class MainActivity extends Activity {
         if(!L.rtl())row.setTextDirection(View.TEXT_DIRECTION_LTR);   // "العربية" in the language menu lines up with the other names
         row.setSingleLine(true);row.setEllipsize(android.text.TextUtils.TruncateAt.END);row.setFocusable(true);row.setFocusableInTouchMode(true);row.setSoundEffectsEnabled(false);
         if(checked)row.setCompoundDrawablePadding(px(8));
-        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(f?shape(0xF7FFFFFF,12):null);row.setTextColor(f?0xFF111827:Color.WHITE);row.setText(checked?L.v("✓  "+shown):shown);};
+        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(f?shape(Theme.now.focusFill,16):null);row.setTextColor(f?Theme.now.onFocus:Color.WHITE);row.setText(checked?L.v("✓  "+shown):shown);};
         paint.run();
         row.setOnFocusChangeListener((v,f)->{paint.run();row.animate().cancel();if(motion())row.animate().scaleX(f?1.02f:1).scaleY(f?1.02f:1).setDuration(240).setInterpolator(ease).start();if(f)navigationSound(list.indexOfChild(row));});
         row.setOnClickListener(v->{sound();action.run();});
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,px(42));lp.bottomMargin=px(4);list.addView(row,lp);return row;
     }
     /** A centred glass menu. pick receives the chosen index. */
-    private void menu(String title,CharSequence[] items,int checked,java.util.function.IntConsumer pick){
+    private void menu(String title,CharSequence[] items,int checked,java.util.function.IntConsumer pick){menu(title,items,checked,pick,null);}
+    /** dress adds to a row, by its index, or is null. */
+    private void menu(String title,CharSequence[] items,int checked,java.util.function.IntConsumer pick,java.util.function.ObjIntConsumer<TextView> dress){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         int rows=Math.min(items.length,7);float h=74+rows*46+18;
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(400),px(h));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         TextView t=text(title,20,Color.WHITE,"sans-serif-medium");t.setSingleLine(true);t.setEllipsize(android.text.TextUtils.TruncateAt.END);panel.addView(t,pos(352,28,24,24));
@@ -1091,13 +1109,13 @@ public final class MainActivity extends Activity {
         LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);list.setPadding(px(4),px(4),px(4),px(10));list.setClipToPadding(false);list.setClipChildren(false);sv.addView(list);
         panel.addView(sv,pos(400,h-66,0,62));
         View first=null;
-        for(int i=0;i<items.length;i++){final int index=i;View r=menuRow(list,items[i],i==checked,()->{closeOverlay(false);pick.accept(index);});if(i==Math.max(0,checked)||first==null&&i==0)first=r;}
+        for(int i=0;i<items.length;i++){final int index=i;TextView r=menuRow(list,items[i],i==checked,()->{closeOverlay(false);pick.accept(index);});if(dress!=null)dress.accept(r,i);if(i==Math.max(0,checked)||first==null&&i==0)first=r;}
         if(motion()){panel.setScaleX(.96f);panel.setScaleY(.96f);panel.animate().scaleX(1).scaleY(1).setDuration(360).setInterpolator(spring).start();}
         final View focus=first;root.post(()->{if(focus!=null)focus.requestFocus();});
     }
     private void notice(String title,String message){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(440),px(260));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text(title,22,Color.WHITE,"sans-serif-medium"),pos(392,30,24,26));
         TextView body=text(message,14,0xC7FFFFFF,"sans-serif");body.setLineSpacing(px(5),1);panel.addView(body,pos(392,140,24,66));
@@ -1109,7 +1127,7 @@ public final class MainActivity extends Activity {
     private void wallpaperPicker(boolean holiday){
         final int count=holiday?HOLIDAYS.length+1:WALLPAPERS.length;
         final int saved=holiday?holidayChoice()+1:wallpaperStyle();
-        final int settingsRow=holiday?holidayRow:0;
+        final int settingsRow=holiday?holidayRow:wallpaperRow;
         FrameLayout o=openOverlay(Color.TRANSPARENT);
         holidayPicking=holiday;
         Runnable restore=()->{content.animate().alpha(1).setDuration(260).start();nav().animate().alpha(1).setDuration(260).start();sceneryShade.animate().alpha(1).setDuration(260).start();};
@@ -1133,7 +1151,7 @@ public final class MainActivity extends Activity {
             FrameLayout cell=new FrameLayout(this);cell.setFocusable(true);cell.setFocusableInTouchMode(true);cell.setSoundEffectsEnabled(false);cell.setClipToOutline(true);
             cell.setContentDescription(L.t(title.apply(i)));cell.setSelected(i==saved);
             cell.setBackground(shape(0xFF101521,12));
-            ImageView img=new ImageView(this);img.setScaleType(ImageView.ScaleType.CENTER_CROP);img.setImageResource(wallpaperThumb(style.applyAsInt(i)));cell.addView(img,new FrameLayout.LayoutParams(-1,-1));
+            ImageView img=new ImageView(this);img.setScaleType(ImageView.ScaleType.CENTER_CROP);showThumb(img,wallpaperThumb(style.applyAsInt(i)));cell.addView(img,new FrameLayout.LayoutParams(-1,-1));
             if(holiday&&i==0){
                 // Automatic shows today's picture under a frosted label.
                 View veil=new View(this);veil.setBackgroundColor(0x73000000);cell.addView(veil,new FrameLayout.LayoutParams(-1,-1));
@@ -1178,38 +1196,21 @@ public final class MainActivity extends Activity {
     /** Credits, links and a QR code to the source. */
     private void aboutScreen(){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(600),px(330));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text("Luma TV",26,Color.WHITE,"sans-serif-medium"),pos(380,34,26,24));
         panel.addView(text(L.f("Version {0}",version()),13,0x99FFFFFF,"sans-serif"),pos(380,18,27,62));
         TextView body=text("A calm home screen for Android TV. No ads, no sponsored rows, no tracking: your settings stay on this TV. Hold OK on an app to organise your Home.",13,0xC7FFFFFF,"sans-serif");body.setLineSpacing(px(4),1);panel.addView(body,pos(380,66,27,94));
         panel.addView(text(L.f("Made by {0}",about("author")),15,Color.WHITE,"sans-serif-medium"),pos(380,22,27,172));
-        String links=about("x").replaceFirst("^https?://","")+"\n"+about("github").replaceFirst("^https?://","");
+        String links=about("github").replaceFirst("^https?://","")+"\n"+L.f("Based on {0}",about("based"));
         TextView link=text(links,12,0xB3FFFFFF,"sans-serif");link.setLineSpacing(px(4),1);panel.addView(link,pos(380,40,27,198));
         panel.addView(qr("qr_source"),pos(150,150,426,28));
         TextView caption=text("Source code",12,0x99FFFFFF,"sans-serif");caption.setGravity(Gravity.CENTER);panel.addView(caption,pos(150,18,426,184));
         LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.HORIZONTAL);panel.addView(list,pos(400,42,26,262));
         LinearLayout a=new LinearLayout(this),b=new LinearLayout(this);a.setOrientation(LinearLayout.VERTICAL);b.setOrientation(LinearLayout.VERTICAL);
         list.addView(a,new LinearLayout.LayoutParams(px(200),-1));LinearLayout.LayoutParams gap=new LinearLayout.LayoutParams(px(110),-1);gap.setMarginStart(px(10));list.addView(b,gap);
-        menuRow(a,"Support the author",false,this::supportScreen);View done=menuRow(b,"Done",false,()->closeOverlay(false));((TextView)done).setGravity(Gravity.CENTER);
+        View done=menuRow(b,"Done",false,()->closeOverlay(false));((TextView)done).setGravity(Gravity.CENTER);
         root.post(done::requestFocus);
-    }
-    /** Crypto tips: a QR code per coin from res/raw/support.txt (drawn by tools/support-qr.sh). */
-    private void supportScreen(){
-        FrameLayout o=openOverlay(0xF20B0B0D);
-        TextView title=text("Support the author",30,Color.WHITE,"sans-serif-medium");title.setLetterSpacing(-.02f);o.addView(title,pos(700,40,48,38));
-        TextView body=text("Luma is free and has no ads. If it earned a place on your TV, a tip in crypto helps it grow. Scan a code with your phone's wallet, and send each coin only over the network named on its card.",13,0xC7FFFFFF,"sans-serif");
-        body.setLineSpacing(px(4),1);o.addView(body,pos(760,44,48,84));
-        ArrayList<String[]> coins=rawLines(R.raw.support);int n=Math.max(1,Math.min(4,coins.size()));float w=(864-(n-1)*16)/(float)n;
-        for(int i=0;i<Math.min(4,coins.size());i++){String[] c=coins.get(i);
-            FrameLayout card=new FrameLayout(this);card.setBackground(shape(0x1AFFFFFF,18));o.addView(card,pos(w,322,48+i*(w+16),146));
-            TextView name=text(c[0],14,Color.WHITE,"sans-serif-medium");name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);card.addView(name,pos(w-28,20,14,14));
-            TextView note=text(c.length>1?c[1]:"",10.5f,0x99FFFFFF,"sans-serif");note.setMaxLines(2);card.addView(note,pos(w-28,30,14,37));
-            float side=Math.min(w-40,170);card.addView(qr("qr_"+i),pos(side,side,(w-side)/2,74));
-            TextView address=text(c.length>2?c[2]:"",10,0xD9FFFFFF,"monospace");address.setGravity(Gravity.CENTER);address.setLineSpacing(px(2),1);card.addView(address,pos(w-24,58,12,82+side));
-        }
-        LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);o.addView(list,pos(140,42,410,482));
-        View done=menuRow(list,"Done",false,()->closeOverlay(false));((TextView)done).setGravity(Gravity.CENTER);root.post(done::requestFocus);
     }
     /** Settings → Report a problem: a code that opens Luma's problem report on a phone (Reports). The TV serves it
      *  only while this screen is open. */
@@ -1347,7 +1348,7 @@ public final class MainActivity extends Activity {
     private void allowKeys(){
         if(debugging(this)){Adb.get(this).start();return;}
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(460),px(288));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text("Turn on USB debugging",22,Color.WHITE,"sans-serif-medium"),pos(412,30,24,26));
         TextView body=text("In Settings → Device Preferences → About, select Build seven times. Then in Device Preferences → Developer options, turn on USB debugging. Come back here and select Arrows and OK; the TV asks once whether to allow Luma.",14,0xC7FFFFFF,"sans-serif");
@@ -1393,7 +1394,7 @@ public final class MainActivity extends Activity {
     private void allowPointer(){
         if(RemoteControl.enabled(this)){openAccessibility();return;}
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(460),px(268));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text("Allow pointer and typing",22,Color.WHITE,"sans-serif-medium"),pos(412,30,24,26));
         TextView body=text("Your phone's touchpad and keyboard need one permission. In Settings → Device Preferences → Accessibility, choose Luma Phone Remote and turn it on.\n\nVolume, playback and your apps work without it.",14,0xC7FFFFFF,"sans-serif");
@@ -1449,20 +1450,22 @@ public final class MainActivity extends Activity {
         pill.setFocusable(true);pill.setFocusableInTouchMode(true);pill.setSoundEffectsEnabled(false);pill.setContentDescription(label);
         View dot=new View(this);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(px(7),px(7));dl.setMarginEnd(px(8));pill.addView(dot,dl);
         TextView t=text(L.v(label),13.5f,ink(0xF2),"sans-serif-medium");t.setSingleLine(true);pill.addView(t,new LinearLayout.LayoutParams(-2,-2));
-        final int accent=fresh?0xFFFFB340:0xFF0A84FF;
+        final int accent=fresh?0xFFFFB340:Theme.now.bright;
         // Focused like the tabs: dark on a pale wallpaper, white on a dark one.
-        Runnable paint=()->{boolean f=pill.hasFocus();pill.setBackground(shape(f?(light?0xFF1D1D1F:0xF5FFFFFF):glass(),18));t.setTextColor(f?(light?Color.WHITE:0xFF17202B):ink(0xF2));dot.setBackground(shape(accent,4));};
+        Runnable paint=()->{boolean f=pill.hasFocus();pill.setBackground(shape(f?Theme.focus(light):glass(),18));t.setTextColor(f?Theme.onFocus(light):ink(0xF2));dot.setBackground(shape(accent,4));};
         paint.run();
         pill.setOnFocusChangeListener((v,f)->{paint.run();pill.animate().cancel();if(motion())pill.animate().scaleX(f?1.05f:1).scaleY(f?1.05f:1).setDuration(300).setInterpolator(spring).start();pill.setElevation(px(f?10:0));if(f)navigationSound(0);});
         pill.setOnKeyListener((v,code,e)->{
             if(e.getAction()!=KeyEvent.ACTION_DOWN)return false;
-            if(L.mirror(code)==KeyEvent.KEYCODE_DPAD_RIGHT){tabs.get(firstVisibleTab()).requestFocus();return true;}
+            if(L.mirror(code)==KeyEvent.KEYCODE_DPAD_RIGHT){tabs.get(2).requestFocus();return true;}
+            if(L.mirror(code)==KeyEvent.KEYCODE_DPAD_LEFT){tabs.get(1).requestFocus();return true;}
             if(code==KeyEvent.KEYCODE_DPAD_DOWN){if(board!=null&&board.first()!=null)board.first().requestFocus();else focusFirst();return true;}
-            return L.mirror(code)==KeyEvent.KEYCODE_DPAD_LEFT||code==KeyEvent.KEYCODE_DPAD_UP;
+            return code==KeyEvent.KEYCODE_DPAD_UP;
         });
         boolean whatsNew=fresh;
         pill.setOnClickListener(v->{sound();if(whatsNew)whatsNewDialog();else{Updater.Release u=updater.update();if(u!=null)updateDialog(u);}});
-        content.addView(pill,pos(-2,36,48,28));updatePill=pill;
+        FrameLayout.LayoutParams place=pos(-2,36,0,18);place.gravity=Gravity.TOP|Gravity.END;place.setMarginEnd(px(48+62+165)); // clear of Settings opened by focus
+        content.addView(pill,place);updatePill=pill;
         if(motion()&&revealed){pill.setAlpha(0);pill.animate().alpha(1).setDuration(400).setInterpolator(ease).start();}
     }
     private String updateState(){
@@ -1512,7 +1515,7 @@ public final class MainActivity extends Activity {
     }
     private void debuggingDialog(String tail){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(460),px(288));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text("Turn on USB debugging",22,Color.WHITE,"sans-serif-medium"),pos(412,30,24,26));
         TextView body=text(L.v(L.t("In Settings → Device Preferences → About, select Build seven times. Then in Device Preferences → Developer options, turn on USB debugging.")+" "+L.t(tail)),14,0xC7FFFFFF,"sans-serif");
@@ -1527,7 +1530,7 @@ public final class MainActivity extends Activity {
     /** Android's standard installer needs "Install unknown apps" for Luma, once. */
     private void allowInstalls(){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(460),px(238));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text("Allow Luma to install updates",22,Color.WHITE,"sans-serif-medium"),pos(412,30,24,26));
         TextView body=text("Android asks once. In Settings → Apps → Security & restrictions → Unknown sources, turn on Luma TV, then come back: the update continues by itself.",14,0xC7FFFFFF,"sans-serif");
@@ -1551,7 +1554,7 @@ public final class MainActivity extends Activity {
     private TextView liveButton(LinearLayout list,java.util.function.Supplier<CharSequence> label,Runnable action){
         TextView row=text("",15,Color.WHITE,"sans-serif-medium");row.setGravity(Gravity.CENTER);row.setPadding(px(14),0,px(14),0);
         row.setSingleLine(true);row.setEllipsize(android.text.TextUtils.TruncateAt.END);row.setFocusable(true);row.setFocusableInTouchMode(true);row.setSoundEffectsEnabled(false);
-        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(f?shape(0xF7FFFFFF,12):shape(0x14FFFFFF,12));row.setTextColor(f?0xFF111827:Color.WHITE);row.setText(L.v(label.get().toString()));};
+        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(f?shape(Theme.now.focusFill,16):shape(0x14FFFFFF,16));row.setTextColor(f?Theme.now.onFocus:Color.WHITE);row.setText(L.v(label.get().toString()));};
         paint.run();row.setTag(paint);
         row.setOnFocusChangeListener((v,f)->{paint.run();row.animate().cancel();if(motion())row.animate().scaleX(f?1.03f:1).scaleY(f?1.03f:1).setDuration(240).setInterpolator(ease).start();if(f)navigationSound(list.indexOfChild(row));});
         row.setOnClickListener(v->{sound();action.run();});
@@ -1577,7 +1580,7 @@ public final class MainActivity extends Activity {
     /** Luma X.Y: its date and size, what's new, and Update now / Later. Follows the download as it runs. */
     private void updateDialog(Updater.Release r){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(560),px(380));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text(L.f("Luma {0}",r.version),24,Color.WHITE,"sans-serif-medium"),pos(500,32,28,24));
         ArrayList<String> facts=new ArrayList<>();
@@ -1614,7 +1617,7 @@ public final class MainActivity extends Activity {
         updater.whatsNewSeen();
         Updater.Release r=updater.current();
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(560),px(360));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text(L.f("What's new in Luma {0}",updater.version()),24,Color.WHITE,"sans-serif-medium"),pos(500,32,28,24));
         String from=prefs.getString("update_from","");
@@ -1650,7 +1653,7 @@ public final class MainActivity extends Activity {
     }
     private void confirmEarlier(String title,String body,Runnable go){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(460),px(250));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         TextView t=text(L.v(title),22,Color.WHITE,"sans-serif-medium");t.setSingleLine(true);t.setEllipsize(android.text.TextUtils.TruncateAt.END);panel.addView(t,pos(412,30,24,26));
         TextView b=text(L.v(body),14,0xC7FFFFFF,"sans-serif");b.setLineSpacing(px(5),1);panel.addView(b,pos(412,110,24,68));
@@ -1664,9 +1667,12 @@ public final class MainActivity extends Activity {
 
     /* ---------- Settings ---------- */
     private ImageView previewImage;private TextView previewTitle,previewBody;
+    /** THEME: the picture of the theme instead of a wallpaper's. */
+    private static final int THEME=-1;
+    private void showThumb(ImageView view,int thumb){if(thumb==THEME)view.setImageBitmap(Theme.now.picture(px(176),px(99)));else view.setImageResource(thumb);}
     private void preview(int thumb,String title,String body){
         if(previewImage==null)return;
-        if(thumb!=0){previewImage.setImageResource(thumb);previewImage.setAlpha(1f);}else previewImage.setAlpha(.35f);
+        if(thumb==0)previewImage.setAlpha(.35f);else{showThumb(previewImage,thumb);previewImage.setAlpha(1f);}
         previewTitle.setText(title);previewBody.setText(body);fitPreview();
     }
     /** The preview card grows downwards, up to three more lines, when a description (a longer translation) needs
@@ -1680,7 +1686,7 @@ public final class MainActivity extends Activity {
         if(b.height==body)return;b.height=body;c.height=px(330)+body-px(80);previewBody.setLayoutParams(b);card.setLayoutParams(c);
     }
     private void settings(boolean focus) {
-        TextView title=text("Settings",42,ink(0xFF),"sans-serif-medium"); title.setLetterSpacing(-.035f); shadow(title,10);
+        TextView title=text("Settings",40,ink(0xFF),"sans-serif-medium"); title.setLetterSpacing(-.0125f); shadow(title,10);
         content.addView(title,pos(450,52,48,84));
         // The list scrolls itself (reveal): the stock ScrollView stops a focused row flush with its edge, where the
         // row's lift and shadow were cut off. Rows scroll away under a soft edge, not over the title.
@@ -1693,7 +1699,7 @@ public final class MainActivity extends Activity {
         sv.addView(list);settingsScroll=sv;
         FrameLayout frame=new FrameLayout(this); frame.setTag("scroll-frame"); frame.addView(sv,new FrameLayout.LayoutParams(-1,-1)); content.addView(frame,pos(520,400,26,138));
         // live preview on the right
-        FrameLayout card=new FrameLayout(this);card.setBackground(shape(glass(),22));card.setClipToOutline(true);
+        FrameLayout card=new FrameLayout(this);GradientDrawable cardBg=shape(glass(),24);cardBg.setStroke(Math.max(1,px(.8f)),Theme.edge(light));card.setBackground(cardBg);GradientDrawable outline=shape(Color.TRANSPARENT,24);outline.setStroke(Math.max(1,px(1)),ink(0x24));card.setForeground(outline);card.setClipToOutline(true);
         previewImage=new ImageView(this);previewImage.setScaleType(ImageView.ScaleType.CENTER_CROP);card.addView(previewImage,pos(352,198,0,0));
         previewTitle=text("",19,ink(0xFF),"sans-serif-medium");card.addView(previewTitle,pos(320,26,18,214));
         previewBody=text("",13,ink(0xC2),"sans-serif");previewBody.setLineSpacing(px(4),1);card.addView(previewBody,pos(316,80,18,246));
@@ -1701,11 +1707,25 @@ public final class MainActivity extends Activity {
         int wp=wallpaperStyle();
         ArrayList<View> controls=new ArrayList<>();
         caption(list,"Appearance",true);
+        int themeRow=controls.size();
+        controls.add(option(list,"Theme",()->Theme.now.name,null,()->themeMenu(themeRow),()->preview(THEME,"Theme","The colours of the whole launcher, the same as in TiVì.")));
+        wallpaperRow=controls.size();
         controls.add(option(list,"Wallpaper",()->WALLPAPERS[wallpaperStyle()],null,()->wallpaperPicker(false),
             ()->preview(THUMBS[wallpaperStyle()],WALLPAPERS[wallpaperStyle()],christmasMode()?"Your everyday wallpaper. While Christmas mode is on, Home shows a holiday picture instead, and this one returns when it ends.":WALLPAPER_DESCRIPTION)));
         controls.add(option(list,"Your name",()->{String n=prefs.getString("name","").trim();return n.isEmpty()?"Add":n;},null,this::nameEditor,
-            ()->preview(0,"Your name","Home greets you by name. It is saved only on this TV.")));
+            ()->preview(0,"Your name","Home greets you by name.")));
         controls.add(option(list,"Clock",null,"clock",()->{},()->preview(0,"Clock","Shows the time in the top-right corner of every page.")));
+        int saverRow=controls.size();
+        controls.add(option(list,"Screensaver",()->{int m=Saver.minutes(prefs);return m==0?"Never":L.p(m,"1 minute","{0} minutes");},null,()->{
+                String[] names=new String[Saver.CHOICES.length];int now=0;for(int i=0;i<names.length;i++){int m=Saver.CHOICES[i];names[i]=m==0?"Never":L.p(m,"1 minute","{0} minutes");if(m==Saver.minutes(prefs))now=i;}
+                menu("Screensaver",names,now,choice->{prefs.edit().putInt(Saver.MINUTES,Saver.CHOICES[choice]).apply();used();showPage("settings",false);controlsFocus(saverRow);});},
+            ()->preview(0,"Screensaver","On Home, after these minutes without the remote: the time, the weather and the latest films and series from TiVì.")));
+        controls.add(option(list,"Whole TV",()->saverIsTv()?"On":"Off",null,this::tvSaver,
+            ()->preview(0,"Whole TV",saverIsTv()?"This is the TV's own screensaver, in every app.":"Choose Luma as the TV's screensaver to see it in every app. OK opens the TV's settings.")));
+        controls.add(option(list,"Try the screensaver",()->"",null,this::showSaver,()->preview(0,"Try the screensaver","Any key ends it.")));
+        if(Suite.linked)controls.add(option(list,"Same on every TV",null,Suite.SHARE,()->suite.refresh(),
+            ()->preview(0,"Same on every TV",suite.share?"These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations, voice and the phone remote stay as they are on each TV."
+                :"TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.")));
         caption(list,"Christmas",false);
         int christmasRow=controls.size();
         controls.add(option(list,"Christmas mode",null,CHRISTMAS_MODE,()->{showPage("settings",false);controlsFocus(christmasRow);},
@@ -1757,7 +1777,7 @@ public final class MainActivity extends Activity {
                 :"Most used needs usage access, so Home keeps your order for now. Allow it for Luma in Settings → Apps → Special app access → Usage access.")));
         widgetsRow=controls.size();
         controls.add(option(list,"Home widgets",this::widgetSummary,null,this::widgetEditor,
-            ()->{ArrayList<String> kinds=new ArrayList<>();if(house)kinds.add("Smart Home");kinds.add("Up Next");kinds.add("Weather");if(InputsWidget.count>0)kinds.add("Inputs");kinds.add("Now Playing");kinds.add("Control");
+            ()->{ArrayList<String> kinds=new ArrayList<>();if(house)kinds.add("Smart Home");kinds.add("Up Next");kinds.add("Weather");if(Suite.linked)kinds.add("TiVì channels");if(InputsWidget.count>0)kinds.add("Inputs");kinds.add("Now Playing");kinds.add("Control");
                 preview(0,"Home widgets",L.f("Choose what Home shows above your apps — {0} — and their order. Left and Right turn the pages.",L.list(kinds)));}));
         locationRow=controls.size();
         controls.add(option(list,"Weather location",()->{Places.Place p=Places.pinned(prefs);return p==null?"Automatic":p.name;},null,this::locationPicker,
@@ -1824,18 +1844,25 @@ public final class MainActivity extends Activity {
         controls.add(option(list,"Device settings",()->"",null,()->startActivity(new Intent(Settings.ACTION_SETTINGS)),()->preview(0,"Device settings","Network, picture, sound and accounts.")));
         controls.add(option(list,"Report a problem",()->{int n=Diag.recentCrashes();return n==0?"":L.p(n,"1 crash","{0} crashes");},null,this::reportScreen,
             ()->preview(0,"Report a problem","If something goes wrong, open Luma's report on your phone and send it to the developer. It holds no names, addresses or passwords.")));
-        controls.add(option(list,"Support the author",()->"",null,this::supportScreen,()->preview(0,"Support the author","Luma is free and has no ads. A tip in crypto helps it grow.")));
         controls.add(option(list,"About Luma",()->"",null,this::aboutScreen,()->preview(0,"About Luma",L.f("Version {0} · made by {1}",version(),about("author")))));
         content.setTag(controls);
         // The card starts on what Home shows: rows without a picture of their own dim it rather than show another.
         preview(wallpaperThumb(homeStyle()),WALLPAPERS[wp],WALLPAPER_DESCRIPTION);
         if (focus) root.post(()->controls.get(0).requestFocus());
     }
+    /** Settings → Theme: TiVì's colour themes, each with its picture. */
+    private void themeMenu(int settingsRow){
+        String[] names=new String[Theme.ALL.length];for(int i=0;i<names.length;i++)names[i]=Theme.ALL[i].name;
+        menu("Theme",names,Theme.index(Theme.now.id),choice->{
+            prefs.edit().putString(Theme.KEY,Theme.ALL[choice].id).apply();suite.theme(Theme.ALL[choice].id);syncLook();wallpaper.repaint();showPage("settings",false);controlsFocus(settingsRow);},
+            (row,i)->{Bitmap b=Theme.ALL[i].picture(px(56),px(28));android.graphics.drawable.BitmapDrawable d=new android.graphics.drawable.BitmapDrawable(getResources(),b);d.setBounds(0,0,px(56),px(28));
+                row.setCompoundDrawablesRelative(null,null,d,null);});
+    }
     private void caption(LinearLayout list,String label,boolean first){
         TextView c=text(label,13,ink(0x99),"sans-serif-medium");c.setPaddingRelative(px(10),0,0,0);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,px(20));lp.topMargin=px(first?0:12);lp.bottomMargin=px(6);list.addView(c,lp);
     }
-    private ScrollView settingsScroll;private ValueAnimator settingsGlide;private int widgetsRow,locationRow,holidayRow;
+    private ScrollView settingsScroll;private ValueAnimator settingsGlide;private int widgetsRow,locationRow,holidayRow,wallpaperRow;
     /** Scrolls the settings list so the focused row, with room for its lift and shadow (and its group's caption
      *  above the first row of a group), clears the faded edges. */
     private void reveal(View row){
@@ -1852,7 +1879,7 @@ public final class MainActivity extends Activity {
         settingsGlide=ValueAnimator.ofInt(y,target);settingsGlide.setDuration(420);settingsGlide.setInterpolator(ease);
         settingsGlide.addUpdateListener(a->sv.scrollTo(0,(int)a.getAnimatedValue()));settingsGlide.start();
     }
-    private String widgetSummary(){boolean inputs=InputsWidget.available(this,prefs);int n=0;for(String id:WidgetBoard.IDS)if(WidgetBoard.on(prefs,id)&&(house||!id.equals("house"))&&(inputs||!id.equals("inputs")))n++;return n==0?"Off":L.p(n,"1 on","{0} on");}
+    private String widgetSummary(){boolean inputs=InputsWidget.available(this,prefs);int n=0;for(String id:WidgetBoard.IDS)if(WidgetBoard.on(prefs,id)&&(house||!id.equals("house"))&&(inputs||!id.equals("inputs"))&&(Suite.linked||!id.equals("tivi")))n++;return n==0?"Off":L.p(n,"1 on","{0} on");}
     private int unitIndex(){String u=prefs.getString("temp_unit","auto");return u.equals("c")?1:u.equals("f")?2:0;}
     private void temperatureMenu(){
         menu("Temperature",new String[]{"Automatic","Celsius","Fahrenheit"},unitIndex(),choice->{
@@ -1875,7 +1902,7 @@ public final class MainActivity extends Activity {
         final Runnable search=this::search;
         ArrayList<Places.Place> found;String status;int generation;boolean jump;
         LocationPicker(){
-            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(0xF51C1C1E,24));panel.setElevation(px(24));panel.setClipChildren(false);
+            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));panel.setClipChildren(false);
             // Near the top, not centred: the TV's keyboard covers the lower part of the screen, and the window does not pan.
             FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(520),px(152+(SHOWN+1)*46+14));lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;lp.topMargin=px(28);o.addView(panel,lp);
             panel.addView(text("Weather location",22,Color.WHITE,"sans-serif-medium"),pos(472,30,24,24));
@@ -1960,22 +1987,22 @@ public final class MainActivity extends Activity {
             for(String id:prefs.getString("widget_off","").split(","))if(!id.isEmpty())off.add(id);
             FrameLayout o=openOverlay(0xB3000000);
             overlayCancel=()->root.post(()->{showPage("settings",false);controlsFocus(widgetsRow);});
-            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(0xF51C1C1E,26));panel.setElevation(px(24));panel.setClipChildren(false);
-            float h=Math.max(440,98+order.size()*61+20); // grows with the number of widgets
+            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));panel.setClipChildren(false);
+            float h=Math.max(440,98+order.size()*54+20); // grows with the number of widgets
             FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(760),px(h));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
             panel.addView(text("Home widgets",24,Color.WHITE,"sans-serif-medium"),pos(420,32,28,26));
             hint=text("",13,0xB3FFFFFF,"sans-serif");hint.setSingleLine(true);panel.addView(hint,pos(420,18,29,64));setHint();
             list.setOrientation(LinearLayout.VERTICAL);list.setClipChildren(false);list.setClipToPadding(false);list.setPadding(px(8),0,px(8),0);
-            panel.addView(list,pos(436,order.size()*61,20,98));
+            panel.addView(list,pos(436,order.size()*54,20,98));
             pages.setClipChildren(false);panel.addView(pages,pos(262,370,472,34));
             for(String id:order)list.addView(row(id),rowParams());
             drawPages();
             if(motion()){panel.setScaleX(.96f);panel.setScaleY(.96f);panel.animate().scaleX(1).scaleY(1).setDuration(360).setInterpolator(spring).start();}
             root.post(()->list.getChildAt(0).requestFocus());
         }
-        LinearLayout.LayoutParams rowParams(){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,px(54));p.bottomMargin=px(7);return p;}
+        LinearLayout.LayoutParams rowParams(){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,px(48));p.bottomMargin=px(6);return p;}
         final boolean inputs=!InputsWidget.list(MainActivity.this).isEmpty();
-        boolean available(String id){return id.equals("house")?house:id.equals("inputs")?inputs:true;}
+        boolean available(String id){return id.equals("house")?house:id.equals("inputs")?inputs:id.equals("tivi")?Suite.linked:true;}
         void setHint(){hint.setText(moving!=null?"Up and Down move it. OK puts it down.":"OK turns a widget on or off. Hold OK to move it.");}
         GradientDrawable oval(int color){GradientDrawable d=new GradientDrawable();d.setShape(GradientDrawable.OVAL);d.setColor(color);return d;}
         View row(String id){
@@ -1984,16 +2011,16 @@ public final class MainActivity extends Activity {
             View disc=new View(MainActivity.this);row.addView(disc,pos(32,32,12,11));
             Glyph glyph=new Glyph(MainActivity.this).kind(WidgetBoard.glyph(id));row.addView(glyph,pos(18,18,19,18));
             TextView name=text(WidgetBoard.title(id),15,Color.WHITE,"sans-serif-medium");row.addView(name,pos(280,19,56,9));
-            TextView about=text(available(id)?WidgetBoard.about(id):id.equals("inputs")?"Only on TVs: a TV stick has no HDMI inputs.":"Install House Control TV to add your home.",11.5f,0x99FFFFFF,"sans-serif");
+            TextView about=text(available(id)?WidgetBoard.about(id):id.equals("inputs")?"Only on TVs: a TV stick has no HDMI inputs.":id.equals("tivi")?"Install the TiVì app to add your channels.":"Install House Control TV to add your home.",11.5f,0x99FFFFFF,"sans-serif");
             about.setSingleLine(true);about.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(about,pos(288,15,56,31));
             View track=new View(MainActivity.this),knob=new View(MainActivity.this);row.addView(track,pos(40,24,368,15));row.addView(knob,pos(20,20,370,17));
-            TextView grip=text("≡",22,0xFF111827,"sans-serif-medium");grip.setGravity(Gravity.CENTER);grip.setAlpha(0);row.addView(grip,pos(40,24,368,13));
+            TextView grip=text("≡",22,Theme.now.onFocus,"sans-serif-medium");grip.setGravity(Gravity.CENTER);grip.setAlpha(0);row.addView(grip,pos(40,24,368,13));
             Runnable paint=()->{
                 boolean f=row.hasFocus(),m=id.equals(moving),lit=f||m,on=!off.contains(id)&&available(id);
-                row.setBackground(shape(lit?0xFAFFFFFF:0x14FFFFFF,14));
-                name.setTextColor(lit?0xFF111827:Color.WHITE);about.setTextColor(lit?0xFF5B6472:0x99FFFFFF);
-                disc.setBackground(oval(on?0xFF0A84FF:lit?0x1A000000:0x26FFFFFF));glyph.color(on?Color.WHITE:lit?0xFF111827:0xCCFFFFFF);
-                track.setBackground(shape(on?0xFF34C759:lit?0x2E111827:0x33FFFFFF,12));knob.setBackground(shape(Color.WHITE,10));knob.setElevation(px(1.5f));
+                row.setBackground(shape(lit?Theme.now.focusFill:0x14FFFFFF,16));
+                name.setTextColor(lit?Theme.now.onFocus:Color.WHITE);about.setTextColor(lit?Theme.alpha(Theme.now.onFocus,0xB3):0x99FFFFFF);
+                disc.setBackground(oval(on?Theme.now.primary:lit?0x1A000000:0x26FFFFFF));glyph.color(on?Theme.now.onPrimary:lit?Theme.now.onFocus:0xCCFFFFFF);
+                track.setBackground(shape(Theme.track(on,lit&&!Theme.now.light),12));knob.setBackground(shape(Theme.knob(on),10));
                 float x=on?px(L.rtl()?-16:16):0;knob.animate().cancel();if(motion())knob.animate().translationX(x).setDuration(260).setInterpolator(spring).start();else knob.setTranslationX(x);
                 track.setAlpha(m?0:1);knob.setAlpha(m?0:1);grip.setAlpha(m?1:0);
                 row.setAlpha(available(id)?1:.5f);
@@ -2077,15 +2104,15 @@ public final class MainActivity extends Activity {
         if(detail!=null){detail.setGravity(Gravity.END);row.addView(detail,pos(200,20,258,12));}
         final View track=new View(this),knob=new View(this);
         if(toggle!=null){row.addView(track,pos(40,24,418,9));row.addView(knob,pos(20,20,420,11));}
-        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(shape(f?0xFAFFFFFF:light?0x8CFFFFFF:0x14FFFFFF,14));name.setTextColor(f?0xFF111827:ink(0xFF));
-            if(detail!=null)detail.setTextColor(f?0xFF5B6472:ink(0x99));
-            if(toggle!=null){boolean on=settingEnabled(toggle);row.setSelected(on);track.setBackground(shape(on?0xFF34C759:f||light?0x2E111827:0x33FFFFFF,12));knob.setBackground(shape(Color.WHITE,10));knob.setElevation(px(1.5f));
+        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(shape(f?Theme.focus(light):Theme.tint(light),16));name.setTextColor(f?Theme.onFocus(light):ink(0xFF));
+            if(detail!=null)detail.setTextColor(f?Theme.alpha(Theme.onFocus(light),0xB3):ink(0x99));
+            if(toggle!=null){boolean on=settingEnabled(toggle);row.setSelected(on);track.setBackground(shape(Theme.track(on,f?Color.luminance(Theme.focus(light))>.5f:light),12));knob.setBackground(shape(Theme.knob(on),10));
                 float x=on?px(L.rtl()?-16:16):0;knob.animate().cancel();if(motion())knob.animate().translationX(x).setDuration(260).setInterpolator(spring).start();else knob.setTranslationX(x);}};
         paint.run();
         row.setOnFocusChangeListener((v,f)->{paint.run();row.animate().cancel();if(motion())row.animate().scaleX(f?1.02f:1).scaleY(f?1.02f:1).setDuration(300).setInterpolator(spring).start();else{row.setScaleX(1);row.setScaleY(1);}row.setElevation(px(f?10:0));if(f){onFocus.run();navigationSound(parent.indexOfChild(row));reveal(row);}});
         row.setOnClickListener(v->{sound();
             if(toggle!=null){boolean on=settingEnabled(toggle);prefs.edit().putBoolean(toggle,!on).apply();
-                if(toggle.equals("clock"))clock.setVisibility(!on?View.VISIBLE:View.GONE);paint.run();}
+                if(toggle.equals("clock")){clock.setVisibility(!on?View.VISIBLE:View.GONE);tabBar.clock(!on);}paint.run();}
             action.run();});
         row.setContentDescription(L.t(title));
         row.setOnKeyListener((v,key,e)-> {if(e.getAction()==KeyEvent.ACTION_DOWN && key==KeyEvent.KEYCODE_DPAD_UP && parent.getChildAt(1)==row) {tabs.get(2).requestFocus();return true;}return false;});
@@ -2120,14 +2147,14 @@ public final class MainActivity extends Activity {
                 View snow=new View(MainActivity.this);snow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 snow.setBackground(new SnowCap(false,app.pkg.hashCode()));face.addView(snow,new FrameLayout.LayoutParams(-1,-1));
             }
-            rim=shape(Color.TRANSPARENT,16*k);rim.setStroke(px(1.2f),0xF0FFFFFF);rim.setAlpha(0);face.setForeground(rim);
+            rim=shape(Color.TRANSPARENT,16*k);rim.setStroke(px(3),Theme.focus(MainActivity.this.light));rim.setAlpha(0);face.setForeground(rim);
             addView(face,pos(132*k,76*k,0,0));
             label=text(L.v(app.label),Math.max(11.5f,13.5f*k),ink(0xFF),"sans-serif-medium");label.setGravity(Gravity.CENTER);label.setSingleLine(true);label.setEllipsize(android.text.TextUtils.TruncateAt.END);label.setAlpha(0);shadow(label,6);
             addView(label,pos(132*k+28,22,-14,76*k+12));
             movement=new TileMotion(this);
             setOnFocusChangeListener((v,f)-> {
                 movement.focus(f);
-                face.setElevation(px(f?14:2));rim.setAlpha(f?210:0);
+                face.setElevation(px(f?14:2));rim.setAlpha(f?255:0);
                 label.animate().cancel();if(motion())label.animate().alpha(f?1:0).translationY(f?0:-px(3)).setDuration(f?260:140).setInterpolator(ease).start();else label.setAlpha(f?1:0);
                 setTranslationZ(px(f?20:0));
                 if(f) {
@@ -2193,7 +2220,7 @@ public final class MainActivity extends Activity {
         void start(){
             if(!motion()){snap();return;}
             tile.face.animate().cancel();tile.label.animate().cancel();tile.light.animate().cancel();
-            float scale=(focused?1.11f:1)-(pressed?.03f:0);
+            float scale=(focused?1.08f:1)-(pressed?.03f:0);
             tile.face.animate().scaleX(scale).scaleY(scale).translationY(focused?-px(3):0).rotationX(0).rotationY(0).setDuration(pressed?65:420).setInterpolator(pressed?ease:spring).withLayer().start();
             tile.label.animate().scaleX(focused?1.025f:1).scaleY(focused?1.025f:1).setDuration(260).setInterpolator(ease).start();
             tile.light.animate().alpha(focused?.6f:0).setDuration(200).setInterpolator(ease).start();
@@ -2201,7 +2228,7 @@ public final class MainActivity extends Activity {
         void stop(){tile.face.animate().cancel();tile.art.animate().cancel();tile.label.animate().cancel();tile.light.animate().cancel();}
         void snap(){
             stop();pressed=false;
-            float scale=focused?1.11f:1;
+            float scale=focused?1.08f:1;
             tile.face.setScaleX(scale);tile.face.setScaleY(scale);tile.face.setTranslationY(focused?-px(3):0);tile.face.setRotationX(0);tile.face.setRotationY(0);
             tile.art.setTranslationX(0);tile.art.setTranslationY(0);tile.light.setTranslationX(0);tile.light.setAlpha(focused?.6f:0);
             tile.label.setScaleX(focused?1.025f:1);tile.label.setScaleY(focused?1.025f:1);
@@ -2395,8 +2422,10 @@ public final class MainActivity extends Activity {
             return result;
         }
         void update(){show(homeStyle());}
+        /** The theme changed: its background is drawn again. */
+        void repaint(){if(requestedStyle==TIVI)requestedStyle=-1;update();}
         /** Fill under the picture: pale silver or rose, graphite, plum, or the night blue of the original scenes. */
-        int base(int style){return style==ROSE_GOLD?0xFFF1E6E2:pale(style)?0xFFE4E5E8:style==ROSE_GOLD_NIGHT?0xFF1C0D14:style>=SILVER?0xFF0B0B0D:0xFF080C14;}
+        int base(int style){return style==TIVI?Theme.now.background:style==ROSE_GOLD?0xFFF1E6E2:pale(style)?0xFFE4E5E8:style==ROSE_GOLD_NIGHT?0xFF1C0D14:style>=SILVER?0xFF0B0B0D:0xFF080C14;}
         /** Shows a wallpaper without saving it (the picker previews live). Silver and Rose Gold resolve to their day or
          *  night picture. */
         void show(final int choice) {
@@ -2415,7 +2444,11 @@ public final class MainActivity extends Activity {
             loader.execute(()-> {
                 if(requestedStyle!=style)return;
                 Bitmap back,front;
-                if(style>=3) {
+                if(style==TIVI) {
+                    // Soft gradients: half size is enough, and a quarter of the memory.
+                    back=Theme.now.backdrop(width/2,height/2);
+                    front=Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888);
+                } else if(style>=3) {
                     // Photographic and rendered wallpapers: one full-height layer, no cut-out terrain.
                     int res=holiday(style)?holidayArt(style).photo:PHOTOS[style-3];
                     loaderStartMs=SystemClock.uptimeMillis()-creationStarted;
@@ -2548,16 +2581,16 @@ public final class MainActivity extends Activity {
             }
         }
     }
-    private static final String WALLPAPER_DESCRIPTION="Choose a background for Home. Rose Gold and Silver are light by day and turn darker after sunset.";
-    static final String[] WALLPAPERS={"Fjord","Dusk","Graphite","Milky Way","Calm Sea","Dawn","Silk","Silver","Rose Gold"};
+    private static final String WALLPAPER_DESCRIPTION="Choose a background for Home. TiVì uses the theme's own colours. Rose Gold and Silver are light by day and turn darker after sunset.";
+    static final String[] WALLPAPERS={"Fjord","Dusk","Graphite","Milky Way","Calm Sea","Dawn","Silk","Silver","Rose Gold","TiVì"};
     /** Silver and Rose Gold are one choice each with two pictures: the style by day, its _NIGHT after sunset (see
-     *  variant()). Rose Gold is the default. Saved choices are indices, so new wallpapers go at the end. */
-    static final int SILVER=7,ROSE_GOLD=8,SILVER_NIGHT=WALLPAPERS.length,ROSE_GOLD_NIGHT=WALLPAPERS.length+1;
+     *  variant()). TiVì, the default, is the theme's own background. Saved choices are indices, so new wallpapers go at the end. */
+    static final int SILVER=7,ROSE_GOLD=8,TIVI=9,SILVER_NIGHT=WALLPAPERS.length,ROSE_GOLD_NIGHT=WALLPAPERS.length+1;
     /** Photographs by style, from 3 (Milky Way) on. */
     static final int[] PHOTOS={R.drawable.wp_milkyway,R.drawable.wp_sea,R.drawable.wp_dawn,R.drawable.wp_silk,R.drawable.wp_silver_day,
-        R.drawable.wp_rose_day,R.drawable.wp_silver_night,R.drawable.wp_rose_night};
+        R.drawable.wp_rose_day,0,R.drawable.wp_silver_night,R.drawable.wp_rose_night};
     static final int[] THUMBS={R.drawable.thumb_0,R.drawable.thumb_1,R.drawable.thumb_2,R.drawable.thumb_3,R.drawable.thumb_4,
-        R.drawable.thumb_5,R.drawable.thumb_6,R.drawable.thumb_7,R.drawable.thumb_8};
+        R.drawable.thumb_5,R.drawable.thumb_6,R.drawable.thumb_7,R.drawable.thumb_8,THEME};
     /** The choice a style belongs to: a night picture belongs to its day one. */
     private static int everyday(int style){return style==SILVER_NIGHT?SILVER:style==ROSE_GOLD_NIGHT?ROSE_GOLD:Math.min(style,WALLPAPERS.length-1);}
 
@@ -2594,7 +2627,7 @@ public final class MainActivity extends Activity {
     static HolidayArt holidayArt(int style){return holiday(style)?HOLIDAYS[Math.max(0,Math.min(HOLIDAYS.length-1,style-HOLIDAY))]:null;}
     private static RectF wallpaperGlass(int style){HolidayArt art=holidayArt(style);return art!=null&&art.snow==SNOW_GLASS?art.glass:null;}
     /** Pictures whose window must line up with the snow: no parallax and no drifting. */
-    private static boolean wallpaperFixed(int style){HolidayArt art=holidayArt(style);return art!=null&&art.snow!=SNOW_SKY;}
+    private static boolean wallpaperFixed(int style){HolidayArt art=holidayArt(style);return style==TIVI||art!=null&&art.snow!=SNOW_SKY;}
     private static int wallpaperThumb(int style){HolidayArt art=holidayArt(style);return art!=null?art.thumb:THUMBS[everyday(style)];}
     private static String wallpaperName(int style){HolidayArt art=holidayArt(style);return art!=null?art.name:WALLPAPERS[everyday(style)];}
     static final class App {String pkg,label,description,tag;Bitmap icon,banner;int color;long updatedAt;}

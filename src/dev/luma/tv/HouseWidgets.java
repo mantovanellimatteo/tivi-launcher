@@ -92,8 +92,8 @@ final class HouseWidgets extends FrameLayout {
         cover=new View(activity);cover.setFocusable(true);cover.setFocusableInTouchMode(true);cover.setSoundEffectsEnabled(false);cover.setContentDescription("Open your live 3D home");card.addView(cover,new FrameLayout.LayoutParams(-1,-1));
 
         addView(statusRow,pos(CARD_W,20,CARD_X,STATUS_Y));
-        openHint=text("Open House Control",12.5f,callbacks.light()?Color.WHITE:0xFF1D1D1F);openHint.setGravity(Gravity.CENTER);openHint.setPadding(px(14),0,px(14),0);
-        openHint.setBackground(round(callbacks.light()?0xFF1D1D1F:0xF7FFFFFF,13));openHint.setAlpha(0);
+        openHint=text("Open House Control",12.5f,Theme.onFocus(callbacks.light()));openHint.setGravity(Gravity.CENTER);openHint.setPadding(px(14),0,px(14),0);
+        openHint.setBackground(round(Theme.focus(callbacks.light()),13));openHint.setAlpha(0);
         LayoutParams hp=new LayoutParams(-2,px(26));hp.gravity=Gravity.TOP|Gravity.LEFT;addView(openHint,hp);
         openHint.post(()->{float cx=px(CARD_X+CARD_W/2);if(L.rtl())cx=getWidth()-cx;openHint.setTranslationX(cx-openHint.getWidth()/2f);openHint.setTranslationY(px(STATUS_Y+10)-openHint.getHeight()/2f);});
 
@@ -187,7 +187,7 @@ final class HouseWidgets extends FrameLayout {
         });
     }
     int px(float x){return Math.round(x*scale);}
-    int ink(int alpha){return (alpha<<24)|(callbacks.light()?0x1D1D1F:0xFFFFFF);}
+    int ink(int alpha){return Theme.ink(callbacks.light(),alpha);}
     int screenW(){return activity.getResources().getDisplayMetrics().widthPixels;}
     int screenH(){return activity.getResources().getDisplayMetrics().heightPixels;}
     // One buffer size for the model and the flight: no reallocation (and no stall) when the portal starts.
@@ -237,11 +237,11 @@ final class HouseWidgets extends FrameLayout {
         void press(){if(!callbacks.motion())return;animate().cancel();animate().scaleX(1.04f).scaleY(1.04f).setDuration(70).setInterpolator(ease).withEndAction(()->animate().scaleX(focused?1.14f:1).scaleY(focused?1.14f:1).setDuration(420).setInterpolator(spring).start()).start();}
         void paint(){
             boolean light=callbacks.light();
-            int fill=focused?(light?0xFF1D1D1F:0xFAFFFFFF):selected?(light?0xFFFFE6BF:0x3DFFC46B):(light?0x8CFFFFFF:0x24FFFFFF);
+            int fill=focused?Theme.focus(light):selected?(light?0xFFFFE6BF:0x3DFFC46B):(light?0x8CFFFFFF:0x24FFFFFF);
             GradientDrawable bg=new GradientDrawable();bg.setShape(GradientDrawable.OVAL);bg.setColor(fill);
             if(!focused)bg.setStroke(Math.max(1,px(.8f)),selected?(light?0x66D08A2E:0x8CFFC46B):(light?0x14000000:0x1FFFFFFF));
             disc.setBackground(bg);
-            int glyphInk=focused?(light?Color.WHITE:0xFF1D1D1F):selected?(light?0xFFB0640A:0xFFFFC46B):ink(0xF2);glyph.setColor(glyphInk);
+            int glyphInk=focused?Theme.onFocus(light):selected?(light?0xFFB0640A:0xFFFFC46B):ink(0xF2);glyph.setColor(glyphInk);
             label.setTextColor(selected&&!focused?(light?0xFFA35A06:0xFFFFD08A):ink(focused?0xFF:0xD9));
             setAlpha(commandBusy&&!focused?.55f:1);
         }

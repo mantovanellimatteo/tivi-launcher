@@ -1,5 +1,5 @@
 #!/bin/bash
-# Luma on your TV, from this computer: build, install, make it the home screen, and undo that.
+# TiVì Launcher on your TV, from this computer: build, install, make it the home screen, and undo that.
 #   ./luma.sh [-s DEVICE] build | install | home | widgets | restore | status
 # DEVICE is the TV's adb address (192.168.1.50:5555) or serial. Default: $LUMA_DEVICE, else the only device adb sees.
 set -euo pipefail
@@ -7,7 +7,8 @@ cd "$(dirname "$0")"
 DEVICE="${LUMA_DEVICE:-}"
 if [ "${1:-}" = "-s" ]; then DEVICE="$2"; shift 2; fi
 ACTION="${1:-status}"
-LUMA="dev.luma.tv/.MainActivity"
+APP="com.iptvapp.launcher"
+LUMA="$APP/dev.luma.tv.MainActivity"
 # The only packages this script ever switches off: stock TV launchers, and Google TV's setup "recovery" home,
 # which outranks any other home screen once the launcher is off.
 KNOWN="com.google.android.tvlauncher com.google.android.apps.tv.launcherx com.google.android.leanbacklauncher com.google.android.tungsten.setupwraith"
@@ -35,11 +36,11 @@ build)
     bash build.sh ;;
 install)
     pick_device
-    [ -f dist/luma-tv.apk ] || bash build.sh
-    adb -s "$DEVICE" install --no-incremental -r dist/luma-tv.apk ;;
+    [ -f dist/tivi-launcher.apk ] || bash build.sh
+    adb -s "$DEVICE" install --no-incremental -r dist/tivi-launcher.apk ;;
 home)
     pick_device
-    installed dev.luma.tv || die "Luma is not installed yet: ./luma.sh install"
+    installed $APP || die "TiVì Launcher is not installed yet: ./luma.sh install"
     state="$(state_file)"
     if [ ! -s "$state" ]; then echo "original=$(home_now)" > "$state"; fi
     tv cmd package set-home-activity --user 0 "$LUMA" >/dev/null
@@ -56,17 +57,17 @@ home)
         *) die "the TV still opens $current at Home, and luma.sh does not switch off unknown apps. Nothing else was changed; ./luma.sh restore undoes this." ;;
         esac
     done
-    [ "$(home_now)" = "$LUMA" ] || die "the TV did not accept Luma as its home screen. ./luma.sh restore undoes the changes."
+    [ "$(home_now)" = "$LUMA" ] || die "the TV did not accept TiVì Launcher as its home screen. ./luma.sh restore undoes the changes."
     show_home
-    echo "Luma is the home screen. Undo at any time: ./luma.sh restore" ;;
+    echo "TiVì Launcher is the home screen. Undo at any time: ./luma.sh restore" ;;
 widgets)
     # The Home widgets work without this; it switches on what a TV remote makes tedious to allow by hand.
     pick_device
-    installed dev.luma.tv || die "Luma is not installed yet: ./luma.sh install"
-    tv pm grant dev.luma.tv android.permission.READ_TV_LISTINGS && echo "Up Next: Continue watching from your apps."
-    tv cmd notification allow_listener dev.luma.tv/dev.luma.tv.MediaListener && echo "Now Playing: music playing on the TV."
-    tv appops set dev.luma.tv GET_USAGE_STATS allow && echo "Up Next: recently used apps."
-    echo "Undo any of these in the TV's Settings → Apps → Special app access, or Settings → Apps → Luma TV → Permissions." ;;
+    installed $APP || die "TiVì Launcher is not installed yet: ./luma.sh install"
+    tv pm grant $APP android.permission.READ_TV_LISTINGS && echo "Up Next: Continue watching from your apps."
+    tv cmd notification allow_listener "$APP"/dev.luma.tv.MediaListener && echo "Now Playing: music playing on the TV."
+    tv appops set $APP GET_USAGE_STATS allow && echo "Up Next: recently used apps."
+    echo "Undo any of these in the TV's Settings → Apps → Special app access, or Settings → Apps → TiVì Launcher → Permissions." ;;
 restore)
     pick_device
     state="$(state_file)"
@@ -82,11 +83,11 @@ restore)
     fi
     rm -f "$state"
     show_home
-    echo "Home now opens $(home_now). Luma stays installed (adb uninstall dev.luma.tv removes it)." ;;
+    echo "Home now opens $(home_now). TiVì Launcher stays installed (adb uninstall $APP removes it)." ;;
 status)
     pick_device
     echo "TV:   $(tv getprop ro.product.manufacturer) $(tv getprop ro.product.model), Android $(tv getprop ro.build.version.release)"
-    echo "Luma: $(tv dumpsys package dev.luma.tv | sed -n 's/^ *versionName=//p' | head -n 1 | grep . || echo 'not installed')"
+    echo "TiVì Launcher: $(tv dumpsys package $APP | sed -n 's/^ *versionName=//p' | head -n 1 | grep . || echo 'not installed')"
     echo "Home: $(home_now)" ;;
 *)
     die "unknown command '$ACTION'. Use build, install, home, widgets, restore or status." ;;

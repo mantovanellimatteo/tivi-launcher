@@ -14,7 +14,7 @@ final class Promo {
     static volatile boolean on;
     /** Widget order for the film: Up Next and Weather, then Inputs with Now Playing, then Control. Smart Home is left
      *  out: on a real TV it would show the owner's own home. */
-    static final String[] ORDER={"upnext","weather","inputs","music","control"};
+    static final String[] ORDER={"upnext","weather","tivi","inputs","music","control"};
     static final double[] MIAMI={25.77,-80.19};
     /** The built-in videos, in Luma's language like real Up Next rows: {title, about, minutes left (0: the next episode),
      *  wallpaper, progress}. */

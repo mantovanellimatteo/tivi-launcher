@@ -47,7 +47,7 @@ import org.json.JSONObject;
  *  - Off: no requests at all; Settings → Check for updates still works.
  *  Earlier versions: Android's own rollback where the silent install kept one, else any older release. */
 final class Updater {
-    static final String REPO = "0xProbabillity/luma-tv", ASSET = "luma-tv.apk";
+    static final String REPO = "mantovanellimatteo/tivi-launcher", ASSET = "tivi-launcher.apk";
     static final String MODE = "update_mode";
     static final int AUTOMATIC = 0, NOTIFY = 1, OFF = 2;
     static final String[] MODES = {say("Automatic"), say("Notify only"), say("Off")};

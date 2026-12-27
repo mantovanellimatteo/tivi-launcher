@@ -20,7 +20,7 @@ PLURALS = {"cs": ["one", "few", "other"], "pl": ["one", "few", "many"], "ru": ["
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 # Text never shown to people: keys, ids, patterns, formats, brand and product names.
 TECH = re.compile(r'^(|[a-z0-9_.:/@\-]+|[A-Z0-9_]+|sans-serif.*|monospace|%.*|#.*|https?://.*|[^A-Za-z]*|.*\\[sdwpDbS].*|.*\$\{.*)$')
-SKIP = set("""Luma|Luma TV|YouTube|YouTube Music|Netflix|Claude|Google Assistant|Anthropic|PlayStation|PlayStation 5|PlayStation 4|PlayStation 3
+SKIP = set("""Luma|Luma TV|TiVì|Suite|Luma suite|Luma suite share|Luma screensaver|YouTube|YouTube Music|Netflix|Claude|Google Assistant|Anthropic|PlayStation|PlayStation 5|PlayStation 4|PlayStation 3
 Xbox|Xbox One|Xbox Series X|Xbox Series S|Xbox Series X|S|Nintendo Switch|Nintendo Switch 2|Steam Deck|NVIDIA SHIELD|Apple TV|Chromecast|Google TV Streamer
 Fire TV|PS5|NintendoSwitch|HH:mm|EEEE, MMMM d|EEE|Miami|Under the Milky Way|Calm Sea, 4K|First Light|Golden Hour|Nova Lane|4K|1440p|1080p|720p|LumaTV
 Luma remote|Luma remote writer|Luma remote https|Luma remote keys|Luma remote client|Luma scenery|Luma widgets|Luma pointer|Luma Claude key|HouseWidget
@@ -110,10 +110,6 @@ def extract():
     strings = open(os.path.join(ROOT, "res", "values", "strings.xml"), encoding="utf-8").read()
     about = html.unescape(re.search(r'name="remote_service_description">(.*?)<', strings, re.S).group(1))
     cat["Luma Phone Remote"] = cat.get("Luma Phone Remote", {"where": []}); cat["Luma Phone Remote"]["where"] = ["Android Accessibility settings: the service name"] + cat["Luma Phone Remote"]["where"]
-    for line in open(os.path.join(ROOT, "res", "raw", "support.txt"), encoding="utf-8"):
-        parts = [p.strip() for p in line.split("|")]
-        if line.startswith("#") or len(parts) < 2 or not parts[1]: continue
-        cat.setdefault(parts[1], {"where": ["Settings → Support the author: the note on a crypto coin's card (res/raw/support.txt)"], "note": "Small print under the coin name, two short lines at most. Keep coin, token and network names."})
     for k, n in (("{0}, {1}", "Joins items of a list: \"Up Next, Weather\". Use your language's list comma."), ("{0} and {1}", "Joins the last two items of a list: \"Now Playing and Control\".")):
         cat.setdefault(k, {"where": ["L.list (lists of widget names)"], "note": n})
     cat["Hello"] = {"where": ["Home: the greeting when no name is set (res/values/strings.xml greeting)"], "note": "The large greeting on Home, the first word people see."}

@@ -1,6 +1,6 @@
-# Install Luma
+# Install TiVì Launcher
 
-How to put Luma on an Android TV or Google TV and make it the home screen. Written so that a person can follow it
+How to put TiVì Launcher on an Android TV or Google TV and make it the home screen. Written so that a person can follow it
 step by step, and so that an AI agent with a terminal (Claude Code, Codex and the like) can do it for them.
 
 **For agents:** run every command from the computer, not on the TV. Use the TV address the person gave you
@@ -10,7 +10,7 @@ that is not in the table in step 5.
 ## What you need
 
 - A TV or box with Android TV or Google TV, Android 8.0 or newer. Fire TV, Samsung (Tizen), LG (webOS) and Roku are
-  not Android TV: Luma does not run there.
+  not Android TV: TiVì Launcher does not run there.
 - A computer (macOS, Windows or Linux) on the same network as the TV.
 - ADB, from Google's platform tools (step 2).
 
@@ -52,29 +52,29 @@ on, then `adb disconnect` and connect again.
 
 With more than one device connected, add `-s 192.168.1.50:5555` after `adb` in every command below.
 
-## 4. Install Luma
+## 4. Install TiVì Launcher
 
 ```bash
-curl -L -o luma-tv.apk https://github.com/0xProbabillity/luma-tv/releases/latest/download/luma-tv.apk
-adb install -r luma-tv.apk
+curl -L -o tivi-launcher.apk https://github.com/mantovanellimatteo/tivi-launcher/releases/latest/download/tivi-launcher.apk
+adb install -r tivi-launcher.apk
 ```
 
-Check: the install prints `Success`, and `adb shell pm list packages dev.luma.tv` prints `package:dev.luma.tv`.
+Check: the install prints `Success`, and `adb shell pm list packages com.iptvapp.launcher` prints `package:com.iptvapp.launcher`.
 
-- `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: a Luma signed with another key is installed (one built from source). **Agents:
-  ask before you run** `adb uninstall dev.luma.tv` (its settings are lost), then install again.
-- The install stalls or drops on weak Wi-Fi: `adb push luma-tv.apk /data/local/tmp/luma-tv.apk`, then
-  `adb shell pm install -r /data/local/tmp/luma-tv.apk`.
+- `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: a TiVì Launcher signed with another key is installed (one built from source). **Agents:
+  ask before you run** `adb uninstall com.iptvapp.launcher` (its settings are lost), then install again.
+- The install stalls or drops on weak Wi-Fi: `adb push tivi-launcher.apk /data/local/tmp/tivi-launcher.apk`, then
+  `adb shell pm install -r /data/local/tmp/tivi-launcher.apk`.
 
-## 5. Make Luma the home screen
+## 5. Make TiVì Launcher the home screen
 
 ```bash
-adb shell cmd package set-home-activity --user 0 dev.luma.tv/.MainActivity
+adb shell cmd package set-home-activity --user 0 com.iptvapp.launcher/dev.luma.tv.MainActivity
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 ```
 
-Check: the last line of the second command is `dev.luma.tv/.MainActivity`. Then the person presses Home on the
-remote and sees Luma. Done.
+Check: the last line of the second command is `com.iptvapp.launcher/dev.luma.tv.MainActivity`. Then the person presses Home on the
+remote and sees TiVì Launcher. Done.
 
 If the last line names another app, the TV puts its own launcher first. Look up that app's package (the part before
 `/`) in this table, switch it off, run the two commands above again, and repeat (at most four times):
@@ -102,32 +102,32 @@ Up Next (what you were watching) and Now Playing (music on the TV) ask for acces
 from the computer:
 
 ```bash
-adb shell pm grant dev.luma.tv android.permission.READ_TV_LISTINGS
-adb shell cmd notification allow_listener dev.luma.tv/dev.luma.tv.MediaListener
-adb shell appops set dev.luma.tv GET_USAGE_STATS allow
+adb shell pm grant com.iptvapp.launcher android.permission.READ_TV_LISTINGS
+adb shell cmd notification allow_listener com.iptvapp.launcher/dev.luma.tv.MediaListener
+adb shell appops set com.iptvapp.launcher GET_USAGE_STATS allow
 ```
 
 ## 7. Updates
 
-Nothing to do. Luma 2.8 and newer checks this repository's Releases every few hours, checks each download against
+Nothing to do. TiVì Launcher 2.8 and newer checks this repository's Releases every few hours, checks each download against
 GitHub's checksum and the project's signature, and installs it (Settings → *Updates*). Leaving USB debugging on lets
 *Install without asking* update in seconds and keep the previous version to go back to.
 
 ## 8. Undo
 
-Switch the TV's launcher back on **before** removing Luma, or the TV is left without a home screen:
+Switch the TV's launcher back on **before** removing TiVì Launcher, or the TV is left without a home screen:
 
 ```bash
 adb shell pm enable <package you switched off in step 5>
-adb uninstall dev.luma.tv
+adb uninstall com.iptvapp.launcher
 ```
 
-`./luma.sh restore` does the first line for you if you used the script. If no launcher was switched off, Luma's own
-Settings → *Home screen* → *Return to the TV's home screen* gives Home back and keeps Luma installed.
+`./luma.sh restore` does the first line for you if you used the script. If no launcher was switched off, TiVì Launcher's own
+Settings → *Home screen* → *Return to the TV's home screen* gives Home back and keeps TiVì Launcher installed.
 
 ## Report for the person (agents)
 
 When done, tell the person: the TV model and Android version (`adb shell getprop ro.product.model`,
-`adb shell getprop ro.build.version.release`), the Luma version installed
-(`adb shell dumpsys package dev.luma.tv | grep versionName`), what Home opens now, and which packages you switched
+`adb shell getprop ro.build.version.release`), the TiVì Launcher version installed
+(`adb shell dumpsys package com.iptvapp.launcher | grep versionName`), what Home opens now, and which packages you switched
 off with the exact command that switches them back on.
