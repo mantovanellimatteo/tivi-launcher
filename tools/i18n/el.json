@@ -224,7 +224,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "Ανοίξτε εφαρμογή μετά από σκηνή — η Ταινία μπορεί να ξεκινά το Netflix καθώς χαμηλώνουν τα φώτα.",
  "TV default": "Προεπιλογή TV",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "Η Luma ανοίγει με το πλήκτρο Αρχική. Επιλέξτε για επιστροφή στην αρχική οθόνη της τηλεόρασης.",
- "Your TV's own home screen opens when you press Home.": "Η αρχική οθόνη της τηλεόρασης ανοίγει όταν πατάτε το πλήκτρο Αρχική.",
  "Pointer and typing": "Δείκτης και πληκτρολόγηση",
  "Stopped": "Σταμάτησε",
  "Allow": "Να επιτρέπεται",
@@ -723,5 +722,8 @@
  "OK opens the channel in TiVì.": "Το OK ανοίγει το κανάλι στο TiVì.",
  "No guide": "Χωρίς οδηγό",
  "Your favourite channels in TiVì and what is on now.": "Τα αγαπημένα σας κανάλια του TiVì και τι παίζει τώρα.",
- "Home greets you by name.": "Η Αρχική σάς χαιρετά με το όνομά σας."
+ "Home greets you by name.": "Η Αρχική σάς χαιρετά με το όνομά σας.",
+ "Make Luma your home screen?": "Χρήση του Luma ως αρχικής οθόνης;",
+ "Yes": "Ναι",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Η αρχική οθόνη της τηλεόρασης ανοίγει όταν πατάτε το πλήκτρο Αρχική. Το OK επιλέγει το Luma."
 }

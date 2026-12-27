@@ -223,7 +223,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "シーンの後にアプリを開きます。たとえば「映画」なら、照明が暗くなるとNetflixが起動します。",
  "TV default": "テレビ標準",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "ホームボタンを押すとLumaが開きます。テレビ標準のホーム画面に戻すには、ここを選択します。",
- "Your TV's own home screen opens when you press Home.": "ホームボタンを押すと、テレビ標準のホーム画面が開きます。",
  "Pointer and typing": "ポインタと文字入力",
  "Stopped": "停止中",
  "Allow": "許可",
@@ -704,5 +703,8 @@
  "OK opens the channel in TiVì.": "OKでTiVìのチャンネルを開きます。",
  "No guide": "番組表なし",
  "Your favourite channels in TiVì and what is on now.": "TiVìのお気に入りチャンネルと放送中の番組。",
- "Home greets you by name.": "ホームで名前を呼んであいさつします。"
+ "Home greets you by name.": "ホームで名前を呼んであいさつします。",
+ "Make Luma your home screen?": "Lumaをホーム画面にしますか？",
+ "Yes": "はい",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "ホームボタンを押すと、テレビ標準のホーム画面が開きます。OKでLumaに変更します。"
 }

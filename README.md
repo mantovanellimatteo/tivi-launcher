@@ -69,6 +69,7 @@ Tutti i dettagli, la privacy e come compilarlo sono in [docs/DETAILS.md](docs/DE
   <img src="docs/screenshots/home-natale.jpg" width="49%" alt="Home con il tema Natale">
   <img src="docs/screenshots/canali-natale.jpg" width="49%" alt="I canali di TiVì con il tema Natale">
   <img src="docs/screenshots/salvaschermo.jpg" width="49%" alt="Salvaschermo con le ultime aggiunte">
+  <img src="docs/screenshots/impostazioni.jpg" width="49%" alt="Impostazioni divise per categoria, come in TiVì">
   <img src="docs/screenshots/uguale-su-tutte.jpg" width="49%" alt="Impostazioni: Uguale su tutte le TV">
 </p>
 
@@ -89,7 +90,9 @@ adb connect <IP-TV>:<PORTA>
 adb install -r tivi-launcher.apk
 ```
 
-Poi lo si sceglie come schermata Home:
+Al primo avvio **chiede di diventare la schermata Home**: scegli TiVì Launcher e conferma con «Imposta predefinito». Se rispondi di no non insiste: si cambia quando vuoi da Impostazioni › Home › **Schermata Home**.
+
+Se la TV non mostra la domanda, basta un comando:
 
 ```bash
 adb shell cmd package set-home-activity --user 0 com.iptvapp.launcher/dev.luma.tv.MainActivity
@@ -97,7 +100,7 @@ adb shell cmd package set-home-activity --user 0 com.iptvapp.launcher/dev.luma.t
 
 Se premendo Home torna il launcher originale, [INSTALL.md](INSTALL.md) (in inglese) spiega come farlo passare in secondo piano e come tornare indietro.
 
-**Salvaschermo su tutta la TV**: Impostazioni › Tutta la TV. Se la TV non propone TiVì Launcher:
+**Salvaschermo su tutta la TV**: Impostazioni › Salvaschermo › Tutta la TV. Se la TV non propone TiVì Launcher:
 
 ```bash
 adb shell settings put secure screensaver_components com.iptvapp.launcher/dev.luma.tv.SaverDream
@@ -110,16 +113,20 @@ adb shell settings put secure screensaver_components com.iptvapp.launcher/dev.lu
 Su ogni TV si fa la stessa cosa, nello stesso modo:
 
 1. Installa [**TiVì**](https://github.com/mantovanellimatteo/tivi) e imposta la **share di rete** (Impostazioni › Share di rete).
-2. Installa **TiVì Launcher** e sceglilo come Home.
+2. Installa **TiVì Launcher** e rispondi sì quando chiede di diventare la Home.
 3. Fatto: tema, sfondo, app e widget arrivano dalle altre TV.
 
-Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › **Uguale su tutte le TV**. Il tema resta quello di TiVì.
+Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Uguale su tutte le TV**. Il tema resta quello di TiVì.
 
 ---
 
 <a id="novita"></a>
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> Novità per versione
+
+### 1.1
+- **Diventa la Home da solo**: al primo avvio chiede se usarlo come schermata Home, senza passare dal computer.
+- **Impostazioni come in TiVì**: categorie a sinistra e voci a destra, ognuna con la sua spiegazione. I sette temi si scelgono direttamente dall'elenco.
 
 ### 1.0
 - Prima versione pubblica: l'aspetto e i sette temi di TiVì, il widget dei canali, il salvaschermo e le impostazioni uguali su tutte le TV.

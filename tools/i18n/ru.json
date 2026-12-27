@@ -225,7 +225,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "Открывайте приложение после сценария: «Кино» может включить Netflix, когда гаснет свет.",
  "TV default": "Стандартный",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "Кнопка «Домой» открывает Luma. Выберите, чтобы вернуть собственный главный экран телевизора.",
- "Your TV's own home screen opens when you press Home.": "Кнопка «Домой» открывает собственный главный экран телевизора.",
  "Pointer and typing": "Указатель и ввод",
  "Stopped": "Остановлено",
  "Allow": "Разрешить",
@@ -742,5 +741,8 @@
  "OK opens the channel in TiVì.": "OK открывает канал в TiVì.",
  "No guide": "Нет программы",
  "Your favourite channels in TiVì and what is on now.": "Ваши любимые каналы в TiVì и что идёт сейчас.",
- "Home greets you by name.": "Главная приветствует вас по имени."
+ "Home greets you by name.": "Главная приветствует вас по имени.",
+ "Make Luma your home screen?": "Сделать Luma главным экраном?",
+ "Yes": "Да",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Кнопка «Домой» открывает собственный главный экран телевизора. OK выбирает вместо него Luma."
 }

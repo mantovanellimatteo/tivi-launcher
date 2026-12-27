@@ -223,7 +223,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "在场景之后打开应用：例如“观影”可以在灯光调暗时启动 Netflix。",
  "TV default": "电视默认",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "按主页键时打开 Luma。选择此项可恢复电视自带的主屏幕。",
- "Your TV's own home screen opens when you press Home.": "按主页键时打开电视自带的主屏幕。",
  "Pointer and typing": "指针和文字输入",
  "Stopped": "已停止",
  "Allow": "允许",
@@ -704,5 +703,8 @@
  "OK opens the channel in TiVì.": "按 OK 在 TiVì 中打开频道。",
  "No guide": "无节目指南",
  "Your favourite channels in TiVì and what is on now.": "您在 TiVì 中收藏的频道和正在播出的节目。",
- "Home greets you by name.": "主页会用名字问候您。"
+ "Home greets you by name.": "主页会用名字问候您。",
+ "Make Luma your home screen?": "将 Luma 设为主屏幕？",
+ "Yes": "是",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "按主页键时打开电视自带的主屏幕。按 OK 改用 Luma。"
 }

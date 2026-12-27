@@ -225,7 +225,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "Otwórz aplikację po scenie – Kino może włączyć Netflix, gdy gasną światła.",
  "TV default": "Domyślna",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "Luma otwiera się po naciśnięciu przycisku ekranu głównego. Wybierz tę opcję, aby wrócić do ekranu głównego telewizora.",
- "Your TV's own home screen opens when you press Home.": "Po naciśnięciu przycisku ekranu głównego otwiera się ekran główny telewizora.",
  "Pointer and typing": "Wskaźnik i pisanie",
  "Stopped": "Zatrzymane",
  "Allow": "Zezwól",
@@ -742,5 +741,8 @@
  "OK opens the channel in TiVì.": "OK otwiera kanał w TiVì.",
  "No guide": "Brak programu",
  "Your favourite channels in TiVì and what is on now.": "Twoje ulubione kanały w TiVì i to, co teraz na nich leci.",
- "Home greets you by name.": "Ekran główny wita cię po imieniu."
+ "Home greets you by name.": "Ekran główny wita cię po imieniu.",
+ "Make Luma your home screen?": "Ustawić Luma jako ekran główny?",
+ "Yes": "Tak",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Po naciśnięciu przycisku ekranu głównego otwiera się ekran główny telewizora. OK ustawia zamiast niego Luma."
 }

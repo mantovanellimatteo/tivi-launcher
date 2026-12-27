@@ -225,7 +225,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "Otevřete aplikaci po scéně – Film může spustit Netflix, zatímco světla zhasínají.",
  "TV default": "Původní",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "Luma se otevře po stisknutí Domů. Vyberte pro návrat k původní domovské obrazovce televize.",
- "Your TV's own home screen opens when you press Home.": "Po stisknutí Domů se otevře původní domovská obrazovka televize.",
  "Pointer and typing": "Ukazatel a psaní",
  "Stopped": "Zastaveno",
  "Allow": "Povolit",
@@ -742,5 +741,8 @@
  "OK opens the channel in TiVì.": "OK otevře kanál v TiVì.",
  "No guide": "Bez programu",
  "Your favourite channels in TiVì and what is on now.": "Vaše oblíbené kanály v TiVì a co právě běží.",
- "Home greets you by name.": "Plocha vás oslovuje jménem."
+ "Home greets you by name.": "Plocha vás oslovuje jménem.",
+ "Make Luma your home screen?": "Použít Luma jako domovskou obrazovku?",
+ "Yes": "Ano",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Po stisknutí Domů se otevře původní domovská obrazovka televize. OK místo ní nastaví Luma."
 }

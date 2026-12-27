@@ -223,7 +223,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "เปิดแอปหลังใช้ฉาก — ฉากดูหนังเปิด Netflix ได้ขณะที่ไฟหรี่ลง",
  "TV default": "ค่าเริ่มต้นของทีวี",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "Luma จะเปิดเมื่อคุณกดปุ่มหน้าแรก เลือกเพื่อกลับไปใช้หน้าจอหลักของทีวี",
- "Your TV's own home screen opens when you press Home.": "หน้าจอหลักของทีวีจะเปิดเมื่อคุณกดปุ่มหน้าแรก",
  "Pointer and typing": "ตัวชี้และการพิมพ์",
  "Stopped": "หยุดอยู่",
  "Allow": "อนุญาต",
@@ -704,5 +703,8 @@
  "OK opens the channel in TiVì.": "กด OK เพื่อเปิดช่องใน TiVì",
  "No guide": "ไม่มีผังรายการ",
  "Your favourite channels in TiVì and what is on now.": "ช่องโปรดของคุณใน TiVì และรายการที่กำลังออกอากาศ",
- "Home greets you by name.": "หน้าแรกจะทักทายคุณด้วยชื่อ"
+ "Home greets you by name.": "หน้าแรกจะทักทายคุณด้วยชื่อ",
+ "Make Luma your home screen?": "ใช้ Luma เป็นหน้าจอหลักไหม",
+ "Yes": "ใช่",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "หน้าจอหลักของทีวีจะเปิดเมื่อคุณกดปุ่มหน้าแรก กด OK เพื่อใช้ Luma แทน"
 }

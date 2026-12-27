@@ -224,7 +224,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "Sahneden sonra bir uygulama açın: Film sahnesi, ışıklar kısılırken Netflix'i başlatabilir.",
  "TV default": "TV varsayılanı",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "Ana ekran tuşuna bastığınızda Luma açılır. TV'nizin kendi ana ekranına dönmek için seçin.",
- "Your TV's own home screen opens when you press Home.": "Ana ekran tuşuna bastığınızda TV'nizin kendi ana ekranı açılır.",
  "Pointer and typing": "İşaretçi ve yazma",
  "Stopped": "Durduruldu",
  "Allow": "İzin ver",
@@ -723,5 +722,8 @@
  "OK opens the channel in TiVì.": "OK, kanalı TiVì'de açar.",
  "No guide": "Rehber yok",
  "Your favourite channels in TiVì and what is on now.": "TiVì'deki favori kanallarınız ve şu an yayında olanlar.",
- "Home greets you by name.": "Ana ekran sizi adınızla karşılar."
+ "Home greets you by name.": "Ana ekran sizi adınızla karşılar.",
+ "Make Luma your home screen?": "Ana ekran olarak Luma kullanılsın mı?",
+ "Yes": "Evet",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Ana ekran tuşuna bastığınızda TV'nizin kendi ana ekranı açılır. OK, onun yerine Luma'yı seçer."
 }

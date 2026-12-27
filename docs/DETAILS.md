@@ -19,7 +19,8 @@ works on any Android TV.
   name and colour; OK switches to it and Home comes back) and *Control* (Wi-Fi, picture and sound,
   accessories, settings). Left and Right turn the pages; your apps stay underneath.
 - **Every app, one tab away.** *Apps* lists everything installed on the TV, hidden apps included.
-- **One look with TiVì.** The same seven colour themes, top bar and focus as the TiVì app (Settings → Theme). The default
+- **One look with TiVì.** The same seven colour themes, top bar and focus as the TiVì app (Settings → Appearance), and
+  the same Settings page: categories on the left, their rows on the right. The default
   wallpaper, *TiVì*, is the theme's own background.
 - **Works with the TiVì app.** With TiVì on the same TV, the theme is one for both, Home can show your favourite
   channels with what is on now (it needs TiVì's next beta, newer than 0.8b3; OK goes straight to the channel), and the launcher's settings follow you to the other
@@ -133,6 +134,10 @@ to update TiVì Launcher with a build signed by another key (`LUMA_KEYSTORE` cho
 signed with the project's release key, so switching between it and your own build means uninstalling first.
 
 ## Make TiVì Launcher your home screen
+
+The first time it opens, TiVì Launcher asks to be the home app (Android 10 or newer; before that it opens the TV's list
+of home apps). It asks once: later, Settings → Home → *Home screen* does the same. Where the TV doesn't offer it, use the
+computer:
 
 ```bash
 ./luma.sh home

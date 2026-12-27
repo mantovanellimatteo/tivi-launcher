@@ -224,7 +224,6 @@
  "Open an app after a scene — Movie can start Netflix as the lights go down.": "सीन के बाद कोई ऐप खोलें — लाइटें धीमी होते ही मूवी से Netflix शुरू हो सकता है।",
  "TV default": "टीवी डिफ़ॉल्ट",
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": "होम दबाने पर Luma खुलता है। टीवी की अपनी होम स्क्रीन पर लौटने के लिए चुनें।",
- "Your TV's own home screen opens when you press Home.": "होम दबाने पर टीवी की अपनी होम स्क्रीन खुलती है।",
  "Pointer and typing": "पॉइंटर और टाइपिंग",
  "Stopped": "रुका हुआ",
  "Allow": "अनुमति दें",
@@ -723,5 +722,8 @@
  "OK opens the channel in TiVì.": "OK चैनल को TiVì में खोलता है।",
  "No guide": "गाइड नहीं है",
  "Your favourite channels in TiVì and what is on now.": "TiVì के आपके पसंदीदा चैनल और उन पर अभी क्या चल रहा है।",
- "Home greets you by name.": "होम आपको नाम से बुलाता है।"
+ "Home greets you by name.": "होम आपको नाम से बुलाता है।",
+ "Make Luma your home screen?": "Luma को होम स्क्रीन बनाएँ?",
+ "Yes": "हाँ",
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "होम दबाने पर टीवी की अपनी होम स्क्रीन खुलती है। OK दबाने पर उसकी जगह Luma चुना जाता है।"
 }
