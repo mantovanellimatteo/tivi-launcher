@@ -151,8 +151,6 @@
  "The scene app is not installed.": "Die App für die Szene ist nicht installiert.",
  "Open": "Öffnen",
  "Move to first position": "An erste Stelle",
- "Move left": "Nach links",
- "Move right": "Nach rechts",
  "Show on Home": "Auf Startseite zeigen",
  "Hide from Home": "Auf Startseite ausblenden",
  "App info": "App-Info",
@@ -725,5 +723,11 @@
  "Home greets you by name.": "Die Startseite begrüßt dich mit Namen.",
  "Make Luma your home screen?": "Luma als Startbildschirm verwenden?",
  "Yes": "Ja",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Der eigene Startbildschirm deines Fernsehers öffnet sich, wenn du die Home-Taste drückst. OK wählt stattdessen Luma."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Der eigene Startbildschirm deines Fernsehers öffnet sich, wenn du die Home-Taste drückst. OK wählt stattdessen Luma.",
+ "Move": "Verschieben",
+ "The arrows move it. OK puts it down, Back cancels.": "Mit den Pfeilen verschieben. OK legt sie ab, Zurück bricht ab.",
+ "Rearrange apps": "Apps anordnen",
+ "OK picks an app up. Back when you're done.": "OK nimmt eine App auf. Zurück, wenn Sie fertig sind.",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "Öffnet Ihre Apps: OK nimmt eine auf, die Pfeile verschieben sie, OK legt sie ab. Die ersten zeigt die Startseite.",
+ "Home now keeps your order.": "Die Startseite behält jetzt Ihre Reihenfolge."
 }

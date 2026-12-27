@@ -151,8 +151,6 @@
  "The scene app is not installed.": "सीन का ऐप इंस्टॉल नहीं है।",
  "Open": "खोलें",
  "Move to first position": "सबसे पहले रखें",
- "Move left": "बाईं ओर ले जाएं",
- "Move right": "दाईं ओर ले जाएं",
  "Show on Home": "होम पर दिखाएं",
  "Hide from Home": "होम से छिपाएं",
  "App info": "ऐप की जानकारी",
@@ -725,5 +723,11 @@
  "Home greets you by name.": "होम आपको नाम से बुलाता है।",
  "Make Luma your home screen?": "Luma को होम स्क्रीन बनाएँ?",
  "Yes": "हाँ",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "होम दबाने पर टीवी की अपनी होम स्क्रीन खुलती है। OK दबाने पर उसकी जगह Luma चुना जाता है।"
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "होम दबाने पर टीवी की अपनी होम स्क्रीन खुलती है। OK दबाने पर उसकी जगह Luma चुना जाता है।",
+ "Move": "खिसकाएं",
+ "The arrows move it. OK puts it down, Back cancels.": "तीर से खिसकाएं। OK से वहीं छोड़ें, वापस से रद्द करें।",
+ "Rearrange apps": "ऐप फिर से जमाएं",
+ "OK picks an app up. Back when you're done.": "OK से ऐप उठाएं। हो जाने पर वापस दबाएं।",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "आपके ऐप खोलता है: OK से एक उठाएं, तीर से खिसकाएं, OK से छोड़ें। होम पर सबसे पहले वाले ऐप दिखते हैं।",
+ "Home now keeps your order.": "होम अब आपका क्रम रखता है।"
 }

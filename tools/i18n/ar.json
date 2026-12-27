@@ -155,8 +155,6 @@
  "The scene app is not installed.": "التطبيق المرتبط بالمشهد غير مثبّت.",
  "Open": "فتح",
  "Move to first position": "نقل إلى الموضع الأول",
- "Move left": "نقل إلى اليمين",
- "Move right": "نقل إلى اليسار",
  "Show on Home": "إظهار في الشاشة الرئيسية",
  "Hide from Home": "إخفاء من الشاشة الرئيسية",
  "App info": "معلومات التطبيق",
@@ -801,5 +799,11 @@
  "Home greets you by name.": "ترحّب بك الشاشة الرئيسية باسمك.",
  "Make Luma your home screen?": "هل تريد استخدام Luma كشاشة رئيسية؟",
  "Yes": "نعم",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "تُفتح الشاشة الرئيسية الأصلية لتلفزيونك عند الضغط على زر الشاشة الرئيسية. يختار OK تطبيق Luma بدلًا منها."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "تُفتح الشاشة الرئيسية الأصلية لتلفزيونك عند الضغط على زر الشاشة الرئيسية. يختار OK تطبيق Luma بدلًا منها.",
+ "Move": "نقل",
+ "The arrows move it. OK puts it down, Back cancels.": "حرّكه بالأسهم. اضغط OK لوضعه، ورجوع للإلغاء.",
+ "Rearrange apps": "إعادة ترتيب التطبيقات",
+ "OK picks an app up. Back when you're done.": "اضغط OK لالتقاط تطبيق، ورجوع عند الانتهاء.",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "يفتح تطبيقاتك: يلتقط OK أحدها، وتنقله الأسهم، ثم يضعه OK. التطبيقات الأولى هي التي تعرضها الرئيسية.",
+ "Home now keeps your order.": "تحافظ الرئيسية الآن على ترتيبك."
 }

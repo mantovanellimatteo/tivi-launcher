@@ -152,8 +152,6 @@
  "The scene app is not installed.": "Додаток для сценарію не встановлено.",
  "Open": "Відкрити",
  "Move to first position": "Перемістити на початок",
- "Move left": "Посунути ліворуч",
- "Move right": "Посунути праворуч",
  "Show on Home": "Показати на головній",
  "Hide from Home": "Прибрати з головної",
  "App info": "Про додаток",
@@ -744,5 +742,11 @@
  "Home greets you by name.": "Головна вітає вас на ім’я.",
  "Make Luma your home screen?": "Зробити Luma головним екраном?",
  "Yes": "Так",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Кнопка «Додому» відкриває власний головний екран телевізора. OK вибирає замість нього Luma."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Кнопка «Додому» відкриває власний головний екран телевізора. OK вибирає замість нього Luma.",
+ "Move": "Перемістити",
+ "The arrows move it. OK puts it down, Back cancels.": "Стрілки переміщують його. OK — поставити, «Назад» — скасувати.",
+ "Rearrange apps": "Упорядкувати додатки",
+ "OK picks an app up. Back when you're done.": "OK — взяти додаток. Коли закінчите, натисніть «Назад».",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "Відкриває ваші додатки: OK бере один, стрілки переміщують його, OK ставить на місце. Перші з них показує Головна.",
+ "Home now keeps your order.": "Тепер Головна зберігає ваш порядок."
 }

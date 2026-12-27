@@ -150,8 +150,6 @@
  "The scene app is not installed.": "ไม่ได้ติดตั้งแอปของฉากนี้",
  "Open": "เปิด",
  "Move to first position": "ย้ายไปไว้แรกสุด",
- "Move left": "ย้ายไปทางซ้าย",
- "Move right": "ย้ายไปทางขวา",
  "Show on Home": "แสดงในหน้าแรก",
  "Hide from Home": "ซ่อนจากหน้าแรก",
  "App info": "ข้อมูลแอป",
@@ -706,5 +704,11 @@
  "Home greets you by name.": "หน้าแรกจะทักทายคุณด้วยชื่อ",
  "Make Luma your home screen?": "ใช้ Luma เป็นหน้าจอหลักไหม",
  "Yes": "ใช่",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "หน้าจอหลักของทีวีจะเปิดเมื่อคุณกดปุ่มหน้าแรก กด OK เพื่อใช้ Luma แทน"
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "หน้าจอหลักของทีวีจะเปิดเมื่อคุณกดปุ่มหน้าแรก กด OK เพื่อใช้ Luma แทน",
+ "Move": "ย้าย",
+ "The arrows move it. OK puts it down, Back cancels.": "กดลูกศรเพื่อย้าย กด OK เพื่อวาง กดย้อนกลับเพื่อยกเลิก",
+ "Rearrange apps": "จัดเรียงแอป",
+ "OK picks an app up. Back when you're done.": "กด OK เพื่อหยิบแอป กดย้อนกลับเมื่อเสร็จแล้ว",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "เปิดแอปของคุณ กด OK เพื่อหยิบ กดลูกศรเพื่อย้าย แล้วกด OK เพื่อวาง หน้าแรกจะแสดงแอปที่อยู่ลำดับต้น ๆ",
+ "Home now keeps your order.": "ตอนนี้หน้าแรกใช้ลำดับของคุณแล้ว"
 }

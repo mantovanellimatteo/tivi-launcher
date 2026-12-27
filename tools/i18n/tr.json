@@ -151,8 +151,6 @@
  "The scene app is not installed.": "Sahne uygulaması yüklü değil.",
  "Open": "Aç",
  "Move to first position": "İlk sıraya taşı",
- "Move left": "Sola taşı",
- "Move right": "Sağa taşı",
  "Show on Home": "Ana ekranda göster",
  "Hide from Home": "Ana ekrandan gizle",
  "App info": "Uygulama bilgileri",
@@ -725,5 +723,11 @@
  "Home greets you by name.": "Ana ekran sizi adınızla karşılar.",
  "Make Luma your home screen?": "Ana ekran olarak Luma kullanılsın mı?",
  "Yes": "Evet",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Ana ekran tuşuna bastığınızda TV'nizin kendi ana ekranı açılır. OK, onun yerine Luma'yı seçer."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Ana ekran tuşuna bastığınızda TV'nizin kendi ana ekranı açılır. OK, onun yerine Luma'yı seçer.",
+ "Move": "Taşı",
+ "The arrows move it. OK puts it down, Back cancels.": "Oklar taşır. OK bırakır, Geri iptal eder.",
+ "Rearrange apps": "Uygulamaları düzenle",
+ "OK picks an app up. Back when you're done.": "OK bir uygulamayı alır. Bitince Geri’ye basın.",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "Uygulamalarınızı açar: OK birini alır, oklar taşır, OK bırakır. Ana Ekran ilk sıradakileri gösterir.",
+ "Home now keeps your order.": "Ana Ekran artık sizin sıranızı koruyor."
 }

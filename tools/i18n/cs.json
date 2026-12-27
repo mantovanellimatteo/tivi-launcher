@@ -152,8 +152,6 @@
  "The scene app is not installed.": "Aplikace scény není nainstalovaná.",
  "Open": "Otevřít",
  "Move to first position": "Přesunout na první místo",
- "Move left": "Posunout doleva",
- "Move right": "Posunout doprava",
  "Show on Home": "Zobrazit na ploše",
  "Hide from Home": "Skrýt z plochy",
  "App info": "Informace o aplikaci",
@@ -744,5 +742,11 @@
  "Home greets you by name.": "Plocha vás oslovuje jménem.",
  "Make Luma your home screen?": "Použít Luma jako domovskou obrazovku?",
  "Yes": "Ano",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Po stisknutí Domů se otevře původní domovská obrazovka televize. OK místo ní nastaví Luma."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Po stisknutí Domů se otevře původní domovská obrazovka televize. OK místo ní nastaví Luma.",
+ "Move": "Přesunout",
+ "The arrows move it. OK puts it down, Back cancels.": "Šipky ji posouvají. OK ji položí, Zpět zruší přesun.",
+ "Rearrange apps": "Uspořádat aplikace",
+ "OK picks an app up. Back when you're done.": "OK vezme aplikaci. Až skončíte, stiskněte Zpět.",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "Otevře vaše aplikace: OK jednu vezme, šipky ji posouvají, OK ji položí. První z nich ukazuje Plocha.",
+ "Home now keeps your order.": "Plocha teď drží vaše pořadí."
 }

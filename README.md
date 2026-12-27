@@ -41,7 +41,7 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 - **Salvaschermo** con ora, meteo e le ultime aggiunte di TiVì, nella Home o su tutta la TV.
 
 > [!NOTE]
-> Il collegamento arriva con la **prossima beta di TiVì**, successiva alla 0.8b3: la 0.7.3 e la 0.8b3 non ce l'hanno ancora. Con queste versioni, o senza TiVì, il launcher funziona da solo: mancano i canali nella Home, il tema in comune e le impostazioni condivise, e il salvaschermo mostra le foto del launcher.
+> Il collegamento richiede la beta di TiVì [**0.8b4**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.8b4) o successiva: la versione stabile (0.7.4) non ce l'ha. Con le altre versioni, o senza TiVì, il launcher funziona da solo: mancano i canali nella Home, il tema in comune e le impostazioni condivise, e il salvaschermo mostra le foto del launcher.
 
 ---
 

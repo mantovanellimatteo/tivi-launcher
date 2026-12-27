@@ -152,8 +152,6 @@
  "The scene app is not installed.": "Приложение для сценария не установлено.",
  "Open": "Открыть",
  "Move to first position": "Переместить в начало",
- "Move left": "Сдвинуть влево",
- "Move right": "Сдвинуть вправо",
  "Show on Home": "Показать на главной",
  "Hide from Home": "Убрать с главной",
  "App info": "О приложении",
@@ -744,5 +742,11 @@
  "Home greets you by name.": "Главная приветствует вас по имени.",
  "Make Luma your home screen?": "Сделать Luma главным экраном?",
  "Yes": "Да",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Кнопка «Домой» открывает собственный главный экран телевизора. OK выбирает вместо него Luma."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Кнопка «Домой» открывает собственный главный экран телевизора. OK выбирает вместо него Luma.",
+ "Move": "Переместить",
+ "The arrows move it. OK puts it down, Back cancels.": "Стрелки перемещают его. OK — поставить, «Назад» — отменить.",
+ "Rearrange apps": "Упорядочить приложения",
+ "OK picks an app up. Back when you're done.": "OK — взять приложение. Закончив, нажмите «Назад».",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "Открывает ваши приложения: OK берёт одно, стрелки перемещают его, OK ставит на место. Первые из них показывает Главная.",
+ "Home now keeps your order.": "Теперь Главная хранит ваш порядок."
 }

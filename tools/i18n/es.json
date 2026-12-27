@@ -151,8 +151,6 @@
  "The scene app is not installed.": "La app de la escena no está instalada.",
  "Open": "Abrir",
  "Move to first position": "Mover al principio",
- "Move left": "Mover a la izquierda",
- "Move right": "Mover a la derecha",
  "Show on Home": "Mostrar en Inicio",
  "Hide from Home": "Ocultar de Inicio",
  "App info": "Información de la app",
@@ -725,5 +723,11 @@
  "Home greets you by name.": "Inicio te saluda por tu nombre.",
  "Make Luma your home screen?": "¿Usar Luma como pantalla de inicio?",
  "Yes": "Sí",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "La pantalla de inicio de la TV se abre al pulsar Inicio. OK pone Luma en su lugar."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "La pantalla de inicio de la TV se abre al pulsar Inicio. OK pone Luma en su lugar.",
+ "Move": "Mover",
+ "The arrows move it. OK puts it down, Back cancels.": "Las flechas la mueven. OK la suelta, Atrás cancela.",
+ "Rearrange apps": "Reordenar apps",
+ "OK picks an app up. Back when you're done.": "OK toma una app. Atrás cuando termines.",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "Abre tus apps: OK toma una, las flechas la mueven, OK la suelta. Las primeras son las que muestra Inicio.",
+ "Home now keeps your order.": "Inicio ahora mantiene tu orden."
 }

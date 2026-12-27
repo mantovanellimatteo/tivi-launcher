@@ -150,8 +150,6 @@
  "The scene app is not installed.": "シーンの後に開くアプリがインストールされていません。",
  "Open": "開く",
  "Move to first position": "先頭に移動",
- "Move left": "左に移動",
- "Move right": "右に移動",
  "Show on Home": "ホームに表示",
  "Hide from Home": "ホームに表示しない",
  "App info": "アプリ情報",
@@ -706,5 +704,11 @@
  "Home greets you by name.": "ホームで名前を呼んであいさつします。",
  "Make Luma your home screen?": "Lumaをホーム画面にしますか？",
  "Yes": "はい",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "ホームボタンを押すと、テレビ標準のホーム画面が開きます。OKでLumaに変更します。"
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "ホームボタンを押すと、テレビ標準のホーム画面が開きます。OKでLumaに変更します。",
+ "Move": "移動",
+ "The arrows move it. OK puts it down, Back cancels.": "矢印キーで移動、OKで確定、戻るでキャンセルします。",
+ "Rearrange apps": "アプリを並べ替え",
+ "OK picks an app up. Back when you're done.": "OKでアプリをつかみます。終わったら戻るを押します。",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "アプリの一覧を開きます。OKでつかみ、矢印キーで移動し、OKで置きます。ホームには先頭のアプリが表示されます。",
+ "Home now keeps your order.": "ホームは自分で決めた順になりました。"
 }

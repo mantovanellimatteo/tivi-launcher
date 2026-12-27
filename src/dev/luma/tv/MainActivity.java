@@ -200,7 +200,7 @@ public final class MainActivity extends Activity {
     private boolean stopped;
     private final Runnable releaseScenery=()->{if(stopped&&wallpaper!=null)wallpaper.release();};
     @Override protected void onStop(){
-        super.onStop();stopped=true;updater.visible(false);
+        super.onStop();stopped=true;if(!moving.isEmpty())putDown(false);updater.visible(false);
         // A quick trip into an app and back keeps the wallpaper; a film's worth of time away gives its memory back.
         handler.removeCallbacks(releaseScenery);handler.postDelayed(releaseScenery,90_000);
     }
@@ -350,7 +350,7 @@ public final class MainActivity extends Activity {
     private static final String[] APP_ROW_CHOICES={"One row","All apps"}, APP_ORDERS={"Your order","Most used"};
     private int appSize(){return Math.max(0,Math.min(APP_SIZES.length-1,prefs.getInt(APP_SIZE,0)));}
     private boolean allRows(){return prefs.getInt(APP_ROWS,0)==1;}
-    private boolean mostUsed(){return prefs.getInt(APP_ORDER,0)==1;}
+    private boolean mostUsed(){return arranged==null&&prefs.getInt(APP_ORDER,0)==1;}
     /** Apps in a row of Home's shelf; the compact layout keeps its three. */
     private int homeColumns(){return homeLayout()==THREE_APPS?6:APPS_PER_ROW[appSize()];}
     /** Apps in a row of the page shown: the Apps page keeps six large tiles. */
@@ -638,7 +638,7 @@ public final class MainActivity extends Activity {
     }
     private ArrayList<String> order() {
         ArrayList<String> ids=new ArrayList<>();
-        String saved=prefs.getString("order", "");
+        String saved=arranged!=null?String.join(",",arranged):prefs.getString("order", "");
         if (!saved.isEmpty()) ids.addAll(Arrays.asList(saved.split(",")));
         for (String pkg:FIRST) if (!ids.contains(pkg)) ids.add(pkg);
         for (App app:apps) if (!ids.contains(app.pkg)) ids.add(app.pkg);
@@ -660,6 +660,7 @@ public final class MainActivity extends Activity {
 
     private void showPage(String next, boolean focus) {
         String previous=page;
+        if(!previous.equals(next)){arranged=null;moving="";arranging=false;}
         boolean transition=loaded && !previous.equals(next) && motion();
         for(Animator animation:pageAnimations)animation.cancel();pageAnimations.clear();
         for(Tile tile:tiles) tile.movement.stop();
@@ -1031,7 +1032,7 @@ public final class MainActivity extends Activity {
     private void selectApp(App app) {
         selectedPackage=app.pkg;
         if(holdGreeting){holdGreeting=false;return;}
-        if(heroTitle==null || !page.equals("home")) return;
+        if(heroTitle==null || !page.equals("home") || !moving.isEmpty()) return;
         homeGreeting=false;setHero(app.pkg,app.label,app.description);
     }
 
@@ -1330,23 +1331,74 @@ public final class MainActivity extends Activity {
 
     private void appMenu(App app) {
         Set<String> hidden=new HashSet<>(prefs.getStringSet("hidden",Collections.emptySet()));
-        String[] all=new String[]{"Open","Move to first position","Move left","Move right",hidden.contains(app.pkg)?"Show on Home":"Hide from Home","App info"};
-        // Most used orders Home by itself: moving an app there would have no visible effect.
-        boolean sorted=page.equals("home")&&mostUsed()&&usage!=null;
-        String[] choices=sorted?new String[]{all[0],all[4],all[5]}:all;
-        menu(app.label,choices,-1,picked-> {
-            int index=sorted?new int[]{0,4,5}[picked]:picked;
+        String[] choices={"Open","Move","Move to first position",hidden.contains(app.pkg)?"Show on Home":"Hide from Home","App info"};
+        menu(app.label,choices,-1,index-> {
             if (index==0) { launch(app); return; }
-            if (index==5) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:"+app.pkg))); return; }
-            ArrayList<String> ids=order(); int current=ids.indexOf(app.pkg);
-            if (index==1) { ids.remove(app.pkg); ids.add(0,app.pkg); hidden.remove(app.pkg); }
-            if (index==2 && current>0) Collections.swap(ids,current,current-1);
-            if (index==3 && current<ids.size()-1) Collections.swap(ids,current,current+1);
-            if (index==4) { if (hidden.contains(app.pkg)) hidden.remove(app.pkg); else hidden.add(app.pkg); }
-            prefs.edit().putString("order",String.join(",",ids)).putStringSet("hidden",hidden).apply();
+            if (index==1) { pickUp(app); return; }
+            if (index==4) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:"+app.pkg))); return; }
+            if (index==2) {
+                ArrayList<String> ids=shownOrder();ids.remove(app.pkg);ids.add(0,app.pkg);hidden.remove(app.pkg);keepOrder(ids);
+            } else if (!hidden.remove(app.pkg)) hidden.add(app.pkg);
+            prefs.edit().putStringSet("hidden",hidden).apply();
             saveHomeArt();
             selectedPackage=app.pkg;showPage(page,true);
         });
+    }
+
+    /* ---------- moving apps with the arrows ---------- */
+    /** The order while an app is being moved: saved, and sent to the other TVs, only when it is put down. */
+    private ArrayList<String> arranged;
+    /** The app held, or "". */
+    private String moving="";
+    /** Settings → Rearrange apps: on the Apps page OK picks apps up instead of opening them, until Back. */
+    private boolean arranging;private int arrangeRow,hintNumber;
+    /** The saved order, with Home's apps as Home shows them now: Most used starts from there. */
+    private ArrayList<String> shownOrder(){
+        ArrayList<String> ids=order();if(!mostUsed()||usage==null)return ids;
+        ArrayList<String> shown=new ArrayList<>();for(App a:visibleApps(false))shown.add(a.pkg);
+        Set<String> members=new HashSet<>(shown);int next=0;
+        for(int i=0;i<ids.size();i++)if(members.contains(ids.get(i)))ids.set(i,shown.get(next++));
+        return ids;
+    }
+    private void keepOrder(ArrayList<String> ids){
+        arranged=null;boolean automatic=mostUsed();
+        prefs.edit().putString("order",String.join(",",ids)).putInt(APP_ORDER,0).apply();usage=null;
+        if(automatic)Lang.toast(this,"Home now keeps your order.");
+    }
+    private void arrangeApps(){showPage("apps",true);arranging=true;moveHint(null);}
+    private void pickUp(App app){
+        arranged=shownOrder();moving=app.pkg;selectedPackage=app.pkg;renderAppShelf(false);
+        root.post(()->{Tile t=focusTarget();if(t==null)return;if(t.hasFocus())t.held();else t.requestFocus();moveHint(app);});
+    }
+    private void putDown(boolean keep){
+        ArrayList<String> ids=arranged;moving="";
+        if(keep&&ids!=null)keepOrder(ids);else arranged=null;
+        sound();saveHomeArt();renderAppShelf(false);
+        root.post(()->{
+            Tile t=focusTarget();if(t==null)return;if(!t.hasFocus())t.requestFocus();t.held();
+            if(arranging)moveHint(null);else if(page.equals("home"))setHero(t.app.pkg,t.app.label,t.app.description);
+            else setHero("@apps","All your apps","Everything installed on this TV.");
+        });
+    }
+    private void moveHint(App app){
+        if(app!=null)setHero("@move"+(hintNumber++),app.label,"The arrows move it. OK puts it down, Back cancels.");
+        else setHero("@move"+(hintNumber++),"Rearrange apps","OK picks an app up. Back when you're done.");
+    }
+    /** The held app changes places with another: the tiles stay, what they show is exchanged, and both glide over. */
+    private void swapApps(Tile from,Tile to){
+        int a=arranged.indexOf(from.app.pkg),b=arranged.indexOf(to.app.pkg);if(a<0||b<0)return;
+        Collections.swap(arranged,a,b);
+        App app=from.app;Art art=from.art;from.art.animate().cancel();to.art.animate().cancel();
+        from.face.removeView(from.art);to.face.removeView(to.art);
+        from.show(to.app,to.art);to.show(app,art);
+        int[] p=new int[2],q=new int[2];from.getLocationInWindow(p);to.getLocationInWindow(q);
+        for(Tile t:new Tile[]{from,to}){
+            int way=t==to?1:-1;t.animate().cancel();
+            if(!motion()){t.setTranslationX(0);t.setTranslationY(0);continue;}
+            t.setTranslationX((p[0]-q[0])*way);t.setTranslationY((p[1]-q[1])*way);
+            t.animate().translationX(0).translationY(0).setDuration(240).setInterpolator(ease).start();
+        }
+        to.requestFocus();
     }
 
     /* ---------- Phone remote ---------- */
@@ -1802,6 +1854,8 @@ public final class MainActivity extends Activity {
             ()->preview(0,"App order",!mostUsed()?"Home keeps the order you set: hold OK on an app to move it. Most used puts the apps you use most first."
                 :usageAllowed()?"The apps you used most in the last four weeks come first. Apps you haven't used keep your order."
                 :"Most used needs usage access, so Home keeps your order for now. Allow it for Luma in Settings → Apps → Special app access → Usage access.")));
+        arrangeRow=controls.size();
+        controls.add(option(list,"Rearrange apps",()->"",null,this::arrangeApps,()->preview(0,"Rearrange apps","Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.")));
         widgetsRow=controls.size();
         controls.add(option(list,"Home widgets",this::widgetSummary,null,this::widgetEditor,
             ()->{ArrayList<String> kinds=new ArrayList<>();if(house)kinds.add("Smart Home");kinds.add("Up Next");kinds.add("Weather");if(Suite.linked)kinds.add("TiVì channels");if(InputsWidget.count>0)kinds.add("Inputs");kinds.add("Now Playing");kinds.add("Control");
@@ -2223,6 +2277,8 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed() {
         if (overlay!=null) { closeOverlay(true); return; }
+        if (!moving.isEmpty()) { putDown(false); return; }
+        if (arranging) { showPage("settings",false);controlsFocus(arrangeRow); return; }
         if (!page.equals("home")) showPage("home",true);
         else if(minimalHome()){if(focusedTab()>=0&&!tiles.isEmpty())focusFirst();else focusMinimalNavigation();}
         else if (board!=null && board.index>0) {board.showPage(0);tabs.get(0).requestFocus();}
@@ -2231,20 +2287,19 @@ public final class MainActivity extends Activity {
     }
 
     private final class Tile extends FrameLayout {
-        final App app;
-        final Art art;
+        App app;
+        Art art;
         final FrameLayout face;
         final Shine light;
         final GradientDrawable rim;
         final TextView label;
         final int index,columns,column;
+        final float radius;
         final TileMotion movement;
         Tile(App item,int number,int columns,float k) {
             super(MainActivity.this);app=item;index=number;this.columns=columns;column=number%columns;
             setClipChildren(false);setClipToPadding(false);setFocusable(true);setFocusableInTouchMode(true);setSoundEffectsEnabled(false);
-            setContentDescription(L.f("{0}. OK: open. Hold OK: organize app.",app.label));
-            face=new FrameLayout(MainActivity.this);GradientDrawable faceBg=shape(app.color,16*k);faceBg.setStroke(Math.max(1,px(.6f)),0x1FFFFFFF);face.setBackground(faceBg);face.setClipToOutline(true);face.setElevation(px(2));face.setCameraDistance(px(900));
-            art=new Art(app);face.addView(art,new FrameLayout.LayoutParams(-1,-1));
+            face=new FrameLayout(MainActivity.this);radius=16*k;face.setClipToOutline(true);face.setElevation(px(2));face.setCameraDistance(px(900));
             light=new Shine();light.setAlpha(0);face.addView(light,new FrameLayout.LayoutParams(-1,-1));
             if(snowOnIcons()){
                 View snow=new View(MainActivity.this);snow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -2252,14 +2307,14 @@ public final class MainActivity extends Activity {
             }
             rim=shape(Color.TRANSPARENT,16*k);rim.setStroke(px(3),Theme.focus(MainActivity.this.light));rim.setAlpha(0);face.setForeground(rim);
             addView(face,pos(132*k,76*k,0,0));
-            label=text(L.v(app.label),Math.max(11.5f,13.5f*k),ink(0xFF),"sans-serif-medium");label.setGravity(Gravity.CENTER);label.setSingleLine(true);label.setEllipsize(android.text.TextUtils.TruncateAt.END);label.setAlpha(0);shadow(label,6);
+            label=text("",Math.max(11.5f,13.5f*k),ink(0xFF),"sans-serif-medium");label.setGravity(Gravity.CENTER);label.setSingleLine(true);label.setEllipsize(android.text.TextUtils.TruncateAt.END);label.setAlpha(0);shadow(label,6);
             addView(label,pos(132*k+28,22,-14,76*k+12));
-            movement=new TileMotion(this);
+            movement=new TileMotion(this);show(app,new Art(app));
             setOnFocusChangeListener((v,f)-> {
                 movement.focus(f);
                 face.setElevation(px(f?14:2));rim.setAlpha(f?255:0);
                 label.animate().cancel();if(motion())label.animate().alpha(f?1:0).translationY(f?0:-px(3)).setDuration(f?260:140).setInterpolator(ease).start();else label.setAlpha(f?1:0);
-                setTranslationZ(px(f?20:0));
+                setTranslationZ(px(f?20:0));held();
                 if(f) {
                     selectApp(app);wallpaper.follow(column/(columns-1f)*2-1,index/columns);
                     if(index<columns) scroll.post(()->scroll.smoothScrollTo(0,0));
@@ -2267,9 +2322,16 @@ public final class MainActivity extends Activity {
                     else requestRectangleOnScreen(new Rect(-px(12),-px(14),getWidth()+px(12),getHeight()+px(5)),false);
                 }
             });
-            setOnClickListener(v->launch(app));
-            setOnLongClickListener(v->{sound();appMenu(app);return true;});
+            setOnClickListener(v->{if(!moving.isEmpty())putDown(true);else if(arranging){sound();pickUp(app);}else launch(app);});
+            setOnLongClickListener(v->{if(!moving.isEmpty())return true;sound();if(arranging)pickUp(app);else appMenu(app);return true;});
             setOnKeyListener((v,key,e)-> {
+                if(app.pkg.equals(moving)&&arranged!=null&&key>=KeyEvent.KEYCODE_DPAD_UP&&key<=KeyEvent.KEYCODE_DPAD_RIGHT){
+                    if(e.getAction()!=KeyEvent.ACTION_DOWN||e.getRepeatCount()%2==1)return true;
+                    int k2=L.mirror(key),to=k2==KeyEvent.KEYCODE_DPAD_LEFT?index-1:k2==KeyEvent.KEYCODE_DPAD_RIGHT?index+1:k2==KeyEvent.KEYCODE_DPAD_UP?index-columns
+                        :(index/columns+1)*columns<tiles.size()?Math.min(index+columns,tiles.size()-1):-1;
+                    if(to>=0&&to<tiles.size()){navigationSound(to%columns*6/columns);swapApps(this,tiles.get(to));}
+                    return true;
+                }
                 if(key==KeyEvent.KEYCODE_DPAD_CENTER || key==KeyEvent.KEYCODE_ENTER) {
                     movement.press(e.getAction()==KeyEvent.ACTION_DOWN);return false;
                 }
@@ -2295,13 +2357,26 @@ public final class MainActivity extends Activity {
                 return key==KeyEvent.KEYCODE_DPAD_LEFT || key==KeyEvent.KEYCODE_DPAD_RIGHT || key==KeyEvent.KEYCODE_DPAD_DOWN;
             });
         }
+        /** Shows an app, with its picture (made for it, or taken from the tile it was on). */
+        void show(App item,Art picture){
+            app=item;art=picture;face.addView(art,0,new FrameLayout.LayoutParams(-1,-1));
+            GradientDrawable bg=shape(app.color,radius);bg.setStroke(Math.max(1,px(.6f)),0x1FFFFFFF);face.setBackground(bg);
+            art.setTranslationX(0);art.setTranslationY(0);setContentDescription(L.f("{0}. OK: open. Hold OK: organize app.",app.label));held();
+        }
+        /** Held in the hand: a thicker ring in the theme's accent, larger, with arrows beside its name. */
+        void held(){
+            boolean h=app.pkg.equals(moving)&&hasFocus();if(label==null)return;
+            label.setText(L.v(h?"‹  "+app.label+"  ›":app.label));
+            rim.setStroke(px(h?4.5f:3),h&&Theme.now.primary!=Theme.focus(MainActivity.this.light)?Theme.now.primary:Theme.focus(MainActivity.this.light));
+            if(movement.held!=h){movement.held=h;movement.start();}
+        }
         @Override protected void onDetachedFromWindow(){movement.stop();super.onDetachedFromWindow();}
     }
 
     /** Native property animations keep the static card artwork cached on the GPU. */
     private final class TileMotion {
         final Tile tile;
-        boolean focused,pressed;
+        boolean focused,pressed,held;
         TileMotion(Tile tile){this.tile=tile;}
         void focus(boolean value) {
             focused=value;pressed=false;
@@ -2323,7 +2398,7 @@ public final class MainActivity extends Activity {
         void start(){
             if(!motion()){snap();return;}
             tile.face.animate().cancel();tile.label.animate().cancel();tile.light.animate().cancel();
-            float scale=(focused?1.08f:1)-(pressed?.03f:0);
+            float scale=(held?1.17f:focused?1.08f:1)-(pressed?.03f:0);
             tile.face.animate().scaleX(scale).scaleY(scale).translationY(focused?-px(3):0).rotationX(0).rotationY(0).setDuration(pressed?65:420).setInterpolator(pressed?ease:spring).withLayer().start();
             tile.label.animate().scaleX(focused?1.025f:1).scaleY(focused?1.025f:1).setDuration(260).setInterpolator(ease).start();
             tile.light.animate().alpha(focused?.6f:0).setDuration(200).setInterpolator(ease).start();
@@ -2331,7 +2406,7 @@ public final class MainActivity extends Activity {
         void stop(){tile.face.animate().cancel();tile.art.animate().cancel();tile.label.animate().cancel();tile.light.animate().cancel();}
         void snap(){
             stop();pressed=false;
-            float scale=focused?1.08f:1;
+            float scale=held?1.17f:focused?1.08f:1;
             tile.face.setScaleX(scale);tile.face.setScaleY(scale);tile.face.setTranslationY(focused?-px(3):0);tile.face.setRotationX(0);tile.face.setRotationY(0);
             tile.art.setTranslationX(0);tile.art.setTranslationY(0);tile.light.setTranslationX(0);tile.light.setAlpha(focused?.6f:0);
             tile.label.setScaleX(focused?1.025f:1);tile.label.setScaleY(focused?1.025f:1);

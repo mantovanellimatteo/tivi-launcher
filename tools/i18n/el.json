@@ -151,8 +151,6 @@
  "The scene app is not installed.": "Η εφαρμογή της σκηνής δεν είναι εγκατεστημένη.",
  "Open": "Άνοιγμα",
  "Move to first position": "Μετακίνηση στην πρώτη θέση",
- "Move left": "Μετακίνηση αριστερά",
- "Move right": "Μετακίνηση δεξιά",
  "Show on Home": "Εμφάνιση στην Αρχική",
  "Hide from Home": "Απόκρυψη από την Αρχική",
  "App info": "Πληροφορίες εφαρμογής",
@@ -725,5 +723,11 @@
  "Home greets you by name.": "Η Αρχική σάς χαιρετά με το όνομά σας.",
  "Make Luma your home screen?": "Χρήση του Luma ως αρχικής οθόνης;",
  "Yes": "Ναι",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Η αρχική οθόνη της τηλεόρασης ανοίγει όταν πατάτε το πλήκτρο Αρχική. Το OK επιλέγει το Luma."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Η αρχική οθόνη της τηλεόρασης ανοίγει όταν πατάτε το πλήκτρο Αρχική. Το OK επιλέγει το Luma.",
+ "Move": "Μετακίνηση",
+ "The arrows move it. OK puts it down, Back cancels.": "Τα βέλη τη μετακινούν. Το OK την αφήνει, το Πίσω ακυρώνει.",
+ "Rearrange apps": "Αναδιάταξη εφαρμογών",
+ "OK picks an app up. Back when you're done.": "Το OK πιάνει μια εφαρμογή. Πίσω όταν τελειώσετε.",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "Ανοίγει τις εφαρμογές σας: το OK πιάνει μία, τα βέλη τη μετακινούν, το OK την αφήνει. Οι πρώτες είναι αυτές που δείχνει η Αρχική.",
+ "Home now keeps your order.": "Η Αρχική κρατά τώρα τη σειρά σας."
 }

@@ -151,8 +151,6 @@
  "The scene app is not installed.": "De app voor de scène is niet geïnstalleerd.",
  "Open": "Openen",
  "Move to first position": "Naar eerste plek",
- "Move left": "Naar links",
- "Move right": "Naar rechts",
  "Show on Home": "Tonen op Home",
  "Hide from Home": "Verbergen op Home",
  "App info": "App-info",
@@ -725,5 +723,11 @@
  "Home greets you by name.": "Home begroet je met je naam.",
  "Make Luma your home screen?": "Luma als startscherm gebruiken?",
  "Yes": "Ja",
- "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Het eigen startscherm van je tv opent als je op Home drukt. OK kiest Luma in plaats daarvan."
+ "Your TV's own home screen opens when you press Home. OK makes it Luma.": "Het eigen startscherm van je tv opent als je op Home drukt. OK kiest Luma in plaats daarvan.",
+ "Move": "Verplaatsen",
+ "The arrows move it. OK puts it down, Back cancels.": "De pijlen verplaatsen hem. OK zet hem neer, Terug annuleert.",
+ "Rearrange apps": "Apps herschikken",
+ "OK picks an app up. Back when you're done.": "OK pakt een app op. Terug als je klaar bent.",
+ "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": "Opent je apps: OK pakt er een op, de pijlen verplaatsen hem, OK zet hem neer. De eerste zijn de apps die Home toont.",
+ "Home now keeps your order.": "Home houdt nu jouw volgorde."
 }
