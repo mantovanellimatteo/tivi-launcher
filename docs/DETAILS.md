@@ -22,7 +22,7 @@ works on any Android TV.
 - **One look with TiVì.** The same seven colour themes, top bar and focus as the TiVì app (Settings → Theme). The default
   wallpaper, *TiVì*, is the theme's own background.
 - **Works with the TiVì app.** With TiVì on the same TV, the theme is one for both, Home can show your favourite
-  channels with what is on now (it needs a TiVì newer than 0.7.3; OK goes straight to the channel), and the launcher's settings follow you to the other
+  channels with what is on now (it needs TiVì's next beta, newer than 0.8b3; OK goes straight to the channel), and the launcher's settings follow you to the other
   TVs at home through the network share already set up in TiVì. The share's address and password stay in TiVì.
 - **Screensaver.** After a few minutes on Home: the time, the weather and the latest films and series from TiVì, or the
   launcher's own photographs. Chosen as the TV's screensaver, it shows in every app. Where the TV's settings don't
