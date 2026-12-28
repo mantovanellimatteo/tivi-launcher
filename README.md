@@ -47,7 +47,7 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 > Il collegamento richiede la beta di TiVì [**0.8b4**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.8b4) o successiva: la versione stabile (0.7.4) non ce l'ha. Con le altre versioni, o senza TiVì, il launcher funziona da solo: mancano i canali nella Home, il tema in comune e le impostazioni condivise, e il salvaschermo mostra ora e meteo sullo sfondo del tema.
 
 > [!IMPORTANT]
-> **Google Drive per ora è su invito stretto**: funziona solo con gli account Google invitati e il collegamento va rifatto ogni 7 giorni. Quando scade, le impostazioni smettono di passare fra le TV finché non lo rifai: l'avviso è in TiVì, in Impostazioni › Condivisione, non nel launcher. Serve la beta di TiVì [**0.8b5**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.8b5) o successiva.
+> **Per usare Google Drive** serve la beta di TiVì [**0.8b5**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.8b5) o successiva. Se il collegamento si interrompe, le impostazioni smettono di passare fra le TV finché non lo rifai: l'avviso è in TiVì, in Impostazioni › Condivisione, non nel launcher.
 
 ---
 
@@ -132,7 +132,7 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 - **Salvaschermo più ordinato**: per i titoli senza un'immagine larga la locandina sta in basso a sinistra, con il titolo accanto. Prima finiva dietro a ora e meteo.
 
 ### 1.3
-- **Google Drive, oltre alla share di rete**: se in TiVì scegli Google Drive, anche le impostazioni del launcher passano da una TV all'altra da lì, senza NAS e senza impostare niente nel launcher. Serve la beta di TiVì 0.8b5 e per ora è **su invito stretto**.
+- **Google Drive, oltre alla share di rete**: se in TiVì scegli Google Drive, anche le impostazioni del launcher passano da una TV all'altra da lì, senza NAS e senza impostare niente nel launcher. Serve la beta di TiVì 0.8b5 o successiva.
 - **Testi aggiornati**: «Uguale su tutte le TV» parla di **Condivisione**, il nuovo nome in TiVì di «Share di rete», in tutte le lingue.
 
 <details>
