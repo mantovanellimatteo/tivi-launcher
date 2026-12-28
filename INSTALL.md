@@ -109,9 +109,8 @@ adb shell appops set com.iptvapp.launcher GET_USAGE_STATS allow
 
 ## 7. Updates
 
-Nothing to do. TiVì Launcher 2.8 and newer checks this repository's Releases every few hours, checks each download against
-GitHub's checksum and the project's signature, and installs it (Settings → *Updates*). Leaving USB debugging on lets
-*Install without asking* update in seconds and keep the previous version to go back to.
+Nothing to do. TiVì Launcher checks this repository's Releases every few hours, checks each download against
+GitHub's checksum and the project's signature, and installs it (Settings → *Updates*).
 
 ## 8. Undo
 

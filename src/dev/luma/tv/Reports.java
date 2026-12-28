@@ -8,13 +8,17 @@ import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Locale;
 
@@ -41,7 +45,7 @@ final class Reports {
     /** Starts serving a fresh report and returns the address for the code, or null without a network. */
     synchronized String start() {
         stop();
-        String ip = Remote.ip();
+        String ip = ip();
         if (ip == null) return null;
         for (int p = PORT; p < PORT + 10 && server == null; p++) {
             try { ServerSocket s = new ServerSocket(); s.setReuseAddress(true); s.bind(new InetSocketAddress(p), 8); server = s; }
@@ -68,6 +72,25 @@ final class Reports {
         main.removeCallbacks(expire);
         if (server != null) { try { server.close(); } catch (IOException ignored) {} server = null; }
         key = null;
+    }
+
+    /** A new code: phones that had the old one are disconnected and must scan again. */
+
+    /** This TV's address on the local network, or null when it has none. */
+    static String ip(){
+        String fallback=null;
+        try{
+            for(NetworkInterface n:Collections.list(NetworkInterface.getNetworkInterfaces())){
+                if(!n.isUp()||n.isLoopback()||n.isVirtual())continue;
+                for(InetAddress a:Collections.list(n.getInetAddresses())){
+                    if(!(a instanceof Inet4Address)||a.isLoopbackAddress()||a.isLinkLocalAddress())continue;
+                    String name=n.getName();
+                    if(a.isSiteLocalAddress()&&(name.startsWith("wlan")||name.startsWith("eth")))return a.getHostAddress();
+                    if(fallback==null)fallback=a.getHostAddress();
+                }
+            }
+        }catch(Exception ignored){}
+        return fallback;
     }
 
     private static String newKey() {

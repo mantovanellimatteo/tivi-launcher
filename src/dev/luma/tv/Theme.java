@@ -3,8 +3,7 @@ package dev.luma.tv;
 import android.graphics.*;
 
 /** The look of the TiVì family: the same seven colour themes as the TiVì app (ui/theme/Theme.kt there), under the same
- *  ids. Settings → Theme picks one; the "TiVì" wallpaper is the theme's own background. Over a photo wallpaper the cards
- *  stay translucent and only the theme's focus and accent colours are used. */
+ *  ids. Settings → Theme picks one; Home's background is the theme's own. */
 final class Theme {
     final String id,name;
     final boolean light,glass;
@@ -28,8 +27,6 @@ final class Theme {
     };
     static final String KEY="theme";
     static volatile Theme now=ALL[0];
-    /** The theme's own background is on screen, not a photo. */
-    static volatile boolean plain=true;
     static boolean known(String id){for(Theme t:ALL)if(t.id.equals(id))return true;return false;}
     static int index(String id){for(int i=0;i<ALL.length;i++)if(ALL[i].id.equals(id))return i;return 0;}
 
@@ -37,11 +34,11 @@ final class Theme {
     /** light, below: the background on screen is pale and needs dark text. */
     static int ink(boolean light,int alpha){return alpha(light?now.light?now.text:0xFF1D1D1F:now.light?0xFFFFFFFF:now.text,alpha);}
     /** A card or widget at rest. */
-    static int card(boolean light){return plain?now.surface:light?0x8CFFFFFF:0x1FFFFFFF;}
-    /** Its hairline: the glass theme's light edge, and the edge that lifts a translucent card off a photo. */
-    static int edge(boolean light){return plain&&!now.glass?0:light?0x14000000:plain?0x3DFFFFFF:0x1FFFFFFF;}
+    static int card(boolean light){return now.surface;}
+    /** Its hairline: the glass theme's light edge. */
+    static int edge(boolean light){return now.glass?0x3DFFFFFF:0;}
     /** A control on a card, a settings row. */
-    static int tint(boolean light){return light?plain?0x0F0B1220:0x99FFFFFF:0x14FFFFFF;}
+    static int tint(boolean light){return light?0x0F0B1220:0x14FFFFFF;}
     /** The focused control or ring. A dark theme's near-white would vanish on a pale photo: dark there. */
     static int focus(boolean light){return light&&!now.light?0xFF1D1D1F:now.focusFill;}
     static int onFocus(boolean light){return light&&!now.light?0xFFFFFFFF:now.onFocus;}
@@ -51,6 +48,8 @@ final class Theme {
     static int track(boolean on,boolean darkInk){return on?now.primary:darkInk?0x2E0B1220:0x2EFFFFFF;}
     static int knob(boolean on){return on?now.onPrimary:now.light?0xFFFFFFFF:now.text2;}
 
+    /** The background under the screensaver's white clock: a light theme's would hide it. */
+    Bitmap night(int w,int h){Bitmap b=backdrop(w,h);if(light)b.eraseColor(0xFF162032);return b;}
     /** The theme's background, as TiVì draws it. */
     Bitmap backdrop(int w,int h){
         Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);c.drawColor(background);

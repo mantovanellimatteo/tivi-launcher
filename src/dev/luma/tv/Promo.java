@@ -5,25 +5,24 @@ import android.graphics.*;
 import org.json.*;
 
 /** QA and promo films: am start -n dev.luma.tv/.MainActivity --es luma.demo promo|off fills the widgets with
- *  made-up content, not saved: the weather in Miami, three Up Next videos whose pictures are Luma's own CC0
- *  wallpapers, a song with drawn artwork, and consoles on HDMI ports (also on a stick, which has none).
+ *  made-up content, not saved: the weather in Miami, three Up Next videos with
+ *  CC0 pictures, a song with drawn artwork, and consoles on HDMI ports (also on a stick, which has none).
  *  A film can restyle it without a build: adb push a promo.json (and its pictures) to the app's external files dir,
  *  {"song","artist","length","start" (ms),"art" (a file next to it),"videos":[{"title","line","detail","art","progress"}|null,…],
  *  "apps":[package,…] (the favourites on Home)}. */
 final class Promo {
     static volatile boolean on;
-    /** Widget order for the film: Up Next and Weather, then Inputs with Now Playing, then Control. Smart Home is left
-     *  out: on a real TV it would show the owner's own home. */
+    /** Widget order for the film: Up Next and Weather, then Inputs with Now Playing, then Control. */
     static final String[] ORDER={"upnext","weather","tivi","inputs","music","control"};
     static final double[] MIAMI={25.77,-80.19};
     /** The built-in videos, in Luma's language like real Up Next rows: {title, about, minutes left (0: the next episode),
-     *  wallpaper, progress}. */
+     *  picture, progress}. */
     static Object[][] builtIn(){return new Object[][]{
-        {L.t("Under the Milky Way@@video"),L.t("A night under the stars@@video"),18,R.drawable.wp_milkyway,.62f},
-        {L.t("Calm Sea, 4K@@video"),L.t("Waves at sunrise@@video"),0,R.drawable.wp_sea,.0f},
-        {L.t("First Light@@video"),L.t("Dawn over the mountains@@video"),6,R.drawable.wp_dawn,.86f},
+        {L.t("Under the Milky Way@@video"),L.t("A night under the stars@@video"),18,R.drawable.promo_milkyway,.62f},
+        {L.t("Calm Sea, 4K@@video"),L.t("Waves at sunrise@@video"),0,R.drawable.promo_sea,.0f},
+        {L.t("First Light@@video"),L.t("Dawn over the mountains@@video"),6,R.drawable.promo_dawn,.86f},
     };}
-    /** promo.json's videos {title, line, detail, wallpaper, progress}; null: the built-in ones. */
+    /** promo.json's videos {title, line, detail, picture, progress}; null: the built-in ones. */
     static Object[][] VIDEOS=null;
     static Object[][] videos(){return VIDEOS!=null?VIDEOS:builtIn();}
     static String city(){return L.t("Miami@@city");}

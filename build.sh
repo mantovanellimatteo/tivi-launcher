@@ -21,7 +21,7 @@ for raw, escaped in (("\\", "\\\\"), ("'", "\\'"), ('"', '\\"'), ("@", "\\@"), (
     text = text.replace(raw, escaped)
 print('<resources><string name="greeting">' + text + '</string></resources>')
 PY
-# Translations: tools/i18n/<code>.json → build/overlay/raw/i18n_<code>.txt and values-<code>/strings.xml.
+# Translations: tools/i18n/<code>.json → build/overlay/raw/i18n_<code>.txt.
 python3 tools/i18n.py build >/dev/null
 # TiVì Launcher's name: the build uses copies of the sources that say it instead of Luma (tools/brand.py).
 rm -rf build/branded build/classes build/generated && mkdir -p build/branded build/classes

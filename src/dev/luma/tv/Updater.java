@@ -42,10 +42,9 @@ import org.json.JSONObject;
  *  is checked against the SHA-256 GitHub publishes and must be signed with the same key as the Luma on the TV.
  *  Then, by Settings → Automatic updates:
  *  - Automatic: installed at a quiet moment (the TV goes to sleep, or Luma has been in the background for a while),
- *    without a prompt where the TV allows it (Installer); Home then says what's new.
+ *    without a prompt where Android allows it (Installer); Home then says what's new.
  *  - Notify only: a small "Update" button on Home; one press installs it.
- *  - Off: no requests at all; Settings → Check for updates still works.
- *  Earlier versions: Android's own rollback where the silent install kept one, else any older release. */
+ *  - Off: no requests at all; Settings → Check for updates still works. */
 final class Updater {
     static final String REPO = "mantovanellimatteo/tivi-launcher", ASSET = "tivi-launcher.apk";
     static final String MODE = "update_mode";
@@ -62,8 +61,6 @@ final class Updater {
         String version, tag, notes = "", url, digest = "";
         long size, published;
         boolean newer;
-        /** Versions before 2.8 can't update themselves: going back to one would end updates for good. */
-        boolean hasUpdater() { return compare(version, "2.8") >= 0; }
     }
 
     private static Updater instance;
@@ -78,11 +75,9 @@ final class Updater {
     private volatile List<Release> releases = new ArrayList<>();
     private volatile Release latest;
     private boolean visible, screenOn = true;
-    private long hiddenSince, screenOffAt;
+    private long hiddenSince;
     /** The version Luma was before this start, when this start is the first after an update; else null. */
     private String updatedFrom;
-    /** Release versions Android can roll back to (silent installs keep one), by version code. */
-    private volatile List<Long> rollbacks = new ArrayList<>();
 
     static synchronized Updater get(Context c) { if (instance == null) instance = new Updater(c.getApplicationContext()); return instance; }
 
@@ -96,16 +91,6 @@ final class Updater {
             Diag.log("Update", (code > seen ? "updated from " : "went back from ") + updatedFrom + " to " + version());
         }
         prefs.edit().putLong("update_seen_code", code).putString("update_seen_name", version()).remove("update_installing").apply();
-        // Back from a rollback: Android restored the settings from before that update, so the version left behind
-        // is noted outside them (a file in Luma's external folder, which a rollback doesn't touch).
-        File marker = rollbackMarker();
-        if (marker != null && marker.exists()) {
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(marker), StandardCharsets.UTF_8))) {
-                String left = r.readLine();
-                if (left != null && compare(left.trim(), version()) > 0) { prefs.edit().putString("update_skip", left.trim()).putBoolean("update_whats_new", false).remove("update_ready").apply(); cleanDownloads(null); }
-            } catch (IOException ignored) {}
-            marker.delete();
-        }
         releases = parse(prefs.getString("update_cache", ""));
         latest = newest(releases);
         // A ready download of this very version (or an older one) has done its job.
@@ -116,12 +101,10 @@ final class Updater {
         app.registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent intent) {
                 screenOn = Intent.ACTION_SCREEN_ON.equals(intent.getAction());
-                if (!screenOn) { screenOffAt = SystemClock.elapsedRealtime(); quietMoment(); }
+                if (!screenOn) quietMoment();
             }
         }, screen);
         main.postDelayed(tick, 20_000);
-        // The version Android kept for Earlier versions (one quick local command), once Home has settled.
-        main.postDelayed(() -> { if (silent()) worker.execute(() -> { rollbacks = Installer.rollbacks(app); changed(); }); }, 8_000);
     }
 
     /* ---------- State, for Home and Settings ---------- */
@@ -142,7 +125,7 @@ final class Updater {
     String summary() {
         Release u = update();
         return "mode=" + mode() + " phase=" + phase + " update=" + (u == null ? "-" : u.version) + " releases=" + releases.size()
-            + " checked=" + checkedAt() + " silent=" + silent() + " rollbacks=" + rollbacks + " skip=" + prefs.getString("update_skip", "-") + " problem=" + problem;
+            + " checked=" + checkedAt()  + " problem=" + problem;
     }
     List<Release> releases() { return releases; }
     long checkedAt() { return prefs.getLong("update_checked", 0); }
@@ -159,16 +142,10 @@ final class Updater {
     /** Home hides its Update button for a few days after Later. */
     boolean postponed() {
         Release r = update();
-        if (r != null && (skipped(r) || r.version.equals(prefs.getString("update_bad", "")))) return true;
+        if (r != null && (r.version.equals(prefs.getString("update_bad", "")))) return true;
         return r != null && r.version.equals(prefs.getString("update_later", "")) && System.currentTimeMillis() - prefs.getLong("update_later_at", 0) < 3 * 86400_000L;
     }
-    /** The version the owner rolled back from: never downloaded or installed by itself again (a newer one is). */
-    boolean skipped(Release r) { return r.version.equals(prefs.getString("update_skip", "")); }
-    private File rollbackMarker() { File d = app.getExternalFilesDir(null); return d == null ? null : new File(d, "rolled-back-from.txt"); }
     void later() { Release r = update(); if (r != null) prefs.edit().putString("update_later", r.version).putLong("update_later_at", System.currentTimeMillis()).apply(); changed(); }
-    /** True where updates install without any prompt: the TV's debug shell allowed Luma. */
-    boolean silent() { return Adb.get(app).silent(); }
-    List<Long> rollbacks() { return rollbacks; }
 
     String version() { try { return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; } }
     long versionCode() {
@@ -177,11 +154,6 @@ final class Updater {
     }
 
     /** Home is on screen (or not): installs wait for Luma to be out of sight. */
-    /** Home was on screen, or was when the TV went to sleep: after an install, Home opens again (asleep, it is there
-     *  when the TV wakes; otherwise the TV would bring back whichever app ran before). */
-    private boolean inFront() {
-        return visible || (!screenOn && screenOffAt > 0 && Math.abs(hiddenSince - screenOffAt) < 3000);
-    }
     void visible(boolean on) {
         visible = on;
         if (!on) { hiddenSince = SystemClock.elapsedRealtime(); main.removeCallbacks(quiet); main.postDelayed(quiet, QUIET + 1000); }
@@ -210,8 +182,7 @@ final class Updater {
                 Diag.log("Update", (manual ? "checked by hand: " : "checked: ") + list.size() + " releases, " + (r == null ? "up to date" : r.version + " available"));
                 if (r != null && phaseReady(r)) phase = Phase.READY;
                 else phase = Phase.IDLE;
-                if (r != null && (skipped(r) || r.version.equals(prefs.getString("update_bad", ""))) && !manual) r = null;
-                rollbacks = silent() ? Installer.rollbacks(app) : new ArrayList<>();
+                if (r != null && (r.version.equals(prefs.getString("update_bad", ""))) && !manual) r = null;
                 changed();
                 if (r != null && phase != Phase.READY) download(r, manual);
                 else if (phase == Phase.READY) quietMoment();
@@ -223,7 +194,7 @@ final class Updater {
             }
         });
     }
-    /** A download that is there and still matches GitHub's checksum (a rollback restores old files with old data). */
+    /** A download that is there and still matches GitHub's checksum. */
     private boolean phaseReady(Release r) {
         File f = file(r.version);
         if (!r.version.equals(prefs.getString("update_ready", "")) || !f.exists()) return false;
@@ -451,14 +422,13 @@ final class Updater {
     /* ---------- Installing ---------- */
 
     /** Automatic updates go in when nobody is looking: the screen is off, or Luma has been in the background for a
-     *  couple of minutes (an app is open; Luma isn't on screen to restart) with no phone remote in use. */
+     *  couple of minutes (an app is open; Luma isn't on screen to restart). */
     private void quietMoment() {
         if (mode() != AUTOMATIC || phase != Phase.READY) return;
-        Release r = update(); if (r == null || skipped(r)) return;
+        Release r = update(); if (r == null) return;
         boolean away = !visible && SystemClock.elapsedRealtime() - hiddenSince >= QUIET;
-        if (!(away || !screenOn) || Remote.get(app).phones() > 0 || Voice.get(app).listening()) return;
-        if (silent()) install(r, false);
-        else if (Build.VERSION.SDK_INT >= 31 && Installer.allowed(app) && !prefs.getBoolean("update_asks", false)) install(r, false);
+        if (!away && screenOn) return;
+        if (Build.VERSION.SDK_INT >= 31 && Installer.allowed(app) && !prefs.getBoolean("update_asks", false)) install(r, false);
     }
 
     /** Pressed Update while the download runs: it installs as soon as it's ready. */
@@ -472,7 +442,7 @@ final class Updater {
         File apk = file(r.version);
         if (!apk.exists()) { if (userAsked) installAfter = r; download(r, userAsked); return; }
         phase = Phase.INSTALLING; problem = null; changed();
-        Diag.log("Update", "installing " + r.version + (userAsked ? ", asked by the owner" : ", automatically") + (silent() ? ", silent" : ", Android's installer"));
+        Diag.log("Update", "installing " + r.version + (userAsked ? ", asked by the owner" : ", automatically"));
         prefs.edit().putLong("update_installing", System.currentTimeMillis()).apply();
         worker.execute(() -> {
             try {
@@ -481,22 +451,6 @@ final class Updater {
                     apk.delete(); prefs.edit().remove("update_ready").apply();
                     phase = Phase.IDLE; changed(); if (userAsked) installAfter = r; main.post(() -> download(r, userAsked)); return;
                 }
-                boolean older = compare(r.version, version()) < 0;
-                if (older) { File marker = rollbackMarker(); if (marker != null) try (OutputStream o = new FileOutputStream(marker)) { o.write(version().getBytes(StandardCharsets.UTF_8)); } catch (IOException ignored) {} }
-                if (silent()) {
-                    try {
-                        Installer.shell(app, apk, sha, inFront(), older);
-                        // Luma ends when the install succeeds; still here a while later means it failed.
-                        for (int i = 0; i < 40; i++) {
-                            SystemClock.sleep(1500);
-                            String log = Installer.shellLog(app);
-                            if (log.contains("Failure")) { installFailed(false, log); return; }
-                        }
-                        installFailed(false, "timeout");
-                        return;
-                    } catch (Adb.NotAllowed e) { prefs.edit().putBoolean(Adb.APPROVED, false).apply(); }
-                }
-                if (older) { installFailed(false, "downgrade"); return; }
                 if (!Installer.allowed(app)) {
                     prefs.edit().putLong(AWAITING, System.currentTimeMillis()).apply();
                     phase = Phase.READY; problem = "@unknown-sources"; changed(); return;
@@ -505,40 +459,6 @@ final class Updater {
             } catch (IOException | RuntimeException e) {
                 installFailed(false, String.valueOf(e.getMessage()));
             }
-        });
-    }
-    /** Back to the version Android kept from before the last silent update. */
-    void rollback() {
-        if (phase == Phase.INSTALLING) return;
-        phase = Phase.INSTALLING; problem = null; changed();
-        Diag.log("Update", "rolling back from " + version());
-        worker.execute(() -> {
-            try {
-                File marker = rollbackMarker();
-                if (marker != null) try (OutputStream o = new FileOutputStream(marker)) { o.write(version().getBytes(StandardCharsets.UTF_8)); }
-                Installer.rollback(app, inFront());
-                for (int i = 0; i < 40; i++) {
-                    SystemClock.sleep(1500);
-                    String log = Installer.shellLog(app);
-                    if (!log.isEmpty() && !log.contains("Success")) { installFailed(false, log); return; }
-                }
-                installFailed(false, "timeout");
-            } catch (IOException | RuntimeException e) { installFailed(false, String.valueOf(e.getMessage())); }
-        });
-    }
-
-    /* ---------- Install without asking: the TV's debug shell ---------- */
-
-    private volatile boolean askingShell;
-    boolean askingShell() { return askingShell; }
-    /** Asks the TV to allow Luma's debugging key (its own prompt, once); the row in Settings follows. */
-    void askShell() {
-        if (askingShell) return;
-        askingShell = true; changed();
-        worker.execute(() -> {
-            try { Adb.get(app).exec("echo ok", null, true, 10000); rollbacks = Installer.rollbacks(app); }
-            catch (IOException | RuntimeException e) { problem = null; }
-            askingShell = false; changed();
         });
     }
     void clearProblem() { problem = null; }
@@ -558,17 +478,6 @@ final class Updater {
 
     /** The owner chose Not now: no update starts by itself when they come back from Settings later. */
     void stopWaiting() { prefs.edit().remove(AWAITING).apply(); }
-
-    /** Whether this TV lets an app go back to an older version in place (debuggable builds): Android refuses it
-     *  elsewhere, even from the debug shell, so Earlier versions offers only the rollback Android kept. */
-    boolean downgrades() {
-        if (!silent()) return false;
-        if ((app.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) return true;
-        try {
-            Process p = Runtime.getRuntime().exec(new String[]{"getprop", "ro.debuggable"});
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) { return "1".equals(r.readLine()); }
-        } catch (IOException | RuntimeException e) { return false; }
-    }
 
     /** Release notes as plain text for the TV: no Markdown marks, bullets as "•", install instructions for computers
      *  left out (they're for people reading on GitHub). */
@@ -600,7 +509,6 @@ final class Updater {
         prefs.edit().remove("update_installing").apply();
         phase = file(latest != null ? latest.version : "").exists() ? Phase.READY : Phase.IDLE;
         problem = cancelled ? null
-            : detail != null && detail.contains("downgrade") ? say("Android doesn't allow going back to an earlier version on this TV without removing Luma.")
             : detail != null && (detail.contains("STORAGE") || detail.contains("space")) ? say("Not enough free space on the TV.")
             : detail != null && detail.contains("SIGNATURES") ? say("This Luma was built on a computer, so it can't install updates from GitHub. Install Luma from GitHub once to get updates.")
             : say("The update didn't install. Try again, or install it from a computer.");

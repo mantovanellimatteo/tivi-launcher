@@ -12,7 +12,7 @@ import java.util.concurrent.*;
 import org.json.*;
 
 /** TiVì's screensaver: the latest films and series added there, full screen, with the time and the weather. Without
- *  TiVì, the launcher's own photographs. Home shows it after the minutes chosen in Settings; SaverDream makes it the
+ *  TiVì, over the theme's background. Home shows it after the minutes chosen in Settings; SaverDream makes it the
  *  whole TV's. */
 final class Saver extends FrameLayout {
     static final String MINUTES="saver_minutes";
@@ -55,7 +55,7 @@ final class Saver extends FrameLayout {
         final Context app=getContext().getApplicationContext();
         io.execute(()->{
             ArrayList<JSONObject> found=Suite.get(app).items("recent");
-            main.post(()->{if(!running)return;items.addAll(found);next=items.isEmpty()?new Random().nextInt(MainActivity.PHOTOS.length):new Random().nextInt(items.size());load();});
+            main.post(()->{if(!running)return;items.addAll(found);next=items.isEmpty()?0:new Random().nextInt(items.size());load();});
         });
     }
     void stop(){
@@ -66,12 +66,13 @@ final class Saver extends FrameLayout {
     /* ---------- Slides ---------- */
     private int misses;
     private void load(){
-        final JSONObject item=items.isEmpty()?null:items.get(next%items.size());final int photo=next%MainActivity.PHOTOS.length;next++;
+        final JSONObject item=items.isEmpty()?null:items.get(next%items.size());next++;
+        if(item==null&&current!=null&&current.info==null)return; // the theme's background stays
         final Context app=getContext().getApplicationContext();
         io.execute(()->{
             Bitmap out=null,blur=null;
             try{
-                if(item==null)out=bake(photo(app,MainActivity.PHOTOS[photo]),true);
+                if(item==null)out=Theme.now.night(BW,BH);
                 else{
                     String wide=Suite.text(item,"backdrop");Bitmap b=wide.isEmpty()?null:Suite.picture(app,wide,BW*2/3,BH*2/3);boolean landscape=b!=null;
                     if(b==null)b=Suite.picture(app,Suite.text(item,"poster"),200,300);
@@ -83,15 +84,11 @@ final class Saver extends FrameLayout {
             main.post(()->{
                 if(!running)return;
                 if(picture==null){
-                    // None of TiVì's pictures can be read (offline, say): the launcher's own.
+                    // None of TiVì's pictures can be read (offline, say): the theme's background.
                     if(++misses>=items.size())items.clear();main.postDelayed(this::load,500);return;}
                 misses=0;show(picture,small,item);
             });
         });
-    }
-    private static Bitmap photo(Context c,int res){
-        BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeResource(c.getResources(),res,o);
-        int w=o.outWidth,sample=1;while(w/(sample*2)>=BW)sample*=2;o=new BitmapFactory.Options();o.inSampleSize=sample;o.inScaled=false;return BitmapFactory.decodeResource(c.getResources(),res,o);
     }
     private void show(Bitmap picture,Bitmap blur,JSONObject item){
         previous=current;Slide s=new Slide();s.picture=picture;s.blur=blur;s.sharp.setImageBitmap(picture);s.soft.setImageBitmap(blur);

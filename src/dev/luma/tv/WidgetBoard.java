@@ -10,14 +10,13 @@ import java.util.*;
 import java.util.concurrent.*;
 
 /** Home pages. The widgets chosen in Settings flow, in order, into pages of one row each (864 design units wide);
- *  the Smart Home widget (House Control's scenes and 3D home) is a page of its own, drawn by HouseWidgets beneath
- *  this board. The favourites stay below every page. Left and Right past the last control of a page turn the page;
+ *  the favourites stay below every page. Left and Right past the last control of a page turn the page;
  *  focus moves inside a page with the platform's FocusFinder, limited to that page. */
 final class WidgetBoard extends FrameLayout {
     static final float W=960,H=392,X=48,ROW_Y=190,ROW_H=186,ROW_W=864,GAP=16,DOTS_Y=380;
     /** Every widget, in the default order. */
-    static final String[] IDS={"house","upnext","weather","tivi","inputs","control","music"};
-    /** Widgets do their network and disk work here, away from the launcher's own loader (wallpapers, apps). */
+    static final String[] IDS={"upnext","weather","tivi","inputs","control","music"};
+    /** Widgets do their network and disk work here, away from the launcher's own loader (apps). */
     static final ExecutorService IO=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"Luma widgets");t.setDaemon(true);t.setPriority(Thread.MIN_PRIORITY+1);return t;});
 
     interface Host {
@@ -25,18 +24,15 @@ final class WidgetBoard extends FrameLayout {
         void step(int index);void open();
         void hero(String key,String title,String detail);
         View up();View down(float screenX);
-        /** The page changed to (house=true) or away from the Smart Home page; direction is +1 (right) or -1. */
-        void pageChanged(boolean house,int direction);
-        View houseEntry(int direction);
-        void nudgeHouse(int direction);
+        /** Another page is shown. */
+        void pageChanged();
         MainActivity.App app(String pkg);View art(String pkg);
         void launch(String pkg);void start(Intent intent);
         SharedPreferences prefs();Activity activity();
     }
-    static String title(String id){switch(id){case "house":return "Smart Home";case "inputs":return "Inputs";case "upnext":return "Up Next";case "weather":return "Weather";case "music":return "Now Playing";case "tivi":return "TiVì channels";default:return "Control";}}
-    static String glyph(String id){switch(id){case "house":return "home";case "inputs":return "hdmi";case "upnext":return "tv";case "weather":return "partly";case "music":return "note";case "tivi":return "antenna";default:return "gear";}}
+    static String title(String id){switch(id){case "inputs":return "Inputs";case "upnext":return "Up Next";case "weather":return "Weather";case "music":return "Now Playing";case "tivi":return "TiVì channels";default:return "Control";}}
+    static String glyph(String id){switch(id){case "inputs":return "hdmi";case "upnext":return "tv";case "weather":return "partly";case "music":return "note";case "tivi":return "antenna";default:return "gear";}}
     static String about(String id){switch(id){
-        case "house":return "Scenes and your live 3D home, from House Control TV.";
         case "upnext":return "Pick up shows and videos where you left off, and your recent apps.";
         case "weather":return "Now, the next hours and the coming days where you are.";
         case "tivi":return "Your favourite channels in TiVì and what is on now.";
@@ -57,14 +53,12 @@ final class WidgetBoard extends FrameLayout {
     static void save(SharedPreferences prefs,List<String> order,Set<String> off){
         if(Promo.on){prefs.edit().putString("widget_off",String.join(",",off)).apply();return;} // the promo order is not the user's
         prefs.edit().putString("widget_order",String.join(",",order)).putString("widget_off",String.join(",",off)).apply();}
-    /** Pages of widget ids: the house alone, the others packed left to right into rows of ROW_W. Smart Home needs
-     *  House Control TV, Inputs a TV with inputs and the channels the TiVì app; without them they are skipped. */
-    static ArrayList<ArrayList<String>> pages(SharedPreferences prefs,boolean house,boolean inputs){
+    /** Pages of widget ids, packed left to right into rows of ROW_W. Inputs needs a TV with inputs and the channels the TiVì app; without them they are skipped. */
+    static ArrayList<ArrayList<String>> pages(SharedPreferences prefs,boolean inputs){
         ArrayList<ArrayList<String>> pages=new ArrayList<>();ArrayList<String> row=null;float used=0;
         for(String id:order(prefs)){
             if(!on(prefs,id))continue;
             if(id.equals("inputs")&&!inputs||id.equals("tivi")&&!Suite.linked)continue;
-            if(id.equals("house")){if(!house)continue;pages.add(new ArrayList<>(Collections.singletonList(id)));row=null;continue;}
             float w=width(id);
             if(row==null||used+GAP+w>ROW_W){row=new ArrayList<>();pages.add(row);used=w;}else used+=GAP+w;
             row.add(id);
@@ -100,7 +94,6 @@ final class WidgetBoard extends FrameLayout {
         if(p<0||p>=layout.size()||p>=filled.length||filled[p])return;filled[p]=true;
         FrameLayout page=pageViews.get(p);ArrayList<Widget> list=widgets.get(p);float x=X;
         for(String id:layout.get(p)){
-            if(id.equals("house"))continue;
             Widget w=create(id);if(w==null)continue;
             page.addView(w,lp(width(id),ROW_H,x,ROW_Y));list.add(w);x+=width(id)+GAP;
         }
@@ -124,8 +117,6 @@ final class WidgetBoard extends FrameLayout {
     }
     int px(float v){return Math.round(v*host.unit());}
     LayoutParams lp(float w,float h,float x,float y){LayoutParams p=new LayoutParams(px(w),px(h));p.setMarginStart(px(x));p.topMargin=px(y);return p;}
-    boolean onHouse(){return !layout.isEmpty()&&layout.get(index).contains("house");}
-    boolean hasHouse(){for(ArrayList<String> p:layout)if(p.contains("house"))return true;return false;}
     int pageCount(){return layout.size();}
 
     void setActive(boolean value){active=value;for(int p=0;p<widgets.size();p++)for(Widget w:widgets.get(p))w.setActive(value&&p==index);}
@@ -150,7 +141,7 @@ final class WidgetBoard extends FrameLayout {
             move.start();
         }
         @Override protected void onDraw(android.graphics.Canvas c){
-            int on=Theme.plain?Theme.now.primary:Theme.ink(host.light(),0xE6),off=Theme.ink(host.light(),0x47);
+            int on=Theme.now.primary,off=Theme.ink(host.light(),0x47);
             float total=0;for(float w:width)total+=px(w)+px(6);
             float x=(getWidth()-total)/2f+px(3),y=(getHeight()-px(6))/2f;
             for(int j=0;j<count;j++){int i=L.rtl()?count-1-j:j;float w=px(width[i]);r.set(x,y,x+w,y+px(6));paint.setColor(i==selected?on:off);c.drawRoundRect(r,px(3),px(3),paint);x+=w+px(6);}
@@ -181,7 +172,6 @@ final class WidgetBoard extends FrameLayout {
         if(next<0||next>=layout.size()){nudge(direction);return from;}
         float y=from==null?0:centerY(from);
         show(next,direction);
-        if(onHouse())return host.houseEntry(direction);
         // A page with nothing to focus (an empty Up Next, say): land on the apps below rather than stay on a hidden page.
         View target=edge(direction>0!=L.rtl(),y);if(target==null&&from!=null)target=host.down(centerX(from));return target!=null?target:from;
     }
@@ -203,12 +193,11 @@ final class WidgetBoard extends FrameLayout {
         // Widgets start their work once the page has landed, so binder calls and decoding stay out of the slide.
         removeCallbacks(wake);postDelayed(wake,host.motion()?480:0);
         dots.select(index,true);
-        host.pageChanged(onHouse(),direction);
+        host.pageChanged();
     }
     /** Jumps to a page (Back from a later page returns to the first one). */
     void showPage(int page){if(page!=index&&page>=0&&page<layout.size())show(page,page>index?1:-1);}
     private void nudge(int direction){
-        if(onHouse()){host.nudgeHouse(direction);return;}
         if(!host.motion())return;View page=pageViews.get(index);page.animate().cancel();
         page.animate().translationX((L.rtl()?-direction:direction)*px(10)).setDuration(110).setInterpolator(ease).withEndAction(()->page.animate().translationX(0).setDuration(380).setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start()).start();
     }
@@ -219,7 +208,7 @@ final class WidgetBoard extends FrameLayout {
         for(View v:focusables()){float x=centerX(v),s=(leftmost?x:-x)+Math.abs(centerY(v)-y)*.6f;if(s<score){score=s;best=v;}}
         return best;
     }
-    View first(){if(onHouse())return host.houseEntry(1);ArrayList<View> list=focusables();View best=null;for(View v:list)if(best==null||centerY(v)<centerY(best)-2||Math.abs(centerY(v)-centerY(best))<=2&&centerX(v)<centerX(best))best=v;return best;}
+    View first(){ArrayList<View> list=focusables();View best=null;for(View v:list)if(best==null||centerY(v)<centerY(best)-2||Math.abs(centerY(v)-centerY(best))<=2&&centerX(v)<centerX(best))best=v;return best;}
     /** Up from a favourite: the lowest control nearest above it. */
     View nearest(float x){
         View best=null;float score=Float.MAX_VALUE;

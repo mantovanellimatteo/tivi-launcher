@@ -4,7 +4,7 @@ import android.content.Context;
 import android.graphics.*;
 import android.view.View;
 
-/** Vector glyphs for the Home widgets, drawn on a 24-unit grid in the style of SceneIcon: weather, transport,
+/** Vector glyphs for the Home widgets, drawn on a 24-unit grid: weather, transport,
  *  connectivity and settings. Drawn once per state change; no bitmaps. */
 final class Glyph extends View {
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -31,7 +31,7 @@ import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 /** Luma's own diagnostics, for Settings → Report a problem: a short journal of what Luma did and what went wrong
- *  (updates, the phone remote, voice, network), and a file for every crash. Nothing leaves the TV by itself: the
+ *  (updates, network), and a file for every crash. Nothing leaves the TV by itself: the
  *  owner sees the report on their phone (Reports) and shares it if they want to.
  *
  *  Everything here is for the developer, in English; personal data is taken out of the report (redact()). */
@@ -168,7 +168,7 @@ final class Diag {
     }
     /** Text settings that hold nothing personal: version numbers, units, app order. */
     private static final java.util.Set<String> SAFE_TEXT = new java.util.HashSet<>(Arrays.asList(
-        "temp_unit", "update_skip", "update_seen_name", "update_ready", "update_from", "update_bad", "order", "widget_order", "widget_off", "scene_app_packages", "luma_language"));
+        "update_skip", "update_seen_name", "update_ready", "update_from", "update_bad", "order", "widget_order", "widget_off", "luma_language"));
 
     /** Luma's warnings and errors since it started, from Android's log. */
     private static String logcat() {

@@ -1,8 +1,10 @@
 package dev.luma.tv;
 
+import android.graphics.*;
+
 import java.nio.charset.StandardCharsets;
 
-/** A small QR code encoder (ISO/IEC 18004, versions 1 to 10) for the phone remote's address. Text made only of
+/** A small QR code encoder (ISO/IEC 18004, versions 1 to 10) for the problem report's address. Text made only of
  *  QR's alphanumeric set (0-9 A-Z space $%*+-./:) is packed in alphanumeric mode, anything else as bytes; the
  *  smallest version that fits is chosen and the mask with the lowest penalty. modules[y][x] is true for dark. */
 final class Qr {
@@ -164,5 +166,29 @@ final class Qr {
         Bits(int capacity){data=new byte[(capacity+7)/8];}
         void add(int value,int count){for(int i=count-1;i>=0;i--){if(((value>>>i)&1)!=0)data[length>>>3]|=(byte)(0x80>>>(length&7));length++;}}
         byte[] bytes(){return data;}
+    }
+
+    /** The code as Luma draws it: rounded modules in a deep indigo-to-violet gradient on a white plate, with soft
+     *  rounded finder eyes. Dark on light, as every phone camera expects, with a two-module quiet zone. */
+    static Bitmap art(String text,int size){
+        Qr q=Qr.encode(text,Qr.M);int quiet=2;float cell=size/(float)(q.size+quiet*2);
+        Bitmap b=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);
+        Paint plate=new Paint(Paint.ANTI_ALIAS_FLAG);plate.setColor(0xFFFDFDFF);
+        c.drawRoundRect(0,0,size,size,cell*2.6f,cell*2.6f,plate);
+        Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
+        ink.setShader(new LinearGradient(0,0,size,size,new int[]{0xFF23266E,0xFF3B32A8,0xFF5E34C2},null,Shader.TileMode.CLAMP));
+        float o=quiet*cell,dot=cell*.88f,round=cell*.32f;RectF r=new RectF();
+        for(int y=0;y<q.size;y++)for(int x=0;x<q.size;x++){
+            if(!q.modules[y][x]||q.inFinder(x,y))continue;
+            float cx=o+(x+.5f)*cell,cy=o+(y+.5f)*cell;r.set(cx-dot/2,cy-dot/2,cx+dot/2,cy+dot/2);c.drawRoundRect(r,round,round,ink);
+        }
+        int[][] eyes={{0,0},{q.size-7,0},{0,q.size-7}};
+        for(int[] e:eyes){
+            float x=o+e[0]*cell,y=o+e[1]*cell;
+            r.set(x,y,x+7*cell,y+7*cell);c.drawRoundRect(r,cell*2.2f,cell*2.2f,ink);
+            r.set(x+cell,y+cell,x+6*cell,y+6*cell);c.drawRoundRect(r,cell*1.5f,cell*1.5f,plate);
+            r.set(x+2*cell,y+2*cell,x+5*cell,y+5*cell);c.drawRoundRect(r,cell*1.1f,cell*1.1f,ink);
+        }
+        return b;
     }
 }

@@ -49,7 +49,7 @@ final class WeatherWidget extends Widget {
         if(value&&!was)post(tick);
     }
     private void paintFocus(){
-        GradientDrawable bg=round(focused&&!Theme.plain?(light()?0xF2FFFFFF:0x38FFFFFF):Theme.card(light()),24);
+        GradientDrawable bg=round(Theme.card(light()),24);
         bg.setStroke(Math.max(1,px(focused?3:.8f)),focused?focusFill():Theme.edge(light()));setBackground(bg);
         animate().cancel();float s=focused?1.04f:1;
         // A modest shadow: the card is large, and its shadow is drawn every frame.
@@ -60,7 +60,6 @@ final class WeatherWidget extends Widget {
     Places.Place place(){return Promo.on?new Places.Place(Promo.city(),"","US",Promo.MIAMI[0],Promo.MIAMI[1]):Places.current(getContext(),host.prefs());}
     String city(){Places.Place p=place();return p==null?Daylight.city():p.name;}
     static boolean fahrenheit(android.content.SharedPreferences prefs,Places.Place place){
-        String unit=prefs.getString("temp_unit","auto");if(!unit.equals("auto"))return unit.equals("f");
         if(Promo.on)return Locale.getDefault().getLanguage().equals("en"); // a film speaks its viewers' degrees
         if(place!=null&&!place.country.isEmpty())return Arrays.asList("US","PR","GU","VI","AS","MP","LR","FM","MH","PW","BS","BZ","KY").contains(place.country);
         // By the TV's time zone, not its language: many TVs outside the US run in US English.

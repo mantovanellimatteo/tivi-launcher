@@ -29,7 +29,7 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 <img src="docs/readme/tutte-le-tv.webp" width="100%" alt="Su tutte le tue TV: lo imposti una volta, vale per tutta la casa">
 
 - **Si imposta come TiVì, una volta per tutta la casa**: il launcher usa la **stessa share di rete già impostata in TiVì**, senza chiederti di nuovo indirizzo e password.
-- **Ti segue da una TV all'altra**: tema, sfondo, ordine delle app, widget e disposizione della Home. Animazioni, voce e telecomando restano propri di ogni TV.
+- **Ti segue da una TV all'altra**: tema, ordine delle app, widget e disposizione della Home. Animazioni e lingua restano proprie di ogni TV.
 - **Le password restano in TiVì**: il launcher non le vede mai, e sulla share le impostazioni sono cifrate.
 
 <img src="docs/readme/temi.webp" width="100%" alt="Sette temi: cambi abito a TiVì, cambia anche la Home">
@@ -41,7 +41,7 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 - **Salvaschermo** con ora, meteo e le ultime aggiunte di TiVì, nella Home o su tutta la TV.
 
 > [!NOTE]
-> Il collegamento richiede la beta di TiVì [**0.8b4**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.8b4) o successiva: la versione stabile (0.7.4) non ce l'ha. Con le altre versioni, o senza TiVì, il launcher funziona da solo: mancano i canali nella Home, il tema in comune e le impostazioni condivise, e il salvaschermo mostra le foto del launcher.
+> Il collegamento richiede la beta di TiVì [**0.8b4**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.8b4) o successiva: la versione stabile (0.7.4) non ce l'ha. Con le altre versioni, o senza TiVì, il launcher funziona da solo: mancano i canali nella Home, il tema in comune e le impostazioni condivise, e il salvaschermo mostra ora e meteo sullo sfondo del tema.
 
 ---
 
@@ -51,11 +51,9 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 |---|---|
 | 🏠 **Home pulita** | Le tue app e nient'altro: niente pubblicità né righe sponsorizzate |
 | 🧩 **Widget a pagine** | A seguire, meteo, canali TiVì, ingressi HDMI, musica e comandi rapidi |
-| 🔢 **App come vuoi tu** | Tre dimensioni, più righe, ordine a mano o per uso |
-| 📱 **Telecomando dal telefono** | Inquadri un codice: touchpad, frecce, tastiera e puntatore, senza installare nulla |
-| 🎙️ **Comandi vocali** | Apri un'app o cerca un video a voce; per ora capisce inglese e russo |
-| 🎄 **Natale** | Neve leggera, conto alla rovescia e sfondi delle feste |
-| 🖼️ **Sfondi** | Quello del tema, paesaggi e sete che cambiano fra giorno e notte |
+| 🔢 **App come vuoi tu** | Le sposti con le frecce, in tre dimensioni e su più righe, a mano o per uso |
+| 🧭 **Solo l'essenziale** | Cinque categorie di impostazioni, come in TiVì, e due disposizioni della Home: con i widget o solo app |
+| 🪶 **Leggero** | Meno di mezzo megabyte, senza microfono né accessibilità fra i permessi |
 | 🔄 **Aggiornamenti** | Si aggiorna da solo da questa pagina, anche mentre la TV dorme |
 
 Tutti i dettagli, la privacy e come compilarlo sono in [docs/DETAILS.md](docs/DETAILS.md) (in inglese).
@@ -114,7 +112,7 @@ Su ogni TV si fa la stessa cosa, nello stesso modo:
 
 1. Installa [**TiVì**](https://github.com/mantovanellimatteo/tivi) e imposta la **share di rete** (Impostazioni › Share di rete).
 2. Installa **TiVì Launcher** e rispondi sì quando chiede di diventare la Home.
-3. Fatto: tema, sfondo, app e widget arrivano dalle altre TV.
+3. Fatto: tema, app e widget arrivano dalle altre TV.
 
 Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Uguale su tutte le TV**. Il tema resta quello di TiVì.
 
@@ -124,12 +122,24 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> Novità per versione
 
+### 1.2
+- **Sposti le app con le frecce**: tieni premuto OK su un'app e scegli «Sposta», oppure Impostazioni › Home › **Riordina le app**.
+- **Più semplice**: via quello che non serviva a una Home. Tolti il telecomando dal telefono, i comandi vocali, il sottomenù Natale (il tema resta), gli sfondi fotografici, il nome nel saluto e i riquadri per la domotica.
+- **Impostazioni più corte**: cinque categorie invece di dieci. La Home ha due disposizioni, completa o solo app, e il meteo usa da solo i gradi del posto.
+- **Molto più leggero**: il file passa da 8 MB a meno di mezzo, e il launcher non chiede più microfono né accessibilità.
+- **Aggiornamenti**: tolti «Installa senza chiedere» e il ritorno alle versioni precedenti, che passavano dal debug della TV.
+
 ### 1.1
 - **Diventa la Home da solo**: al primo avvio chiede se usarlo come schermata Home, senza passare dal computer.
 - **Impostazioni come in TiVì**: categorie a sinistra e voci a destra, ognuna con la sua spiegazione. I sette temi si scelgono direttamente dall'elenco.
 
+<details>
+<summary><b>Versioni precedenti</b></summary>
+
 ### 1.0
 - Prima versione pubblica: l'aspetto e i sette temi di TiVì, il widget dei canali, il salvaschermo e le impostazioni uguali su tutte le TV.
+
+</details>
 
 ## Crediti
 
