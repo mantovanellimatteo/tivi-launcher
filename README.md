@@ -11,6 +11,8 @@
 
 <p align="center"><b>La schermata Home per Google TV e Android TV della famiglia TiVì.</b><br>Lavora in simbiosi con <a href="https://github.com/mantovanellimatteo/tivi"><b>TiVì</b></a>, l'app IPTV in italiano: due app, una sola esperienza.</p>
 
+<p align="center">🌐 <a href="https://www.mantovanelli.org/"><b>mantovanelli.org</b></a>, il sito con tutti i progetti · <a href="https://www.mantovanelli.org/tivi/">La pagina di TiVì</a></p>
+
 <p align="center">
   <img src="docs/readme/numeri.webp" width="100%" alt="Una suite con TiVì. Sette temi. Da Android 8 in su. Nessuna pubblicità, nessun account. 19 lingue">
 </p>
