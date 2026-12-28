@@ -126,9 +126,15 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> Novità per versione
 
+### 1.3.1
+- **Salvaschermo più ordinato**: per i titoli senza un'immagine larga la locandina sta in basso a sinistra, con il titolo accanto. Prima finiva dietro a ora e meteo.
+
 ### 1.3
 - **Google Drive, oltre alla share di rete**: se in TiVì scegli Google Drive, anche le impostazioni del launcher passano da una TV all'altra da lì, senza NAS e senza impostare niente nel launcher. Serve la beta di TiVì 0.8b5 e per ora è **su invito stretto**.
 - **Testi aggiornati**: «Uguale su tutte le TV» parla di **Condivisione**, il nuovo nome in TiVì di «Share di rete», in tutte le lingue.
+
+<details>
+<summary><b>Versioni precedenti</b></summary>
 
 ### 1.2
 - **Sposti le app con le frecce**: tieni premuto OK su un'app e scegli «Sposta», oppure Impostazioni › Home › **Riordina le app**.
@@ -136,9 +142,6 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 - **Impostazioni più corte**: cinque categorie invece di dieci. La Home ha due disposizioni, completa o solo app, e il meteo usa da solo i gradi del posto.
 - **Molto più leggero**: il file passa da 8 MB a meno di mezzo, e il launcher non chiede più microfono né accessibilità.
 - **Aggiornamenti**: tolti «Installa senza chiedere» e il ritorno alle versioni precedenti, che passavano dal debug della TV.
-
-<details>
-<summary><b>Versioni precedenti</b></summary>
 
 ### 1.1
 - **Diventa la Home da solo**: al primo avvio chiede se usarlo come schermata Home, senza passare dal computer.

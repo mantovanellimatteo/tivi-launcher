@@ -20,6 +20,8 @@ final class Saver extends FrameLayout {
     static int minutes(SharedPreferences p){return p.getInt(MINUTES,5);}
     private static final long SLIDE=12000,FADE=1800,WEATHER=30*60000L;
     private static final int BW=1280,BH=720;
+    /** An upright poster, in the bottom corner across from the clock; the title stands beside it. */
+    private static final int POSTER_W=220,POSTER_H=330;
     /** Small shifts of the clock, one a minute, so it never marks the screen. */
     private static final int[][] DRIFT={{0,0},{-12,6},{-24,0},{-12,-6},{0,8},{-18,10},{-6,-4}};
 
@@ -70,30 +72,30 @@ final class Saver extends FrameLayout {
         if(item==null&&current!=null&&current.info==null)return; // the theme's background stays
         final Context app=getContext().getApplicationContext();
         io.execute(()->{
-            Bitmap out=null,blur=null;
+            Bitmap out=null,blur=null;boolean poster=false;
             try{
                 if(item==null)out=Theme.now.night(BW,BH);
                 else{
                     String wide=Suite.text(item,"backdrop");Bitmap b=wide.isEmpty()?null:Suite.picture(app,wide,BW*2/3,BH*2/3);boolean landscape=b!=null;
                     if(b==null)b=Suite.picture(app,Suite.text(item,"poster"),200,300);
-                    if(b!=null)out=bake(b,landscape);
+                    if(b!=null){out=bake(b,landscape,L.rtl());poster=!landscape;}
                 }
                 if(out!=null)blur=soft(out);
             }catch(RuntimeException|OutOfMemoryError e){out=null;}
-            final Bitmap picture=out,small=blur;
+            final Bitmap picture=out,small=blur;final boolean upright=poster;
             main.post(()->{
                 if(!running)return;
                 if(picture==null){
                     // None of TiVì's pictures can be read (offline, say): the theme's background.
                     if(++misses>=items.size())items.clear();main.postDelayed(this::load,500);return;}
-                misses=0;show(picture,small,item);
+                misses=0;show(picture,small,item,upright);
             });
         });
     }
-    private void show(Bitmap picture,Bitmap blur,JSONObject item){
+    private void show(Bitmap picture,Bitmap blur,JSONObject item,boolean upright){
         previous=current;Slide s=new Slide();s.picture=picture;s.blur=blur;s.sharp.setImageBitmap(picture);s.soft.setImageBitmap(blur);
         pictures.addView(s.soft,new LayoutParams(-1,-1));pictures.addView(s.sharp,new LayoutParams(-1,-1));
-        if(item!=null){s.info=info(item);s.info.setAlpha(0);LayoutParams p=new LayoutParams(px(544),-2,Gravity.BOTTOM|Gravity.START);p.setMarginStart(px(56));p.bottomMargin=px(48);pictures.addView(s.info,p);}
+        if(item!=null){s.info=info(item);s.info.setAlpha(0);LayoutParams p=new LayoutParams(px(544),-2,Gravity.BOTTOM|Gravity.START);p.setMarginStart(px(upright?56+POSTER_W+24:56));p.bottomMargin=px(48);pictures.addView(s.info,p);}
         current=s;fadeStart=SystemClock.uptimeMillis();postOnAnimation(fade);
         main.postDelayed(this::load,SLIDE-FADE);
     }
@@ -164,19 +166,19 @@ final class Saver extends FrameLayout {
     }
 
     /* ---------- Pictures, prepared once so that a frame only draws them ---------- */
-    /** 16:9, with the shades for the text already in it; a poster stands at the right over its own blur. */
-    private static Bitmap bake(Bitmap src,boolean wide){
+    /** 16:9, with the shades for the text already in it; an upright poster stands over its own blur, clear of the clock and
+     *  the weather, and above the shades. */
+    private static Bitmap bake(Bitmap src,boolean wide,boolean rtl){
         Bitmap out=Bitmap.createBitmap(BW,BH,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(out);Paint p=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG);c.drawColor(Color.BLACK);RectF all=new RectF(0,0,BW,BH);
-        if(wide)crop(c,src,all,p);
-        else{
-            p.setAlpha(150);crop(c,soft(src),all,p);p.setAlpha(255);
-            float k=BW/960f,w=220*k,h=330*k;RectF d=new RectF(BW-80*k-w,(BH-h)/2+20*k,BW-80*k,(BH+h)/2+20*k);Path round=new Path();round.addRoundRect(d,16*k,16*k,Path.Direction.CW);
-            c.save();c.clipPath(round);crop(c,src,d,p);c.restore();
-        }
+        if(wide)crop(c,src,all,p);else{p.setAlpha(150);crop(c,soft(src),all,p);p.setAlpha(255);}
         Paint s=new Paint();
         s.setShader(new LinearGradient(0,0,BW,0,new int[]{0xC0000000,0x26000000,0x59000000},new float[]{0,.55f,1},Shader.TileMode.CLAMP));c.drawRect(all,s);
         s.setShader(new LinearGradient(0,BH*.5f,0,BH,0,0xB3000000,Shader.TileMode.CLAMP));c.drawRect(all,s);
         s.setShader(new RadialGradient(BW,0,BW*.42f,0x99000000,0,Shader.TileMode.CLAMP));c.drawRect(all,s);
+        if(!wide){
+            float k=BW/960f,w=POSTER_W*k,h=POSTER_H*k,x=rtl?BW-56*k-w:56*k,y=BH-48*k-h;RectF d=new RectF(x,y,x+w,y+h);Path round=new Path();round.addRoundRect(d,16*k,16*k,Path.Direction.CW);
+            c.save();c.clipPath(round);crop(c,src,d,p);c.restore();
+        }
         return out;
     }
     private static void crop(Canvas c,Bitmap b,RectF d,Paint p){
