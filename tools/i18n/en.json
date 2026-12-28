@@ -1172,17 +1172,17 @@
   ],
   "code": "if(Suite.linked)controls.add(option(list,\"Same on every TV\",null,Suite.SHARE,()->suite.refresh(),"
  },
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": {
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": {
   "where": [
    "MainActivity.java:1240"
   ],
-  "code": "()->tell(suite.share?\"These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.\""
+  "code": "()->tell(suite.share?\"These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.\""
  },
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": {
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": {
   "where": [
    "MainActivity.java:1241"
   ],
-  "code": ":\"TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.\")));"
+  "code": ":\"TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.\")));"
  },
  "Device settings": {
   "where": [

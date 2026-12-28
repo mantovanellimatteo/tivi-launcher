@@ -319,7 +319,7 @@
  "Try the screensaver": "スクリーンセーバーを試す",
  "Any key ends it.": "どのボタンでも終了します。",
  "Same on every TV": "すべてのテレビで同じ",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVìはこれらの設定を家のすべてのテレビで同じに保てます。ネットワーク共有が必要です。TiVìで設定すると、ここでも使えます。",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVìはこれらの設定を家のすべてのテレビで同じに保てます。共有の設定が必要です。TiVìで設定すると、ここでも使えます。",
  "TiVì channels": "TiVìのチャンネル",
  "Install the TiVì app to add your channels.": "チャンネルを追加するにはTiVìアプリをインストールしてください。",
  "SERIES · RECENTLY ADDED": "シリーズ · 最近追加",
@@ -347,5 +347,5 @@
  "Apps only": "アプリのみ",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "弾むようなフォーカスと控えめな奥行き。オフにすると、落ち着いたシンプルな画面になります。",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "「フル表示」ではアプリの上にウィジェットが表示されます。「アプリのみ」ではあいさつとアプリだけが残ります。",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "TiVìで設定したネットワーク共有を通じて、これらの設定は家のほかのテレビにも反映されます。アニメーションと言語はテレビごとに別のままです。"
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "TiVìで設定した共有を通じて、これらの設定は家のほかのテレビにも反映されます。アニメーションと言語はテレビごとに別のままです。"
 }

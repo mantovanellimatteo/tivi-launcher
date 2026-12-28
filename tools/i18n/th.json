@@ -319,7 +319,7 @@
  "Try the screensaver": "ลองภาพพักหน้าจอ",
  "Any key ends it.": "กดปุ่มใดก็ได้เพื่อปิด",
  "Same on every TV": "เหมือนกันทุกทีวี",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVì ทำให้การตั้งค่าเหล่านี้เหมือนกันในทุกทีวีในบ้านได้ โดยต้องมีโฟลเดอร์เครือข่าย: ตั้งค่าใน TiVì แล้วจะใช้ที่นี่ได้ด้วย",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVì ทำให้การตั้งค่าเหล่านี้เหมือนกันในทุกทีวีในบ้านได้ โดยต้องมีการแชร์: ตั้งค่าใน TiVì แล้วจะใช้ที่นี่ได้ด้วย",
  "TiVì channels": "ช่อง TiVì",
  "Install the TiVì app to add your channels.": "ติดตั้งแอป TiVì เพื่อเพิ่มช่องของคุณ",
  "SERIES · RECENTLY ADDED": "ซีรีส์ · เพิ่มล่าสุด",
@@ -347,5 +347,5 @@
  "Apps only": "เฉพาะแอป",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "โฟกัสที่เด้งนุ่มนวลและมิติความลึกเล็กน้อย ปิดเพื่อให้หน้าจอสงบและเรียบง่ายขึ้น",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "หน้าแรกแบบเต็มแสดงวิดเจ็ตเหนือแอป ส่วนเฉพาะแอปจะเหลือคำทักทายและแอปของคุณ",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "การตั้งค่าเหล่านี้จะใช้กับทีวีเครื่องอื่นในบ้านด้วย ผ่านโฟลเดอร์เครือข่ายที่ตั้งไว้ใน TiVì ส่วนภาพเคลื่อนไหวและภาษาจะแยกกันในแต่ละทีวี"
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "การตั้งค่าเหล่านี้จะใช้กับทีวีเครื่องอื่นในบ้านด้วย ผ่านการแชร์ที่ตั้งไว้ใน TiVì ส่วนภาพเคลื่อนไหวและภาษาจะแยกกันในแต่ละทีวี"
 }

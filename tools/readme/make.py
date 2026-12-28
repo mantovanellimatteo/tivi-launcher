@@ -147,8 +147,8 @@ PICTURES = {
         ["Canali preferiti", "In onda ora", "Un solo tema"],
         scene(740, 60, LEFT, tv("home-natale.jpg", 520, 400, -80, -220), tv("canali-vetro.jpg", 750, 20, 70, 50))),
     "tutte-le-tv": lambda: panel(
-        "Su tutte le tue TV", "Lo imposti una volta,<br>vale per tutta la casa.", "Usa la stessa share di rete di TiVì: tema, app e widget ti seguono da una TV all'altra.",
-        ["Stessa share di TiVì", "Dati cifrati", "Niente cloud"],
+        "Su tutte le tue TV", "Lo imposti una volta,<br>vale per tutta la casa.", "Usa la Condivisione già impostata in TiVì: tema, app e widget ti seguono da una TV all'altra.",
+        ["Come in TiVì", "Dati cifrati", "Password solo in TiVì"],
         scene(70, 60, RIGHT, tv("canali-viola.jpg", 520, -60, -80, -220), tv("uguale-su-tutte.jpg", 750, 70, 70, 50)), "right:36px", 600),
     "salvaschermo": lambda: panel(
         "Salvaschermo", "Anche a riposo,<br>è bella da vedere.", "Ora, meteo e le ultime aggiunte di TiVì a tutto schermo. Nella Home o su tutta la TV.",

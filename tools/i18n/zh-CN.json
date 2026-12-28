@@ -319,7 +319,7 @@
  "Try the screensaver": "试用屏幕保护程序",
  "Any key ends it.": "按任意键退出。",
  "Same on every TV": "所有电视保持一致",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVì 可以让家中所有电视的这些设置保持一致。需要网络共享：在 TiVì 中设置后，这里也能使用。",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVì 可以让家中所有电视的这些设置保持一致。需要共享：在 TiVì 中设置后，这里也能使用。",
  "TiVì channels": "TiVì 频道",
  "Install the TiVì app to add your channels.": "安装 TiVì 应用以添加您的频道。",
  "SERIES · RECENTLY ADDED": "剧集 · 最近添加",
@@ -347,5 +347,5 @@
  "Apps only": "仅应用",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "富有弹性的焦点和轻微的景深。关闭后画面更安静、更简洁。",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "“完整主页”在应用上方显示小组件。“仅应用”只保留问候语和您的应用。",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "这些设置会通过 TiVì 中配置的网络共享同步到家中的其他电视。动画和语言在每台电视上保持独立。"
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "这些设置会通过 TiVì 中配置的共享同步到家中的其他电视。动画和语言在每台电视上保持独立。"
 }

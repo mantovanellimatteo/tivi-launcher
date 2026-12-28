@@ -347,7 +347,7 @@
  "Try the screensaver": "Попробовать заставку",
  "Any key ends it.": "Любая кнопка закрывает её.",
  "Same on every TV": "Одинаково на всех телевизорах",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVì может держать эти настройки одинаковыми на всех телевизорах дома. Нужна сетевая папка: настройте её в TiVì, и она заработает и здесь.",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVì может держать эти настройки одинаковыми на всех телевизорах дома. Нужен общий доступ: настройте его в TiVì, и он заработает и здесь.",
  "TiVì channels": "Каналы TiVì",
  "Install the TiVì app to add your channels.": "Установите приложение TiVì, чтобы добавить свои каналы.",
  "SERIES · RECENTLY ADDED": "СЕРИАЛ · НЕДАВНО ДОБАВЛЕН",
@@ -377,5 +377,5 @@
  "Apps only": "Только приложения",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "Упругий фокус и лёгкая глубина. Выключите, чтобы экран был спокойнее и проще.",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "«Полный» показывает виджеты над приложениями. «Только приложения» оставляет приветствие и ваши приложения.",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "Эти настройки действуют и на других телевизорах дома, через сетевую папку, настроенную в TiVì. Анимация и язык остаются своими на каждом телевизоре."
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "Эти настройки действуют и на других телевизорах дома, через общий доступ, настроенный в TiVì. Анимация и язык остаются своими на каждом телевизоре."
 }

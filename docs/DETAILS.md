@@ -24,7 +24,8 @@ Android TV.
   background is the theme's own.
 - **Works with the TiVì app.** With TiVì on the same TV, the theme is one for both, Home can show your favourite
   channels with what is on now (it needs TiVì's beta 0.8b4 or newer; OK goes straight to the channel), and the launcher's settings follow you to the other
-  TVs at home through the network share already set up in TiVì. The share's address and password stay in TiVì.
+  TVs at home through the sharing already set up in TiVì: a network share or, from beta 0.8b5, Google Drive (by invitation only for
+  now). Addresses, passwords and accounts stay in TiVì.
 - **Screensaver.** After a few minutes on Home: the time, the weather and the latest films and series from TiVì, or,
   without TiVì, over the theme's background. Chosen as the TV's screensaver, it shows in every app. Where the TV's settings don't
   offer it: `adb shell settings put secure screensaver_components com.iptvapp.launcher/dev.luma.tv.SaverDream`.
@@ -134,7 +135,8 @@ the couch.
 ## Privacy
 
 TiVì Launcher has no analytics, advertising ID or account. The list of apps, your favourites
-and settings stay on the TV; with TiVì's network share set up, the settings are also kept there, encrypted.
+and settings stay on the TV; with sharing set up in TiVì, TiVì also keeps the settings on
+your network share or in your Google Drive, encrypted.
 
 Updates: every six hours TiVì Launcher asks GitHub's API for this repository's list of releases (a conditional request that
 sends nothing about you or the TV beyond what any web request does), and downloads the APK of a newer release from

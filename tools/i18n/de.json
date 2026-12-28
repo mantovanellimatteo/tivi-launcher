@@ -333,7 +333,7 @@
  "Try the screensaver": "Bildschirmschoner testen",
  "Any key ends it.": "Eine beliebige Taste beendet ihn.",
  "Same on every TV": "Gleich auf allen Fernsehern",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVì kann diese Einstellungen auf allen Fernsehern zu Hause gleich halten. Dafür braucht es eine Netzwerkfreigabe: Richte sie in TiVì ein, dann funktioniert es auch hier.",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVì kann diese Einstellungen auf allen Fernsehern zu Hause gleich halten. Dafür braucht es eine Freigabe: Richte sie in TiVì ein, dann funktioniert es auch hier.",
  "TiVì channels": "TiVì-Sender",
  "Install the TiVì app to add your channels.": "Installiere die TiVì-App, um deine Sender hinzuzufügen.",
  "SERIES · RECENTLY ADDED": "SERIE · NEU HINZUGEFÜGT",
@@ -362,5 +362,5 @@
  "Apps only": "Nur Apps",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "Federnder Fokus und sanfte Tiefe. Ausschalten für einen ruhigeren, schlichteren Bildschirm.",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "„Vollständig“ zeigt deine Widgets über den Apps. „Nur Apps“ lässt nur die Begrüßung und deine Apps stehen.",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "Diese Einstellungen gelten über die in TiVì eingerichtete Netzwerkfreigabe auch auf den anderen Fernsehern zu Hause. Animationen und Sprache bleiben auf jedem Fernseher eigenständig."
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "Diese Einstellungen gelten über die in TiVì eingerichtete Freigabe auch auf den anderen Fernsehern zu Hause. Animationen und Sprache bleiben auf jedem Fernseher eigenständig."
 }

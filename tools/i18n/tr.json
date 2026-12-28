@@ -333,7 +333,7 @@
  "Try the screensaver": "Ekran koruyucuyu dene",
  "Any key ends it.": "Herhangi bir tuş kapatır.",
  "Same on every TV": "Her TV'de aynı",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVì bu ayarları evdeki her TV'de aynı tutabilir. Bunun için bir ağ paylaşımı gerekir: TiVì'de kurun, burada da çalışır.",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVì bu ayarları evdeki her TV'de aynı tutabilir. Bunun için paylaşım gerekir: TiVì'de kurun, burada da çalışır.",
  "TiVì channels": "TiVì kanalları",
  "Install the TiVì app to add your channels.": "Kanallarınızı eklemek için TiVì uygulamasını yükleyin.",
  "SERIES · RECENTLY ADDED": "DİZİ · YENİ EKLENDİ",
@@ -362,5 +362,5 @@
  "Apps only": "Yalnızca uygulamalar",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "Yaylanan odak ve hafif derinlik. Daha sakin ve sade bir ekran için kapatın.",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "Tam ana ekran, widget'larınızı uygulamaların üstünde gösterir. Yalnızca uygulamalar, selamlamayı ve uygulamalarınızı bırakır.",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "Bu ayarlar, TiVì'de kurulan ağ paylaşımıyla evdeki diğer TV'lerde de geçerli olur. Animasyonlar ve dil her TV'de ayrı kalır."
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "Bu ayarlar, TiVì'de kurulan paylaşımla evdeki diğer TV'lerde de geçerli olur. Animasyonlar ve dil her TV'de ayrı kalır."
 }

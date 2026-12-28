@@ -333,7 +333,7 @@
  "Try the screensaver": "Probar el salvapantallas",
  "Any key ends it.": "Cualquier tecla lo cierra.",
  "Same on every TV": "Igual en todas las TV",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVì puede mantener estos ajustes iguales en todas las TV de casa. Necesita una carpeta de red: configúrala en TiVì y funcionará también aquí.",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVì puede mantener estos ajustes iguales en todas las TV de casa. Necesita el uso compartido: configúralo en TiVì y funcionará también aquí.",
  "TiVì channels": "Canales de TiVì",
  "Install the TiVì app to add your channels.": "Instala la app TiVì para añadir tus canales.",
  "SERIES · RECENTLY ADDED": "SERIE · AÑADIDA RECIENTEMENTE",
@@ -362,5 +362,5 @@
  "Apps only": "Solo apps",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "Enfoque elástico y una profundidad suave. Desactívalo para una pantalla más tranquila y sencilla.",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "Inicio completo muestra tus widgets encima de las apps. Solo apps deja el saludo y tus apps.",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "Estos ajustes te siguen en las demás TV de casa, mediante la carpeta de red configurada en TiVì. Las animaciones y el idioma son propios de cada TV."
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "Estos ajustes te siguen en las demás TV de casa, mediante el uso compartido configurado en TiVì. Las animaciones y el idioma son propios de cada TV."
 }

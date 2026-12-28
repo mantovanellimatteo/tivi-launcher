@@ -28,9 +28,10 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 
 <img src="docs/readme/tutte-le-tv.webp" width="100%" alt="Su tutte le tue TV: lo imposti una volta, vale per tutta la casa">
 
-- **Si imposta come TiVì, una volta per tutta la casa**: il launcher usa la **stessa share di rete già impostata in TiVì**, senza chiederti di nuovo indirizzo e password.
+- **Si imposta come TiVì, una volta per tutta la casa**: il launcher usa la **Condivisione già impostata in TiVì**, senza chiederti di nuovo indirizzo e password.
+- **Share di rete o Google Drive**: vale quello che hai scelto in TiVì, il launcher si adegua da solo. Con Google Drive non serve un NAS.
 - **Ti segue da una TV all'altra**: tema, ordine delle app, widget e disposizione della Home. Animazioni e lingua restano proprie di ogni TV.
-- **Le password restano in TiVì**: il launcher non le vede mai, e sulla share le impostazioni sono cifrate.
+- **Le password restano in TiVì**: il launcher non le vede mai, e le impostazioni condivise sono cifrate.
 
 <img src="docs/readme/temi.webp" width="100%" alt="Sette temi: cambi abito a TiVì, cambia anche la Home">
 
@@ -42,6 +43,9 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 
 > [!NOTE]
 > Il collegamento richiede la beta di TiVì [**0.8b4**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.8b4) o successiva: la versione stabile (0.7.4) non ce l'ha. Con le altre versioni, o senza TiVì, il launcher funziona da solo: mancano i canali nella Home, il tema in comune e le impostazioni condivise, e il salvaschermo mostra ora e meteo sullo sfondo del tema.
+
+> [!IMPORTANT]
+> **Google Drive per ora è su invito stretto**: funziona solo con gli account Google invitati e il collegamento va rifatto ogni 7 giorni. Quando scade, le impostazioni smettono di passare fra le TV finché non lo rifai: l'avviso è in TiVì, in Impostazioni › Condivisione, non nel launcher. Serve la beta di TiVì [**0.8b5**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.8b5) o successiva.
 
 ---
 
@@ -110,7 +114,7 @@ adb shell settings put secure screensaver_components com.iptvapp.launcher/dev.lu
 
 Su ogni TV si fa la stessa cosa, nello stesso modo:
 
-1. Installa [**TiVì**](https://github.com/mantovanellimatteo/tivi) e imposta la **share di rete** (Impostazioni › Share di rete).
+1. Installa [**TiVì**](https://github.com/mantovanellimatteo/tivi) e imposta la **Condivisione** (Impostazioni › Condivisione; nella stabile 0.7.4 e nella beta 0.8b4 la voce si chiama «Share di rete»).
 2. Installa **TiVì Launcher** e rispondi sì quando chiede di diventare la Home.
 3. Fatto: tema, app e widget arrivano dalle altre TV.
 
@@ -122,6 +126,10 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> Novità per versione
 
+### 1.3
+- **Google Drive, oltre alla share di rete**: se in TiVì scegli Google Drive, anche le impostazioni del launcher passano da una TV all'altra da lì, senza NAS e senza impostare niente nel launcher. Serve la beta di TiVì 0.8b5 e per ora è **su invito stretto**.
+- **Testi aggiornati**: «Uguale su tutte le TV» parla di **Condivisione**, il nuovo nome in TiVì di «Share di rete», in tutte le lingue.
+
 ### 1.2
 - **Sposti le app con le frecce**: tieni premuto OK su un'app e scegli «Sposta», oppure Impostazioni › Home › **Riordina le app**.
 - **Più semplice**: via quello che non serviva a una Home. Tolti il telecomando dal telefono, i comandi vocali, il sottomenù Natale (il tema resta), gli sfondi fotografici, il nome nel saluto e i riquadri per la domotica.
@@ -129,12 +137,12 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 - **Molto più leggero**: il file passa da 8 MB a meno di mezzo, e il launcher non chiede più microfono né accessibilità.
 - **Aggiornamenti**: tolti «Installa senza chiedere» e il ritorno alle versioni precedenti, che passavano dal debug della TV.
 
+<details>
+<summary><b>Versioni precedenti</b></summary>
+
 ### 1.1
 - **Diventa la Home da solo**: al primo avvio chiede se usarlo come schermata Home, senza passare dal computer.
 - **Impostazioni come in TiVì**: categorie a sinistra e voci a destra, ognuna con la sua spiegazione. I sette temi si scelgono direttamente dall'elenco.
-
-<details>
-<summary><b>Versioni precedenti</b></summary>
 
 ### 1.0
 - Prima versione pubblica: l'aspetto e i sette temi di TiVì, il widget dei canali, il salvaschermo e le impostazioni uguali su tutte le TV.

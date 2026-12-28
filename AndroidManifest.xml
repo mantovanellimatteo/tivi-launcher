@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.luma.tv" android:versionCode="3" android:versionName="1.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.luma.tv" android:versionCode="4" android:versionName="1.3">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Home widgets (2.3): Up Next reads Android TV's Continue watching list; Control shows the connection. -->
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />

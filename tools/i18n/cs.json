@@ -347,7 +347,7 @@
  "Try the screensaver": "Vyzkoušet spořič",
  "Any key ends it.": "Ukončí ho libovolné tlačítko.",
  "Same on every TV": "Stejné na všech televizích",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVì může držet tato nastavení stejná na všech televizích doma. Potřebuje síťovou složku: nastavte ji v TiVì a bude fungovat i tady.",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVì může držet tato nastavení stejná na všech televizích doma. Potřebuje sdílení: nastavte ho v TiVì a bude fungovat i tady.",
  "TiVì channels": "Kanály TiVì",
  "Install the TiVì app to add your channels.": "Pro přidání kanálů nainstalujte aplikaci TiVì.",
  "SERIES · RECENTLY ADDED": "SERIÁL · NEDÁVNO PŘIDÁNO",
@@ -377,5 +377,5 @@
  "Apps only": "Jen aplikace",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "Pružné zaměření a jemná hloubka. Po vypnutí bude obrazovka klidnější a jednodušší.",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "Celá plocha ukazuje widgety nad aplikacemi. Jen aplikace nechá pozdrav a vaše aplikace.",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "Tato nastavení platí i na ostatních televizích doma, přes síťovou složku nastavenou v TiVì. Animace a jazyk zůstávají na každé televizi zvlášť."
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "Tato nastavení platí i na ostatních televizích doma, přes sdílení nastavené v TiVì. Animace a jazyk zůstávají na každé televizi zvlášť."
 }

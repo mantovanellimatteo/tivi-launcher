@@ -333,7 +333,7 @@
  "Try the screensaver": "Δοκιμή προφύλαξης οθόνης",
  "Any key ends it.": "Οποιοδήποτε πλήκτρο την κλείνει.",
  "Same on every TV": "Ίδια σε κάθε τηλεόραση",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "Το TiVì μπορεί να κρατά αυτές τις ρυθμίσεις ίδιες σε κάθε τηλεόραση του σπιτιού. Χρειάζεται κοινόχρηστος φάκελος δικτύου: ορίστε τον στο TiVì και θα λειτουργεί και εδώ.",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "Το TiVì μπορεί να κρατά αυτές τις ρυθμίσεις ίδιες σε κάθε τηλεόραση του σπιτιού. Χρειάζεται κοινή χρήση: ορίστε την στο TiVì και θα λειτουργεί και εδώ.",
  "TiVì channels": "Κανάλια TiVì",
  "Install the TiVì app to add your channels.": "Εγκαταστήστε την εφαρμογή TiVì για να προσθέσετε τα κανάλια σας.",
  "SERIES · RECENTLY ADDED": "ΣΕΙΡΑ · ΝΕΑ ΠΡΟΣΘΗΚΗ",
@@ -362,5 +362,5 @@
  "Apps only": "Μόνο εφαρμογές",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "Ελαστική εστίαση και διακριτικό βάθος. Απενεργοποιήστε την για πιο ήρεμη, απλή οθόνη.",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "Η Πλήρης Αρχική δείχνει τα widget πάνω από τις εφαρμογές. Το Μόνο εφαρμογές αφήνει τον χαιρετισμό και τις εφαρμογές σας.",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "Αυτές οι ρυθμίσεις σάς ακολουθούν στις άλλες τηλεοράσεις του σπιτιού, μέσω του κοινόχρηστου φακέλου δικτύου που ορίστηκε στο TiVì. Οι κινήσεις και η γλώσσα μένουν ξεχωριστές σε κάθε τηλεόραση."
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "Αυτές οι ρυθμίσεις σάς ακολουθούν στις άλλες τηλεοράσεις του σπιτιού, μέσω της κοινής χρήσης που ορίστηκε στο TiVì. Οι κινήσεις και η γλώσσα μένουν ξεχωριστές σε κάθε τηλεόραση."
 }

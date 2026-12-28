@@ -333,7 +333,7 @@
  "Try the screensaver": "Schermbeveiliging proberen",
  "Any key ends it.": "Elke toets sluit deze.",
  "Same on every TV": "Hetzelfde op elke tv",
- "TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.": "TiVì kan deze instellingen op elke tv in huis gelijk houden. Daarvoor is een netwerkmap nodig: stel die in TiVì in en het werkt hier ook.",
+ "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": "TiVì kan deze instellingen op elke tv in huis gelijk houden. Daarvoor moet delen aanstaan: stel het in TiVì in en het werkt hier ook.",
  "TiVì channels": "TiVì-zenders",
  "Install the TiVì app to add your channels.": "Installeer de TiVì-app om je zenders toe te voegen.",
  "SERIES · RECENTLY ADDED": "SERIE · ONLANGS TOEGEVOEGD",
@@ -362,5 +362,5 @@
  "Apps only": "Alleen apps",
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": "Verende focus en subtiele diepte. Zet uit voor een rustiger, eenvoudiger scherm.",
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": "Volledig toont je widgets boven de apps. Alleen apps laat de begroeting en je apps staan.",
- "These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV.": "Deze instellingen gelden ook op de andere tv's in huis, via de netwerkmap die in TiVì is ingesteld. Animaties en taal blijven per tv apart."
+ "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": "Deze instellingen gelden ook op de andere tv's in huis, via het delen dat in TiVì is ingesteld. Animaties en taal blijven per tv apart."
 }

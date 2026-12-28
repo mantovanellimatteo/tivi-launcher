@@ -1237,8 +1237,8 @@ public final class MainActivity extends Activity {
                     :L.f("Luma's language: {0}. The TV's language: {1}. Choose “Same as the TV” to follow the TV again.",L.NAMES[Arrays.asList(L.CODES).indexOf(L.code())],tv));}));
         controls.add(option(list,"Navigation sounds",null,"sound",()->{},()->tell("Soft, quiet feedback as you move and open apps.")));
         if(Suite.linked)controls.add(option(list,"Same on every TV",null,Suite.SHARE,()->suite.refresh(),
-            ()->tell(suite.share?"These settings follow you to the other TVs at home, through the network share set up in TiVì. Animations and language stay as they are on each TV."
-                :"TiVì can keep these settings the same on every TV at home. It needs a network share: set it up in TiVì's settings, and it works here too.")));
+            ()->tell(suite.share?"These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV."
+                :"TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.")));
         controls.add(option(list,"Device settings",()->"",null,()->startActivity(new Intent(Settings.ACTION_SETTINGS)),()->tell("Network, picture, sound and accounts.")));
         controls.add(option(list,"Report a problem",()->{int n=Diag.recentCrashes();return n==0?"":L.p(n,"1 crash","{0} crashes");},null,this::reportScreen,
             ()->tell("If something goes wrong, open Luma's report on your phone and send it to the developer. It holds no names, addresses or passwords.")));
