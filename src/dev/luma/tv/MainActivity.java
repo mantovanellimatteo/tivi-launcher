@@ -338,7 +338,7 @@ public final class MainActivity extends Activity {
             });
             tabs.add(tab);
         }
-        tabBar = new NavBar(this, unit, tabs);
+        tabBar = new NavBar(this, unit, tabs); tabBar.placed=this::placePill;
         root.addView(tabBar, pos(864, NavBar.H, 48, 13));
         clock = text("", 18, 0xF2FFFFFF, "sans-serif-medium"); clock.setGravity(Gravity.END | Gravity.CENTER_VERTICAL); clock.setLetterSpacing(.01f);
         root.addView(clock, pos(130, 36, 782, 18));
@@ -944,26 +944,48 @@ public final class MainActivity extends Activity {
         if("@unknown-sources".equals(updater.problem())){updater.clearProblem();allowInstalls();}
     }
     private void refreshOption(View option){if(option instanceof SettingRow&&option.isAttachedToWindow())((SettingRow)option).refresh();}
-    /** Home's top-left corner: a small button while an update waits (Update available), and for a few days after
-     *  one installed (What's new). Left from the Home tab reaches it. */
+    private static final android.view.animation.PathInterpolator PILL_EASE=new android.view.animation.PathInterpolator(.2f,0,0,1);
+    private boolean pillFollows;
+    /** Keeps What's new just before Settings, which opens and closes. */
+    private void placePill(){
+        if(updatePill==null||!pillFollows)return;
+        int away=tabBar.settingsReach()+px(10);updatePill.setTranslationX(L.rtl()?away:-away);
+    }
+    /** Home's top bar: a small button while an update waits (Update available), and for a few days after one
+     *  installed (What's new). */
     private void syncUpdatePill(){
         Updater.Release r=updater.update();String from=updater.whatsNewFrom();
         String label=null;boolean fresh=false;
         if(r!=null&&!updater.postponed()&&updater.mode()!=Updater.OFF)label=updater.phase()==Updater.Phase.INSTALLING?L.t("Updating…"):L.t("Update available");
-        else if(from!=null){label=L.f("What's new in {0}",updater.version());fresh=true;}
-        String key=label==null?null:label+light;
+        else if(from!=null){label=L.t("What's new");fresh=true;}
+        String key=label==null?null:label+light+Theme.now.id;
         if(key!=null&&key.equals(updatePillKey)&&updatePill!=null&&updatePill.getParent()==content)return;
         if(updatePill!=null){content.removeView(updatePill);updatePill=null;}
         updatePillKey=key;if(label==null||Promo.on)return;
-        LinearLayout pill=new LinearLayout(this);pill.setGravity(Gravity.CENTER_VERTICAL);pill.setPadding(px(14),0,px(16),0);
+        LinearLayout pill=new LinearLayout(this);pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setFocusable(true);pill.setFocusableInTouchMode(true);pill.setSoundEffectsEnabled(false);pill.setContentDescription(label);
-        View dot=new View(this);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(px(7),px(7));dl.setMarginEnd(px(8));pill.addView(dot,dl);
-        TextView t=text(L.v(label),13.5f,ink(0xF2),"sans-serif-medium");t.setSingleLine(true);pill.addView(t,new LinearLayout.LayoutParams(-2,-2));
-        final int accent=fresh?0xFFFFB340:Theme.now.bright;
-        // Focused like the tabs: dark in a light theme, white in a dark one.
-        Runnable paint=()->{boolean f=pill.hasFocus();pill.setBackground(shape(f?Theme.focus(light):glass(),18));t.setTextColor(f?Theme.onFocus(light):ink(0xF2));dot.setBackground(shape(accent,4));};
+        boolean whatsNew=fresh;Runnable paint;
+        if(whatsNew){ // the same pill as TiVì's (WhatsNewPill in its TopNav.kt): the colours stay, focus adds a ring
+            pill.setPadding(px(13),0,px(13),0);pill.setBackground(shape(Theme.now.bright,16.5f));pill.setDefaultFocusHighlightEnabled(false);
+            ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.nav_whats_new);icon.setColorFilter(Theme.now.onBright);
+            LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(px(17),px(17));il.setMarginEnd(px(7));pill.addView(icon,il);
+            TextView t=text(L.v(label),15,Theme.now.onBright,"sans-serif-medium");t.setSingleLine(true);pill.addView(t,new LinearLayout.LayoutParams(-2,-2));
+            paint=()->pill.setForeground(Theme.ring(pill.hasFocus(),unit));
+        }else{
+            pill.setPadding(px(14),0,px(16),0);
+            View dot=new View(this);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(px(7),px(7));dl.setMarginEnd(px(8));pill.addView(dot,dl);
+            TextView t=text(L.v(label),13.5f,ink(0xF2),"sans-serif-medium");t.setSingleLine(true);pill.addView(t,new LinearLayout.LayoutParams(-2,-2));
+            dot.setBackground(shape(Theme.now.bright,4));
+            // Focused like the tabs: dark in a light theme, white in a dark one.
+            paint=()->{boolean f=pill.hasFocus();pill.setBackground(shape(f?Theme.focus(light):glass(),18));t.setTextColor(f?Theme.onFocus(light):ink(0xF2));};
+        }
         paint.run();
-        pill.setOnFocusChangeListener((v,f)->{paint.run();pill.animate().cancel();if(motion())pill.animate().scaleX(f?1.05f:1).scaleY(f?1.05f:1).setDuration(300).setInterpolator(spring).start();pill.setElevation(px(f?10:0));if(f)navigationSound(0);});
+        pill.setOnFocusChangeListener((v,f)->{
+            paint.run();pill.animate().cancel();pill.setAlpha(1);float big=whatsNew?1.08f:1.05f;
+            if(motion())pill.animate().scaleX(f?big:1).scaleY(f?big:1).setDuration(whatsNew?150:300).setInterpolator(whatsNew?PILL_EASE:spring).start();
+            else if(whatsNew){pill.setScaleX(f?big:1);pill.setScaleY(f?big:1);} // TiVì's grows at once where animations are off
+            if(!whatsNew)pill.setElevation(px(f?10:0));if(f)navigationSound(0);
+        });
         pill.setOnKeyListener((v,code,e)->{
             if(e.getAction()!=KeyEvent.ACTION_DOWN)return false;
             if(L.mirror(code)==KeyEvent.KEYCODE_DPAD_RIGHT){tabs.get(2).requestFocus();return true;}
@@ -971,10 +993,10 @@ public final class MainActivity extends Activity {
             if(code==KeyEvent.KEYCODE_DPAD_DOWN){if(board!=null&&board.first()!=null)board.first().requestFocus();else focusFirst();return true;}
             return code==KeyEvent.KEYCODE_DPAD_UP;
         });
-        boolean whatsNew=fresh;
         pill.setOnClickListener(v->{sound();if(whatsNew)whatsNewDialog();else{Updater.Release u=updater.update();if(u!=null)updateDialog(u);}});
-        FrameLayout.LayoutParams place=pos(-2,36,0,18);place.gravity=Gravity.TOP|Gravity.END;place.setMarginEnd(px(48+62+165)); // clear of Settings opened by focus
-        content.addView(pill,place);updatePill=pill;
+        FrameLayout.LayoutParams place=whatsNew?pos(-2,33,0,19.5f):pos(-2,36,0,18);place.gravity=Gravity.TOP|Gravity.END;
+        place.setMarginEnd(px(whatsNew?48:48+62+165)); // the Update button stands clear of Settings opened by focus; What's new follows it (placePill)
+        content.addView(pill,place);updatePill=pill;pillFollows=whatsNew;placePill();
         if(motion()&&revealed){pill.setAlpha(0);pill.animate().alpha(1).setDuration(400).setInterpolator(ease).start();}
     }
     private String updateState(){

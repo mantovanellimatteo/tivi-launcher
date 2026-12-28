@@ -7,22 +7,22 @@ import android.graphics.*;
 final class Theme {
     final String id,name;
     final boolean light,glass;
-    final int background,surface,surfaceHigh,primary,onPrimary,text,text2,focusFill,onFocus,bright;
+    final int background,surface,surfaceHigh,primary,onPrimary,text,text2,focusFill,onFocus,bright,onBright;
     /** Soft patches of colour on the background (Glass and Christmas): x, y and radius as fractions, then the colour. */
     private final float[][] blobs;private final int[] blobColors;
-    private Theme(String id,String name,boolean light,boolean glass,int background,int surface,int surfaceHigh,int primary,int onPrimary,int text,int text2,int focusFill,int onFocus,int bright,float[][] blobs,int... blobColors){
+    private Theme(String id,String name,boolean light,boolean glass,int background,int surface,int surfaceHigh,int primary,int onPrimary,int text,int text2,int focusFill,int onFocus,int bright,int onBright,float[][] blobs,int... blobColors){
         this.id=id;this.name=name;this.light=light;this.glass=glass;this.background=background;this.surface=surface;this.surfaceHigh=surfaceHigh;this.primary=primary;this.onPrimary=onPrimary;
-        this.text=text;this.text2=text2;this.focusFill=focusFill;this.onFocus=onFocus;this.bright=bright;this.blobs=blobs;this.blobColors=blobColors;
+        this.text=text;this.text2=text2;this.focusFill=focusFill;this.onFocus=onFocus;this.bright=bright;this.onBright=onBright;this.blobs=blobs;this.blobColors=blobColors;
     }
     static final Theme[] ALL={
-        new Theme("viola","Purple",false,false,0xFF0E0F13,0xFF1A1B22,0xFF262833,0xFFB9A3FF,0xFF21005D,0xFFF1EFF7,0xFFB4B1C0,0xFFF7F4FF,0xFF14121C,0xFF9B6BFF,new float[0][]),
-        new Theme("azzurro","Light and blue",true,false,0xFFF3F6FA,0xFFFFFFFF,0xFFE4EBF4,0xFF0A7CFF,0xFFFFFFFF,0xFF0E1726,0xFF4A5668,0xFF0A7CFF,0xFFFFFFFF,0xFF00B2FF,new float[0][]),
-        new Theme("zucchero","Sugar paper",false,false,0xFF0C1117,0xFF161E28,0xFF202A36,0xFF93B4D8,0xFF0A1E33,0xFFEDF2F7,0xFFAAB6C3,0xFFEAF1F8,0xFF0F1720,0xFF5FB0FF,new float[0][]),
-        new Theme("petrolio","Black and teal",false,false,0xFF000000,0xFF0A0E0F,0xFF131A1B,0xFF3FAEB5,0xFF001A1C,0xFFECEFEF,0xFFA6AFB0,0xFFE6F3F4,0xFF041314,0xFF19D3DA,new float[0][]),
-        new Theme("mattone","Brick",false,false,0xFF110D0C,0xFF1D1715,0xFF29211F,0xFFE0866A,0xFF3B0E03,0xFFF6EFEC,0xFFBFB2AD,0xFFFCF3EF,0xFF1C110E,0xFFFF6B3D,new float[0][]),
-        new Theme("vetro","Glass",false,true,0xFF080A16,0x14FFFFFF,0x1FFFFFFF,0xFF9AD8FF,0xFF00263D,0xFFF6F8FF,0xFFC6CCDC,0xEBFFFFFF,0xFF0A0F24,0xFFFFA24C,
+        new Theme("viola","Purple",false,false,0xFF0E0F13,0xFF1A1B22,0xFF262833,0xFFB9A3FF,0xFF21005D,0xFFF1EFF7,0xFFB4B1C0,0xFFF7F4FF,0xFF14121C,0xFF9B6BFF,0xFFFFFFFF,new float[0][]),
+        new Theme("azzurro","Light and blue",true,false,0xFFF3F6FA,0xFFFFFFFF,0xFFE4EBF4,0xFF0A7CFF,0xFFFFFFFF,0xFF0E1726,0xFF4A5668,0xFF0A7CFF,0xFFFFFFFF,0xFF00B2FF,0xFFFFFFFF,new float[0][]),
+        new Theme("zucchero","Sugar paper",false,false,0xFF0C1117,0xFF161E28,0xFF202A36,0xFF93B4D8,0xFF0A1E33,0xFFEDF2F7,0xFFAAB6C3,0xFFEAF1F8,0xFF0F1720,0xFF5FB0FF,0xFF041A33,new float[0][]),
+        new Theme("petrolio","Black and teal",false,false,0xFF000000,0xFF0A0E0F,0xFF131A1B,0xFF3FAEB5,0xFF001A1C,0xFFECEFEF,0xFFA6AFB0,0xFFE6F3F4,0xFF041314,0xFF19D3DA,0xFF002224,new float[0][]),
+        new Theme("mattone","Brick",false,false,0xFF110D0C,0xFF1D1715,0xFF29211F,0xFFE0866A,0xFF3B0E03,0xFFF6EFEC,0xFFBFB2AD,0xFFFCF3EF,0xFF1C110E,0xFFFF6B3D,0xFF2A0A00,new float[0][]),
+        new Theme("vetro","Glass",false,true,0xFF080A16,0x14FFFFFF,0x1FFFFFFF,0xFF9AD8FF,0xFF00263D,0xFFF6F8FF,0xFFC6CCDC,0xEBFFFFFF,0xFF0A0F24,0xFFFFA24C,0xFF2A1200,
             new float[][]{{.12f,.08f,.55f},{.92f,.18f,.50f},{.70f,1f,.60f},{.05f,.95f,.40f}},0xFF3B2B9E,0xFF0E6E8C,0xFF6A1F7A,0xFF123E6B),
-        new Theme("natale","Christmas",false,false,0xFF05130C,0xFF0D2318,0xFF153222,0xFFE6C36A,0xFF2B1D00,0xFFF8F3E6,0xFFC9CDBB,0xFFF4E2A8,0xFF1C1505,0xFFC8262E,
+        new Theme("natale","Christmas",false,false,0xFF05130C,0xFF0D2318,0xFF153222,0xFFE6C36A,0xFF2B1D00,0xFFF8F3E6,0xFFC9CDBB,0xFFF4E2A8,0xFF1C1505,0xFFC8262E,0xFFFFFFFF,
             new float[][]{{.10f,.05f,.55f},{.95f,.20f,.50f},{.72f,1f,.55f},{.02f,.95f,.40f}},0xFF8A1520,0xFF0F6A3A,0xFF7A5A12,0xFF6E0F18),
     };
     static final String KEY="theme";
@@ -37,6 +37,20 @@ final class Theme {
     static int card(boolean light){return now.surface;}
     /** Its hairline: the glass theme's light edge. */
     static int edge(boolean light){return now.glass?0x3DFFFFFF:0;}
+    /** The ring of a focused pill, drawn inside its edge as TiVì does; the glass theme has a thin one at rest too. Null: none. */
+    static android.graphics.drawable.Drawable ring(boolean focused,float unit){
+        if(!focused&&!now.glass)return null;
+        final float w=(focused?3:1)*unit;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(w);p.setColor(now.focusFill);
+        return new android.graphics.drawable.Drawable(){
+            @Override protected void onBoundsChange(Rect b){
+                if(now.glass)p.setShader(new LinearGradient(b.left,b.top,b.right,b.bottom,focused?new int[]{0xF2FFFFFF,0x8CFFFFFF,0xBFFFFFFF}:new int[]{0x61FFFFFF,0x1AFFFFFF,0x33FFFFFF},null,Shader.TileMode.CLAMP));
+            }
+            @Override public void draw(Canvas c){RectF r=new RectF(getBounds());r.inset(w/2,w/2);c.drawRoundRect(r,r.height()/2,r.height()/2,p);}
+            @Override public void setAlpha(int a){}
+            @Override public void setColorFilter(ColorFilter f){}
+            @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+        };
+    }
     /** A control on a card, a settings row. */
     static int tint(boolean light){return light?0x0F0B1220:0x14FFFFFF;}
     /** The focused control or ring. A dark theme's near-white would vanish on a pale photo: dark there. */

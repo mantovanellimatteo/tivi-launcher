@@ -68,11 +68,16 @@ final class NavBar extends ViewGroup {
         for(int i=0;i<index;i++)if(tabs.get(i).getVisibility()!=GONE)x+=tabs.get(i).width(open[i]);
         return x;
     }
+    /** Called whenever the tabs move, for what stands beside Settings. */
+    Runnable placed;
+    /** How far Settings reaches from the bar's far end, clock included. */
+    int settingsReach(){Tab t=tabs.get(tabs.size()-1);return end+t.width(t.open);}
     private void place(){
         float[] open=new float[tabs.size()];for(int i=0;i<open.length;i++)open[i]=tabs.get(i).open;
         for(int i=0;i<open.length;i++){Tab t=tabs.get(i);int w=t.width(open[i]),x=x(i,open);if(L.rtl())x=getWidth()-x-w;
             t.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(getHeight(),MeasureSpec.EXACTLY));
             t.layout(x,0,x+w,getHeight());t.invalidate();}
+        if(placed!=null)placed.run();
     }
     @Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),MeasureSpec.getSize(h));}
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){place();if(changed)snap();}
