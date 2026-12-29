@@ -114,6 +114,7 @@ SIGNS = {
     "star": '<path d="M12 3.500l2.300 6.200 6.200 2.300-6.200 2.300L12 20.500l-2.300-6.200L3.500 12l6.200-2.300z" fill="#fff"/>',
     "list": '<path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/>',
     "link": '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>',
+    "house": '<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
     "news": '<path d="M12 7v5.200l3.500 2"/><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4.500v3.800h3.800"/>',
 }
 PURPLE, BLUE, TEAL, ORANGE, GREEN = "#A07BFF,#6D3FE0", "#4F8DFF,#2F5BEA", "#2CC7B5,#0E8A86", "#FF9A5A,#E8602C", "#46C983,#1D9152"
@@ -146,6 +147,10 @@ PICTURES = {
         "Insieme a TiVì", "I tuoi canali,<br>già nella Home.", "I preferiti di TiVì con il programma in onda e quanto manca. Premi OK e sei sul canale.",
         ["Canali preferiti", "In onda ora", "Un solo tema"],
         scene(740, 60, LEFT, tv("home-natale.jpg", 520, 400, -80, -220), tv("canali-vetro.jpg", 750, 20, 70, 50))),
+    "casa": lambda: panel(
+        "Home Assistant", "La casa,<br>a portata di telecomando.", "Luci, tapparelle, sensori e telecamere nella Home, e una scena cinema a un tasto di distanza.",
+        ["Un QR e sei collegato", "Fino a 8 riquadri", "Scena cinema"],
+        scene(740, 60, LEFT, tv("casa-elenco.jpg", 520, 400, -80, -220), tv("casa.jpg", 750, 20, 70, 50))),
     "tutte-le-tv": lambda: panel(
         "Su tutte le tue TV", "Lo imposti una volta,<br>vale per tutta la casa.", "Usa la Condivisione già impostata in TiVì: tema, app e widget ti seguono da una TV all'altra.",
         ["Come in TiVì", "Dati cifrati", "Password solo in TiVì"],
@@ -164,6 +169,7 @@ PICTURES = {
     "p-tivi": lambda: button("Scopri TiVì", 190),
     "i-insieme": lambda: (68, 68, tile("link", PURPLE, 68)),
     "i-funzioni": lambda: (68, 68, tile("list", BLUE, 68)),
+    "i-domotica": lambda: (68, 68, tile("house", GREEN, 68)),
     "i-installa": lambda: (68, 68, tile("get", TEAL, 68)),
     "i-casa": lambda: (68, 68, tile("tv", ORANGE, 68)),
     "i-novita": lambda: (68, 68, tile("news", GREEN, 68)),

@@ -27,7 +27,7 @@ Luma widgets|OK|HDMI|Ethernet|EEEEMMMMd|lastPoll|UTF-8|en fr es pt-BR pt-PT it d
 SKIP_FILES = {"Qr.java", "HomeArtCache.java", "L.java", "Lang.java", "Devices.java",
               "Installer.java", "Diag.java"}
 # Files with protocol text: only what goes through L or to the phone (notice) counts.
-EXPLICIT_ONLY = {"Promo.java", "Updater.java", "Reports.java"}
+EXPLICIT_ONLY = {"Promo.java", "Updater.java", "Reports.java", "House.java"}
 NOT_UI_CALL = re.compile(r'(Log\.[dewiv]|getString|putString|getBoolean|putBoolean|getInt|putInt|getLong|putLong|optString|optInt|optBoolean|optJSON|getJSON|\.put|\.has|\.equals|\.contains|\.startsWith|\.endsWith|getStringExtra|evaluateJavascript|setRequestProperty|getIdentifier|\.matches|\.split|\.replace\w*|new Thread|HandlerThread|getMethod|setComponent|ComponentName|Intent\(|\.indexOf|\.get|Exception|send|case)\s*\(?\s*$')
 
 def unescape(s):

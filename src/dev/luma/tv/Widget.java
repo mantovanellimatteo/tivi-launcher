@@ -23,6 +23,8 @@ abstract class Widget extends FrameLayout {
     void setActive(boolean value){active=value;}
     /** Home came back from an app: re-read anything that may have changed meanwhile. */
     void refresh(){}
+    /** Home turned to this page, forwards (+1) or backwards (-1): a widget with pages of its own starts at that end. */
+    void enter(int direction){}
 
     boolean light(){return host.light();}
     boolean motion(){return host.motion();}
@@ -52,8 +54,8 @@ abstract class Widget extends FrameLayout {
         paint.accept(false);
     }
     /** A tile in the style of Control Center: a round glyph, a name and a status line; the glyph takes the theme's colour when on.
-     *  Control and Inputs use it. */
-    final class Tile extends FrameLayout {
+     *  Control, Inputs and House use it. */
+    class Tile extends FrameLayout {
         final View disc;final Glyph glyph;final TextView name,state;boolean focused,on;String key,detail="";int tint;
         Tile(String kind,String title,float tileW,float tileH,int index,Runnable action){
             super(Widget.this.getContext());setClipChildren(false);key=title;
@@ -62,8 +64,9 @@ abstract class Widget extends FrameLayout {
             name=text(title,13.5f,ink(0xF2),"sans-serif-medium");addView(name,pos(tileW-62,17,58,tileH/2-17));
             state=text("",11.5f,ink(0x99),"sans-serif");addView(state,pos(tileW-62,15,58,tileH/2+3));
             setPivotX(px(tileW/2));setPivotY(px(tileH/2));
-            control(this,index,1.06f,f->{focused=f;paint();},()->new String[]{"tile:"+key,name.getText().toString(),detail},action);
+            control(this,index,1.06f,f->{focused=f;paint();},()->hero(),action);
         }
+        String[] hero(){return new String[]{"tile:"+key,name.getText().toString(),detail};}
         void paint(){
             setBackground(round(focused?focusFill():restFill(),16));
             int discFill=on?(tint==0?Theme.now.primary:tint):focused?(light()?0x33FFFFFF:0x1A000000):(light()?0x14000000:0x24FFFFFF);

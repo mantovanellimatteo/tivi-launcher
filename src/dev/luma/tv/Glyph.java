@@ -141,6 +141,34 @@ final class Glyph extends View {
             case "disc":
                 c.drawCircle(cx,cy,9*u,paint);c.drawCircle(cx,cy,2.4f*u,paint);
                 r.set(cx-5.8f*u,cy-5.8f*u,cx+5.8f*u,cy+5.8f*u);c.drawArc(r,200,60,false,paint);break;
+            case "light":
+                r.set(cx-6*u,cy-10*u,cx+6*u,cy+2*u);c.drawArc(r,125,290,false,paint);
+                c.drawLine(cx-3.3f*u,cy+1.2f*u,cx-2.6f*u,cy+4.6f*u,paint);c.drawLine(cx+3.3f*u,cy+1.2f*u,cx+2.6f*u,cy+4.6f*u,paint);c.drawLine(cx-2.6f*u,cy+4.6f*u,cx+2.6f*u,cy+4.6f*u,paint);
+                c.drawLine(cx-1.8f*u,cy+8.4f*u,cx+1.8f*u,cy+8.4f*u,paint);break;
+            case "power":
+                r.set(cx-7.5f*u,cy-6.5f*u,cx+7.5f*u,cy+8.5f*u);c.drawArc(r,-55,290,false,paint);c.drawLine(cx,cy-9*u,cx,cy-0.5f*u,paint);break;
+            case "blind":
+                c.drawLine(cx-9*u,cy-8.5f*u,cx+9*u,cy-8.5f*u,paint);for(int i=0;i<3;i++)c.drawLine(cx-7*u,cy+(-4.5f+i*3.6f)*u,cx+7*u,cy+(-4.5f+i*3.6f)*u,paint);
+                c.drawLine(cx,cy+3*u,cx,cy+8*u,paint);paint.setStyle(Paint.Style.FILL);c.drawCircle(cx,cy+8.6f*u,1.2f*u,paint);break;
+            case "camera":
+                r.set(cx-10.5f*u,cy-6*u,cx+4.5f*u,cy+6*u);c.drawRoundRect(r,2.4f*u,2.4f*u,paint);
+                path.moveTo(cx+4.5f*u,cy-1.4f*u);path.lineTo(cx+10.5f*u,cy-5*u);path.lineTo(cx+10.5f*u,cy+5*u);path.lineTo(cx+4.5f*u,cy+1.4f*u);c.drawPath(path,paint);break;
+            case "gauge":
+                r.set(cx-9*u,cy-7*u,cx+9*u,cy+11*u);c.drawArc(r,170,200,false,paint);c.drawLine(cx,cy+2*u,cx+4*u,cy-2.6f*u,paint);
+                paint.setStyle(Paint.Style.FILL);c.drawCircle(cx,cy+2*u,1.6f*u,paint);break;
+            case "thermometer":
+                r.set(cx-2.8f*u,cy-10*u,cx+2.8f*u,cy+6*u);c.drawArc(r,180,180,false,paint);c.drawLine(cx-2.8f*u,cy-2*u,cx-2.8f*u,cy+2.8f*u,paint);c.drawLine(cx+2.8f*u,cy-2*u,cx+2.8f*u,cy+2.8f*u,paint);
+                c.drawLine(cx-2.8f*u,cy-7.2f*u,cx-2.8f*u,cy+2.8f*u,paint);c.drawLine(cx+2.8f*u,cy-7.2f*u,cx+2.8f*u,cy+2.8f*u,paint);
+                r.set(cx-4.4f*u,cy+1.8f*u,cx+4.4f*u,cy+10.6f*u);c.drawArc(r,-50,280,false,paint);c.drawLine(cx,cy-4*u,cx,cy+6*u,paint);paint.setStyle(Paint.Style.FILL);c.drawCircle(cx,cy+6.2f*u,2*u,paint);break;
+            case "drop":
+                path.moveTo(cx,cy-9.5f*u);path.cubicTo(cx+3*u,cy-5*u,cx+7*u,cy-1.5f*u,cx+7*u,cy+2.6f*u);path.cubicTo(cx+7*u,cy+11.4f*u,cx-7*u,cy+11.4f*u,cx-7*u,cy+2.6f*u);path.cubicTo(cx-7*u,cy-1.5f*u,cx-3*u,cy-5*u,cx,cy-9.5f*u);path.close();c.drawPath(path,paint);break;
+            case "bolt":
+                path.moveTo(cx+1.5f*u,cy-9.5f*u);path.lineTo(cx-6*u,cy+1.5f*u);path.lineTo(cx-0.5f*u,cy+1.5f*u);path.lineTo(cx-1.5f*u,cy+9.5f*u);path.lineTo(cx+6*u,cy-1.5f*u);path.lineTo(cx+0.5f*u,cy-1.5f*u);path.close();c.drawPath(path,paint);break;
+            case "door":
+                r.set(cx-6*u,cy-9.5f*u,cx+6*u,cy+8.5f*u);c.drawRoundRect(r,1.4f*u,1.4f*u,paint);c.drawLine(cx-9*u,cy+8.5f*u,cx+9*u,cy+8.5f*u,paint);
+                paint.setStyle(Paint.Style.FILL);c.drawCircle(cx+3*u,cy,1.2f*u,paint);break;
+            case "sparkle":
+                paint.setStyle(Paint.Style.FILL);for(float[] p:new float[][]{{-2,1.5f,8},{6.5f,-6,4}}){float x=cx+p[0]*u,y=cy+p[1]*u,d=p[2]*u,m=d*.2f;path.reset();path.moveTo(x,y-d);path.quadTo(x+m*.6f,y-m*.6f,x+d,y);path.quadTo(x+m*.6f,y+m*.6f,x,y+d);path.quadTo(x-m*.6f,y+m*.6f,x-d,y);path.quadTo(x-m*.6f,y-m*.6f,x,y-d);path.close();c.drawPath(path,paint);}break;
             case "lock":
                 r.set(cx-6.5f*u,cy-1.5f*u,cx+6.5f*u,cy+8.5f*u);c.drawRoundRect(r,2*u,2*u,paint);
                 r.set(cx-4*u,cy-9*u,cx+4*u,cy+1*u);c.drawArc(r,180,180,false,paint);c.drawLine(cx-4*u,cy-5*u,cx-4*u,cy-1.5f*u,paint);c.drawLine(cx+4*u,cy-5*u,cx+4*u,cy-1.5f*u,paint);break;

@@ -21,7 +21,7 @@ final class Suite {
     static final long PULL=15*60000L;
     /** Settings kept the same on every TV. Not here: what depends on the TV itself (animations, updates,
      *  language). A TV still on 1.1 shares more; those settings are left alone. */
-    static final String[] KEYS={"clock","sound","order","hidden","widget_order","widget_off","home_layout","home_app_size","home_app_rows","home_app_order","place_pinned",Saver.MINUTES};
+    static final String[] KEYS={"clock","sound","order","hidden","widget_order","widget_off","home_layout","home_app_size","home_app_rows","home_app_order","place_pinned",House.ITEMS,House.SIZE,Saver.MINUTES};
 
     /** What changed, told on the main thread. */
     interface Listener{void suiteChanged(boolean look);void channelsChanged();}
@@ -120,7 +120,7 @@ final class Suite {
     /** False for a value of another kind than ours: a later version's, left alone. */
     private boolean decode(SharedPreferences.Editor e,String key,String v)throws JSONException{
         if(v==null){e.remove(key);return true;}
-        boolean number=Arrays.asList("home_layout","home_app_size","home_app_rows","home_app_order",Saver.MINUTES).contains(key),
+        boolean number=Arrays.asList("home_layout","home_app_size","home_app_rows","home_app_order",House.SIZE,Saver.MINUTES).contains(key),
             flag=Arrays.asList("clock","sound").contains(key),list=key.equals("hidden");
         if(v.length()<2)return false;String body=v.substring(2);
         switch(v.substring(0,2)){

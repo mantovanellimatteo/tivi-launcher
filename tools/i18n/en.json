@@ -25,7 +25,7 @@
   "where": [
    "ControlWidget.java:24",
    "MainActivity.java:318",
-   "MainActivity.java:1184"
+   "MainActivity.java:1201"
   ],
   "code": "settings=tile(\"gear\",\"Settings\",3,1,1,()->open(Settings.ACTION_SETTINGS));",
   "note": "Tab name and Control tile name. Very short. Use the word Android TV uses for its Settings."
@@ -254,6 +254,102 @@
   ],
   "code": "if(code>=71&&code<=77)return \"Snow\";if(code>=80&&code<=82)return \"Showers\";if(code==85||code==86)return \"Snow showers\";if(code>=95)return \"Thunderstorm\";"
  },
+ "Done. Now look at the TV.": {
+  "where": [
+   "House.java:175"
+  ],
+  "code": "+(good?L.t(\"Done. Now look at the TV.\"):L.t(\"That didn't work. Scan the code on the TV again.\"))+\"</p>\");"
+ },
+ "That didn't work. Scan the code on the TV again.": {
+  "where": [
+   "House.java:175"
+  ],
+  "code": "+(good?L.t(\"Done. Now look at the TV.\"):L.t(\"That didn't work. Scan the code on the TV again.\"))+\"</p>\");"
+ },
+ "Scene": {
+  "where": [
+   "House.java:325"
+  ],
+  "code": "if(kind.equals(\"scene\"))return L.t(\"Scene\");if(kind.equals(\"script\"))return t.state.equals(\"on\")?L.t(\"Running\"):t.id.startsWith(\"script.\")?L.t(\"Script\"):L.t(\"Button\");"
+ },
+ "Running": {
+  "where": [
+   "House.java:325"
+  ],
+  "code": "if(kind.equals(\"scene\"))return L.t(\"Scene\");if(kind.equals(\"script\"))return t.state.equals(\"on\")?L.t(\"Running\"):t.id.startsWith(\"script.\")?L.t(\"Script\"):L.t(\"Button\");"
+ },
+ "Script": {
+  "where": [
+   "House.java:325"
+  ],
+  "code": "if(kind.equals(\"scene\"))return L.t(\"Scene\");if(kind.equals(\"script\"))return t.state.equals(\"on\")?L.t(\"Running\"):t.id.startsWith(\"script.\")?L.t(\"Script\"):L.t(\"Button\");"
+ },
+ "Button": {
+  "where": [
+   "House.java:325"
+  ],
+  "code": "if(kind.equals(\"scene\"))return L.t(\"Scene\");if(kind.equals(\"script\"))return t.state.equals(\"on\")?L.t(\"Running\"):t.id.startsWith(\"script.\")?L.t(\"Script\"):L.t(\"Button\");"
+ },
+ "Not available": {
+  "where": [
+   "House.java:326",
+   "House.java:327"
+  ],
+  "code": "if(kind.equals(\"camera\"))return t.gone()?L.t(\"Not available\"):L.t(\"Camera\");"
+ },
+ "Camera": {
+  "where": [
+   "House.java:326"
+  ],
+  "code": "if(kind.equals(\"camera\"))return t.gone()?L.t(\"Not available\"):L.t(\"Camera\");"
+ },
+ "On": {
+  "where": [
+   "House.java:340",
+   "InputsWidget.java:126",
+   "MainActivity.java:1263"
+  ],
+  "code": "if(t.state.equals(\"on\"))return L.t(\"On\");if(t.state.equals(\"off\"))return L.t(\"Off\");",
+  "note": "Settings value."
+ },
+ "Off": {
+  "where": [
+   "House.java:340",
+   "MainActivity.java:1263",
+   "MainActivity.java:1323",
+   "Updater.java:52"
+  ],
+  "code": "if(t.state.equals(\"on\"))return L.t(\"On\");if(t.state.equals(\"off\"))return L.t(\"Off\");",
+  "note": "Status/value: switched off. Short."
+ },
+ "Home Assistant no longer knows this TV. Unlink it in Settings → Home, then link it again.": {
+  "where": [
+   "HouseWidget.java:103",
+   "MainActivity.java:1432",
+   "MainActivity.java:1525"
+  ],
+  "code": "if(house.status()==House.Status.REFUSED)detail=L.t(\"Home Assistant no longer knows this TV. Unlink it in Settings → Home, then link it again.\");"
+ },
+ "Home Assistant doesn't answer. Luma keeps trying.": {
+  "where": [
+   "HouseWidget.java:104"
+  ],
+  "code": "else if(house.status()==House.Status.AWAY)detail=L.t(\"Home Assistant doesn't answer. Luma keeps trying.\");"
+ },
+ "Not reachable": {
+  "where": [
+   "HouseWidget.java:109"
+  ],
+  "code": "switch(house.status()){case AWAY:case REFUSED:return L.t(\"Not reachable\");case ON:return house.says(t);default:return t.state.isEmpty()?\"…\":house.says(t);}"
+ },
+ "Home Assistant doesn't answer.": {
+  "where": [
+   "HouseWidget.java:124",
+   "MainActivity.java:984",
+   "MainActivity.java:985"
+  ],
+  "code": "tile=new Tile(\"gauge\",\"\",tileW,tileH,index,()->{if(House.press(thing)!=null)house.act(thing,()->Lang.toast(getContext(),\"Home Assistant doesn't answer.\"));}){"
+ },
  "Live TV": {
   "where": [
    "InputsWidget.java:53",
@@ -268,14 +364,6 @@
   ],
   "code": "String state=in.tuner?\"Antenna and cable channels\":in.state==TvInputManager.INPUT_STATE_CONNECTED?(in.cec?\"On\":\"Connected\"):in.state==TvInputManager.INPUT_STATE_CONNECTED_STANDBY?\"Standby\":\"Nothing connected\";",
   "note": "Inputs tile status line, ~24 characters max."
- },
- "On": {
-  "where": [
-   "InputsWidget.java:126",
-   "MainActivity.java:1242"
-  ],
-  "code": "String state=in.tuner?\"Antenna and cable channels\":in.state==TvInputManager.INPUT_STATE_CONNECTED?(in.cec?\"On\":\"Connected\"):in.state==TvInputManager.INPUT_STATE_CONNECTED_STANDBY?\"Standby\":\"Nothing connected\";",
-  "note": "Settings value."
  },
  "Standby": {
   "where": [
@@ -319,7 +407,7 @@
  "This can't be opened on this TV.": {
   "where": [
    "MainActivity.java:167",
-   "MainActivity.java:633"
+   "MainActivity.java:634"
   ],
   "code": "private void tvSaver(){try{startActivity(new Intent(Settings.ACTION_DREAM_SETTINGS));}catch(RuntimeException e){Lang.toast(this,\"This can't be opened on this TV.\");}}"
  },
@@ -372,8 +460,8 @@
  "Home": {
   "where": [
    "MainActivity.java:318",
-   "MainActivity.java:834",
-   "MainActivity.java:1204"
+   "MainActivity.java:836",
+   "MainActivity.java:1221"
   ],
   "code": "String[] titles = {\"Home\", \"Apps\", \"Settings\"};",
   "note": "Tab name (top bar) and section caption. Very short: a tab pill ~ 10 characters."
@@ -388,14 +476,14 @@
  "All your apps": {
   "where": [
    "MainActivity.java:473",
-   "MainActivity.java:908"
+   "MainActivity.java:910"
   ],
   "code": "heroTitle=text(home ? welcome() : \"All your apps\", 40, ink(0xFF), \"sans-serif-medium\");"
  },
  "Everything installed on this TV.": {
   "where": [
    "MainActivity.java:476",
-   "MainActivity.java:908"
+   "MainActivity.java:910"
   ],
   "code": "heroDescription=text(home ? today() : \"Everything installed on this TV.\", 16, ink(0xB3), \"sans-serif\");"
  },
@@ -422,153 +510,153 @@
  "Language": {
   "where": [
    "MainActivity.java:584",
-   "MainActivity.java:1256"
+   "MainActivity.java:1277"
   ],
   "code": "menu(\"Language\",items,Arrays.asList(L.CODES).indexOf(Lang.chosen(this))+1,choice->setLanguage(choice==0?\"\":L.CODES[choice-1]));",
   "note": "Settings row: the language of Luma's interface."
  },
  "This app is not installed.": {
   "where": [
-   "MainActivity.java:632"
+   "MainActivity.java:633"
   ],
   "code": "public void launch(String pkg){App a=appIndex.get(pkg);if(a!=null)MainActivity.this.launch(a);else Lang.toast(MainActivity.this,\"This app is not installed.\");}"
  },
  "Could not open this app. It may be updating.": {
   "where": [
-   "MainActivity.java:674"
+   "MainActivity.java:675"
   ],
   "code": "} catch (RuntimeException error) { Lang.toast(this,\"Could not open this app. It may be updating.\"); discover(); }"
  },
  "Done": {
   "where": [
-   "MainActivity.java:753",
-   "MainActivity.java:783",
-   "MainActivity.java:805",
-   "MainActivity.java:1128"
+   "MainActivity.java:755",
+   "MainActivity.java:785",
+   "MainActivity.java:807",
+   "MainActivity.java:1145"
   ],
   "code": "View done=menuRow(list,\"Done\",false,()->closeOverlay(false));((TextView)done).setGravity(Gravity.CENTER);root.post(done::requestFocus);",
   "note": "Button that closes a dialog. Short."
  },
  "Version {0}": {
   "where": [
-   "MainActivity.java:773"
+   "MainActivity.java:775"
   ],
   "code": "panel.addView(text(L.f(\"Version {0}\",version()),13,0x99FFFFFF,\"sans-serif\"),pos(380,18,27,62));"
  },
  "A calm home screen for Android TV. No ads, no sponsored rows, no tracking: your settings stay on this TV. Hold OK on an app to organise your Home.": {
   "where": [
-   "MainActivity.java:774"
+   "MainActivity.java:776"
   ],
   "code": "TextView body=text(\"A calm home screen for Android TV. No ads, no sponsored rows, no tracking: your settings stay on this TV. Hold OK on an app to organise your Home.\",13,0xC7FFFFFF,\"sans-serif\");body.setLineSpacing(px(4"
  },
  "Made by {0}": {
   "where": [
-   "MainActivity.java:775"
+   "MainActivity.java:777"
   ],
   "code": "panel.addView(text(L.f(\"Made by {0}\",about(\"author\")),15,Color.WHITE,\"sans-serif-medium\"),pos(380,22,27,172));",
   "note": "{0} is the author's nickname."
  },
  "Based on {0}": {
   "where": [
-   "MainActivity.java:776"
+   "MainActivity.java:778"
   ],
   "code": "String links=about(\"github\").replaceFirst(\"^https?://\",\"\")+\"\\n\"+L.f(\"Based on {0}\",about(\"based\"));"
  },
  "Source code": {
   "where": [
-   "MainActivity.java:779"
+   "MainActivity.java:781"
   ],
   "code": "TextView caption=text(\"Source code\",12,0x99FFFFFF,\"sans-serif\");caption.setGravity(Gravity.CENTER);panel.addView(caption,pos(150,18,426,184));"
  },
  "Report a problem": {
   "where": [
-   "MainActivity.java:791",
-   "MainActivity.java:794",
-   "MainActivity.java:1265"
+   "MainActivity.java:793",
+   "MainActivity.java:796",
+   "MainActivity.java:1286"
   ],
   "code": "if(url==null){notice(\"Report a problem\",\"Connect the TV to Wi-Fi or a network cable first: the report opens on a phone on the same network.\");return;}"
  },
  "Connect the TV to Wi-Fi or a network cable first: the report opens on a phone on the same network.": {
   "where": [
-   "MainActivity.java:791"
+   "MainActivity.java:793"
   ],
   "code": "if(url==null){notice(\"Report a problem\",\"Connect the TV to Wi-Fi or a network cable first: the report opens on a phone on the same network.\");return;}"
  },
  "Scan the code with your phone. Luma's report opens there: say what happened, then download it, copy it or report it on GitHub.": {
   "where": [
-   "MainActivity.java:795"
+   "MainActivity.java:797"
   ],
   "code": "TextView body=text(\"Scan the code with your phone. Luma's report opens there: say what happened, then download it, copy it or report it on GitHub.\",15,0xD9FFFFFF,\"sans-serif\");"
  },
  "The report has no names, addresses or passwords. It stays on the TV until you send it, and the code works only while this screen is open.": {
   "where": [
-   "MainActivity.java:797"
+   "MainActivity.java:799"
   ],
   "code": "TextView privacy=text(\"The report has no names, addresses or passwords. It stays on the TV until you send it, and the code works only while this screen is open.\",12.5f,0x99FFFFFF,\"sans-serif\");"
  },
  "Luma crashed {0} times this week.": {
   "where": [
-   "MainActivity.java:800"
+   "MainActivity.java:802"
   ],
   "code": "if(crashes>0){TextView c=text(L.p(crashes,\"Luma crashed once this week.\",\"Luma crashed {0} times this week.\"),12.5f,0xFFF2A27E,\"sans-serif-medium\");o.addView(c,pos(500,22,48,280));}",
   "one": "Luma crashed once this week."
  },
  "Home screen": {
   "where": [
-   "MainActivity.java:813",
-   "MainActivity.java:847",
-   "MainActivity.java:1234"
+   "MainActivity.java:815",
+   "MainActivity.java:849",
+   "MainActivity.java:1255"
   ],
   "code": "menu(\"Home screen\",new String[]{\"Keep Luma\",\"Return to the TV's home screen\"},0,choice->{if(choice==1)restoreHome();});"
  },
  "Keep Luma": {
   "where": [
-   "MainActivity.java:813"
+   "MainActivity.java:815"
   ],
   "code": "menu(\"Home screen\",new String[]{\"Keep Luma\",\"Return to the TV's home screen\"},0,choice->{if(choice==1)restoreHome();});"
  },
  "Return to the TV's home screen": {
   "where": [
-   "MainActivity.java:813",
-   "MainActivity.java:855"
+   "MainActivity.java:815",
+   "MainActivity.java:857"
   ],
   "code": "menu(\"Home screen\",new String[]{\"Keep Luma\",\"Return to the TV's home screen\"},0,choice->{if(choice==1)restoreHome();});"
  },
  "Make Luma your home screen?": {
   "where": [
-   "MainActivity.java:822"
+   "MainActivity.java:824"
   ],
   "code": "else if(homeSettings()!=null)menu(\"Make Luma your home screen?\",new String[]{\"Yes\",\"Not now\"},0,choice->{if(choice==0)becomeHome();});"
  },
  "Yes": {
   "where": [
-   "MainActivity.java:822"
+   "MainActivity.java:824"
   ],
   "code": "else if(homeSettings()!=null)menu(\"Make Luma your home screen?\",new String[]{\"Yes\",\"Not now\"},0,choice->{if(choice==0)becomeHome();});"
  },
  "Not now": {
   "where": [
-   "MainActivity.java:822",
-   "MainActivity.java:1042"
+   "MainActivity.java:824",
+   "MainActivity.java:1059"
   ],
   "code": "else if(homeSettings()!=null)menu(\"Make Luma your home screen?\",new String[]{\"Yes\",\"Not now\"},0,choice->{if(choice==0)becomeHome();});",
   "note": "Button, short."
  },
  "To make Luma your home screen, run  ./luma.sh home  on a computer with this TV on the same Wi-Fi. Some TVs also offer it in Settings → Apps → Default apps.": {
   "where": [
-   "MainActivity.java:847"
+   "MainActivity.java:849"
   ],
   "code": "notice(\"Home screen\",\"To make Luma your home screen, run  ./luma.sh home  on a computer with this TV on the same Wi-Fi. Some TVs also offer it in Settings → Apps → Default apps.\");"
  },
  "Your TV's own home screen was switched off from a computer so that Luma could replace it. Only a computer can switch it back on: run  ./luma.sh restore  in the Luma folder, with this TV on the same Wi-Fi.": {
   "where": [
-   "MainActivity.java:855"
+   "MainActivity.java:857"
   ],
   "code": "if(off||other==null){notice(\"Return to the TV's home screen\",\"Your TV's own home screen was switched off from a computer so that Luma could replace it. Only a computer can switch it back on: run  ./luma.sh restore  in th"
  },
  "Open": {
   "where": [
-   "MainActivity.java:862",
+   "MainActivity.java:864",
    "NowPlayingWidget.java:71"
   ],
   "code": "String[] choices={\"Open\",\"Move\",\"Move to first position\",hidden.contains(app.pkg)?\"Show on Home\":\"Hide from Home\",\"App info\"};",
@@ -576,433 +664,501 @@
  },
  "Move": {
   "where": [
-   "MainActivity.java:862"
+   "MainActivity.java:864"
   ],
   "code": "String[] choices={\"Open\",\"Move\",\"Move to first position\",hidden.contains(app.pkg)?\"Show on Home\":\"Hide from Home\",\"App info\"};"
  },
  "Move to first position": {
   "where": [
-   "MainActivity.java:862"
+   "MainActivity.java:864"
   ],
   "code": "String[] choices={\"Open\",\"Move\",\"Move to first position\",hidden.contains(app.pkg)?\"Show on Home\":\"Hide from Home\",\"App info\"};"
  },
  "Show on Home": {
   "where": [
-   "MainActivity.java:862"
+   "MainActivity.java:864"
   ],
   "code": "String[] choices={\"Open\",\"Move\",\"Move to first position\",hidden.contains(app.pkg)?\"Show on Home\":\"Hide from Home\",\"App info\"};"
  },
  "Hide from Home": {
   "where": [
-   "MainActivity.java:862"
+   "MainActivity.java:864"
   ],
   "code": "String[] choices={\"Open\",\"Move\",\"Move to first position\",hidden.contains(app.pkg)?\"Show on Home\":\"Hide from Home\",\"App info\"};"
  },
  "App info": {
   "where": [
-   "MainActivity.java:862"
+   "MainActivity.java:864"
   ],
   "code": "String[] choices={\"Open\",\"Move\",\"Move to first position\",hidden.contains(app.pkg)?\"Show on Home\":\"Hide from Home\",\"App info\"};"
  },
  "Home now keeps your order.": {
   "where": [
-   "MainActivity.java:894"
+   "MainActivity.java:896"
   ],
   "code": "if(automatic)Lang.toast(this,\"Home now keeps your order.\");"
  },
  "The arrows move it. OK puts it down, Back cancels.": {
   "where": [
-   "MainActivity.java:912"
+   "MainActivity.java:914"
   ],
   "code": "if(app!=null)setHero(\"@move\"+(hintNumber++),app.label,\"The arrows move it. OK puts it down, Back cancels.\");"
  },
  "Rearrange apps": {
   "where": [
-   "MainActivity.java:913",
-   "MainActivity.java:1226"
+   "MainActivity.java:915",
+   "MainActivity.java:1243"
   ],
   "code": "else setHero(\"@move\"+(hintNumber++),\"Rearrange apps\",\"OK picks an app up. Back when you're done.\");"
  },
  "OK picks an app up. Back when you're done.": {
   "where": [
-   "MainActivity.java:913"
+   "MainActivity.java:915"
   ],
   "code": "else setHero(\"@move\"+(hintNumber++),\"Rearrange apps\",\"OK picks an app up. Back when you're done.\");"
  },
+ "Cinema scene": {
+  "where": [
+   "MainActivity.java:979",
+   "MainActivity.java:991",
+   "MainActivity.java:1437",
+   "MainActivity.java:1440"
+  ],
+  "code": "pill.setBackground(shape(Theme.alpha(ink(0xFF),0x24),16.5f));pill.setContentDescription(L.t(\"Cinema scene\"));pillKeys(pill,1.15f);"
+ },
+ "One moment…": {
+  "where": [
+   "MainActivity.java:981"
+  ],
+  "code": "sound();filmSays(L.t(\"One moment…\"));"
+ },
+ "Started": {
+  "where": [
+   "MainActivity.java:984"
+  ],
+  "code": "if(pill.hasFocus())filmSays(L.t(done?\"Started\":\"Home Assistant doesn't answer.\"));"
+ },
  "Updating…": {
   "where": [
-   "MainActivity.java:959",
-   "MainActivity.java:1006",
-   "MainActivity.java:1099"
+   "MainActivity.java:997",
+   "MainActivity.java:1023",
+   "MainActivity.java:1116"
   ],
   "code": "if(r!=null&&!updater.postponed()&&updater.mode()!=Updater.OFF)label=updater.phase()==Updater.Phase.INSTALLING?L.t(\"Updating…\"):L.t(\"Update available\");",
   "note": "Status while Luma installs its own update (Home button, Settings value, dialog button). Short."
  },
  "Update available": {
   "where": [
-   "MainActivity.java:959"
+   "MainActivity.java:997"
   ],
   "code": "if(r!=null&&!updater.postponed()&&updater.mode()!=Updater.OFF)label=updater.phase()==Updater.Phase.INSTALLING?L.t(\"Updating…\"):L.t(\"Update available\");",
   "note": "Small button in Home's top-left corner when a new Luma version is downloaded/available. Keep it short (≈20 characters)."
  },
  "What's new": {
   "where": [
-   "MainActivity.java:960"
+   "MainActivity.java:998"
   ],
   "code": "else if(from!=null){label=L.t(\"What's new\");fresh=true;}"
  },
  "Checking…": {
   "where": [
-   "MainActivity.java:1004",
-   "MainActivity.java:1100"
+   "MainActivity.java:1021",
+   "MainActivity.java:1117"
   ],
   "code": "case CHECKING:return \"Checking…\";",
   "note": "Settings value while Luma looks for a new version. Short."
  },
  "Downloading {0}%": {
   "where": [
-   "MainActivity.java:1005",
-   "MainActivity.java:1098"
+   "MainActivity.java:1022",
+   "MainActivity.java:1115"
   ],
   "code": "case DOWNLOADING:return L.f(\"Downloading {0}%\",updater.progress());",
   "note": "Settings value / button while the update downloads; {0} is a number (45). Short."
  },
  "Luma {0}": {
   "where": [
-   "MainActivity.java:1009",
-   "MainActivity.java:1085"
+   "MainActivity.java:1026",
+   "MainActivity.java:1102"
   ],
   "code": "if(r!=null)return L.f(\"Luma {0}\",r.version);",
   "note": "The app name and a version number (\"Luma 2.9\"): a dialog title and a Settings value. Keep Luma."
  },
  "Up to date": {
   "where": [
-   "MainActivity.java:1010"
+   "MainActivity.java:1027"
   ],
   "code": "return updater.everChecked()?\"Up to date\":\"\";",
   "note": "Settings → Check for updates value when there's no newer version. Short."
  },
  "Looking for a new version of Luma…": {
   "where": [
-   "MainActivity.java:1016"
+   "MainActivity.java:1033"
   ],
   "code": "else if(updater.phase()==Updater.Phase.CHECKING)body=L.t(\"Looking for a new version of Luma…\");"
  },
  "Luma {0} is ready to install. Select to see what's new.": {
   "where": [
-   "MainActivity.java:1017"
+   "MainActivity.java:1034"
   ],
   "code": "else if(r!=null)body=L.f(updater.phase()==Updater.Phase.READY?\"Luma {0} is ready to install. Select to see what's new.\":\"Luma {0} is available. Select to see what's new.\",r.version);"
  },
  "Luma {0} is available. Select to see what's new.": {
   "where": [
-   "MainActivity.java:1017"
+   "MainActivity.java:1034"
   ],
   "code": "else if(r!=null)body=L.f(updater.phase()==Updater.Phase.READY?\"Luma {0} is ready to install. Select to see what's new.\":\"Luma {0} is available. Select to see what's new.\",r.version);"
  },
  "Luma {0} is the latest version. Checked {1}.": {
   "where": [
-   "MainActivity.java:1018"
+   "MainActivity.java:1035"
   ],
   "code": "else if(updater.everChecked())body=L.f(\"Luma {0} is the latest version. Checked {1}.\",updater.version(),checkedWhen(updater.checkedAt()));",
   "note": "{1} is either 'today at 18:40' (translated separately) or a date ('November 30, 2026')."
  },
  "Luma {0}. Select to look for a new version.": {
   "where": [
-   "MainActivity.java:1019"
+   "MainActivity.java:1036"
   ],
   "code": "else body=L.f(\"Luma {0}. Select to look for a new version.\",updater.version());"
  },
  "today at {0}": {
   "where": [
-   "MainActivity.java:1026"
+   "MainActivity.java:1043"
   ],
   "code": "if(then.get(Calendar.YEAR)==today.get(Calendar.YEAR)&&then.get(Calendar.DAY_OF_YEAR)==today.get(Calendar.DAY_OF_YEAR))return L.f(\"today at {0}\",time);",
   "note": "Completes 'Checked {1}.' {0} is a time like 18:40."
  },
  "Allow Luma to install updates": {
   "where": [
-   "MainActivity.java:1034"
+   "MainActivity.java:1051"
   ],
   "code": "TextView head=text(\"Allow Luma to install updates\",22,Color.WHITE,\"sans-serif-medium\");head.setMaxLines(1); // longer in other languages: it shrinks to one line",
   "note": "Dialog title before Android's 'Install unknown apps' permission."
  },
  "Android asks once. In Settings → Apps → Security & restrictions → Unknown sources, turn on Luma TV, then come back: the update continues by itself.": {
   "where": [
-   "MainActivity.java:1036"
+   "MainActivity.java:1053"
   ],
   "code": "TextView body=text(\"Android asks once. In Settings → Apps → Security & restrictions → Unknown sources, turn on Luma TV, then come back: the update continues by itself.\",14,0xC7FFFFFF,\"sans-serif\");",
   "note": "Use the exact menu names Android TV / Google TV shows in your language for Apps, Security & restrictions, Unknown sources (Install unknown apps)."
  },
  "Open Settings": {
   "where": [
-   "MainActivity.java:1041"
+   "MainActivity.java:1058"
   ],
   "code": "View go=menuRow(a,\"Open Settings\",false,()->{closeOverlay(false);openUnknownSources();});((TextView)go).setGravity(Gravity.CENTER);"
  },
  "{0} MB": {
   "where": [
-   "MainActivity.java:1088"
+   "MainActivity.java:1105"
   ],
   "code": "if(r.size>0)facts.add(L.f(\"{0} MB\",String.format(Lang.locale(),\"%.1f\",r.size/1048576f)));",
   "note": "File size of the update, {0} is like 7.8 (already formatted with your decimal separator). Use your language's abbreviation for megabytes."
  },
  "You have {0}": {
   "where": [
-   "MainActivity.java:1089"
+   "MainActivity.java:1106"
   ],
   "code": "facts.add(L.f(\"You have {0}\",updater.version()));",
   "note": "In the update dialog's small line: 'November 30, 2026 · 7.8 MB · You have 2.8' — the version installed now."
  },
  "This version has no notes.": {
   "where": [
-   "MainActivity.java:1092"
+   "MainActivity.java:1109"
   ],
   "code": "ScrollView sv=notesView(panel,notes.isEmpty()?L.t(\"This version has no notes.\"):notes,504,204,28,94);",
   "note": "Update dialog when a release has no release notes."
  },
  "Installs after download · {0}%": {
   "where": [
-   "MainActivity.java:1098"
+   "MainActivity.java:1115"
   ],
   "code": "case DOWNLOADING:return updater.installQueued()?L.f(\"Installs after download · {0}%\",updater.progress()):L.f(\"Downloading {0}%\",updater.progress());",
   "note": "Button label after the owner pressed Update now while the download still runs; {0} is a percentage number."
  },
  "Update now": {
   "where": [
-   "MainActivity.java:1101"
+   "MainActivity.java:1118"
   ],
   "code": "default:return L.t(\"Update now\");}},",
   "note": "Primary button in the update dialog."
  },
  "Later": {
   "where": [
-   "MainActivity.java:1103"
+   "MainActivity.java:1120"
   ],
   "code": "TextView later=liveButton(b,()->L.t(\"Later\"),()->{updater.later();updateDialogRefresh=null;closeOverlay(false);});",
   "note": "Button in the update dialog: postpone the update (the Home button hides for a few days)."
  },
  "Android may ask you to confirm.": {
   "where": [
-   "MainActivity.java:1109"
+   "MainActivity.java:1126"
   ],
   "code": "status.setText(p!=null&&!p.startsWith(\"@\")?L.t(p):updater.phase()==Updater.Phase.INSTALLING?L.t(\"Android may ask you to confirm.\"):\"\");"
  },
  "What's new in Luma {0}": {
   "where": [
-   "MainActivity.java:1122"
+   "MainActivity.java:1139"
   ],
   "code": "panel.addView(text(L.f(\"What's new in Luma {0}\",updater.version()),24,Color.WHITE,\"sans-serif-medium\"),pos(500,32,28,24));"
  },
  "Updated from {0}": {
   "where": [
-   "MainActivity.java:1124"
+   "MainActivity.java:1141"
   ],
   "code": "TextView sub=text(from.isEmpty()?\"\":L.f(\"Updated from {0}\",from),13,0x99FFFFFF,\"sans-serif\");sub.setSingleLine(true);panel.addView(sub,pos(500,18,29,62));",
   "note": "Small line under 'What's new in Luma 3.0': the version before the update."
  },
  "Luma {0} is installed and ready.": {
   "where": [
-   "MainActivity.java:1126"
+   "MainActivity.java:1143"
   ],
   "code": "ScrollView sv=notesView(panel,notes.isEmpty()?L.f(\"Luma {0} is installed and ready.\",updater.version()):notes,504,206,28,94);"
  },
  "Appearance": {
   "where": [
-   "MainActivity.java:1195"
+   "MainActivity.java:1212"
   ],
   "code": "LinearLayout list=panel(\"Appearance\",R.drawable.set_appearance);"
  },
  "The colours of the whole launcher, the same as in TiVì.": {
   "where": [
-   "MainActivity.java:1197"
+   "MainActivity.java:1214"
   ],
   "code": "TextView about=text(\"The colours of the whole launcher, the same as in TiVì.\",14,Theme.now.text2,\"sans-serif\");"
  },
  "Fluid motion": {
   "where": [
-   "MainActivity.java:1203"
+   "MainActivity.java:1220"
   ],
   "code": "controls.add(option(list,\"Fluid motion\",null,\"motion\",()->{},()->tell(\"Springy focus and gentle depth. Turn off for a calmer, simpler screen.\")));"
  },
  "Springy focus and gentle depth. Turn off for a calmer, simpler screen.": {
   "where": [
-   "MainActivity.java:1203"
+   "MainActivity.java:1220"
   ],
   "code": "controls.add(option(list,\"Fluid motion\",null,\"motion\",()->{},()->tell(\"Springy focus and gentle depth. Turn off for a calmer, simpler screen.\")));"
  },
  "Clock": {
   "where": [
-   "MainActivity.java:1205"
+   "MainActivity.java:1222"
   ],
   "code": "controls.add(option(list,\"Clock\",null,\"clock\",()->{},()->tell(\"Shows the time in the top-right corner of every page.\")));"
  },
  "Shows the time in the top-right corner of every page.": {
   "where": [
-   "MainActivity.java:1205"
+   "MainActivity.java:1222"
   ],
   "code": "controls.add(option(list,\"Clock\",null,\"clock\",()->{},()->tell(\"Shows the time in the top-right corner of every page.\")));",
   "note": "In Arabic the clock is in the top-LEFT corner (the interface is mirrored)."
  },
  "Home layout": {
   "where": [
-   "MainActivity.java:1207",
-   "MainActivity.java:1505"
+   "MainActivity.java:1224",
+   "MainActivity.java:1710"
   ],
   "code": "controls.add(option(list,\"Home layout\",()->HOME_LAYOUTS[homeLayout()],null,()->chooseHomeLayout(layoutRow),"
  },
  "Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.": {
   "where": [
-   "MainActivity.java:1208"
+   "MainActivity.java:1225"
   ],
   "code": "()->tell(\"Full Home shows your widgets above the apps. Apps only leaves the greeting and your apps.\")));"
  },
  "App size": {
   "where": [
-   "MainActivity.java:1210",
-   "MainActivity.java:1210"
+   "MainActivity.java:1227",
+   "MainActivity.java:1227"
   ],
   "code": "controls.add(option(list,\"App size\",()->APP_SIZES[appSize()],null,()->menu(\"App size\",APP_SIZES,appSize(),choice->{"
  },
  "Smaller apps fit more in a row on Home: Large shows 6, Medium 8, Small 10.": {
   "where": [
-   "MainActivity.java:1212"
+   "MainActivity.java:1229"
   ],
   "code": "()->tell(\"Smaller apps fit more in a row on Home: Large shows 6, Medium 8, Small 10.\")));"
  },
  "App rows": {
   "where": [
-   "MainActivity.java:1214",
-   "MainActivity.java:1214"
+   "MainActivity.java:1231",
+   "MainActivity.java:1231"
   ],
   "code": "controls.add(option(list,\"App rows\",()->APP_ROW_CHOICES[allRows()?1:0],null,()->menu(\"App rows\",APP_ROW_CHOICES,allRows()?1:0,choice->{"
  },
  "Home shows every app, in as many rows as it takes. Down moves to the next row.": {
   "where": [
-   "MainActivity.java:1216"
+   "MainActivity.java:1233"
   ],
   "code": "()->tell(allRows()?\"Home shows every app, in as many rows as it takes. Down moves to the next row.\":\"Home shows one row of your first apps. The Apps tab has all of them.\")));"
  },
  "Home shows one row of your first apps. The Apps tab has all of them.": {
   "where": [
-   "MainActivity.java:1216"
+   "MainActivity.java:1233"
   ],
   "code": "()->tell(allRows()?\"Home shows every app, in as many rows as it takes. Down moves to the next row.\":\"Home shows one row of your first apps. The Apps tab has all of them.\")));"
  },
  "App order": {
   "where": [
-   "MainActivity.java:1218",
-   "MainActivity.java:1218"
+   "MainActivity.java:1235",
+   "MainActivity.java:1235"
   ],
   "code": "controls.add(option(list,\"App order\",()->APP_ORDERS[mostUsed()?1:0],null,()->menu(\"App order\",APP_ORDERS,mostUsed()?1:0,choice->{"
  },
  "Allow usage access for Luma in the TV's settings.": {
   "where": [
-   "MainActivity.java:1220"
+   "MainActivity.java:1237"
   ],
   "code": "if(choice==1&&!usageAllowed())try{startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));}catch(RuntimeException e){Lang.toast(this,\"Allow usage access for Luma in the TV's settings.\");}"
  },
  "Home keeps the order you set: hold OK on an app to move it. Most used puts the apps you use most first.": {
   "where": [
-   "MainActivity.java:1222"
+   "MainActivity.java:1239"
   ],
   "code": "()->tell(!mostUsed()?\"Home keeps the order you set: hold OK on an app to move it. Most used puts the apps you use most first.\""
  },
  "The apps you used most in the last four weeks come first. Apps you haven't used keep your order.": {
   "where": [
-   "MainActivity.java:1223"
+   "MainActivity.java:1240"
   ],
   "code": ":usageAllowed()?\"The apps you used most in the last four weeks come first. Apps you haven't used keep your order.\""
  },
  "Most used needs usage access, so Home keeps your order for now. Allow it for Luma in Settings → Apps → Special app access → Usage access.": {
   "where": [
-   "MainActivity.java:1224"
+   "MainActivity.java:1241"
   ],
   "code": ":\"Most used needs usage access, so Home keeps your order for now. Allow it for Luma in Settings → Apps → Special app access → Usage access.\")));"
  },
  "Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.": {
   "where": [
-   "MainActivity.java:1226"
+   "MainActivity.java:1243"
   ],
   "code": "controls.add(option(list,\"Rearrange apps\",()->\"\",null,this::arrangeApps,()->tell(\"Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.\")));"
  },
  "Home widgets": {
   "where": [
-   "MainActivity.java:1228",
-   "MainActivity.java:1408"
+   "MainActivity.java:1245",
+   "MainActivity.java:1613"
   ],
   "code": "controls.add(option(list,\"Home widgets\",this::widgetSummary,null,this::widgetEditor,"
  },
  "Up Next": {
   "where": [
-   "MainActivity.java:1229",
+   "MainActivity.java:1246",
    "UpNextWidget.java:41",
-   "WidgetBoard.java:33"
+   "WidgetBoard.java:35"
   ],
-  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(\"Now Playing\");kinds.add(\"Control\"",
+  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(House.ready)kinds.add(\"House\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(",
   "note": "Widget name: shows what you were watching (Continue watching) and recent apps."
  },
  "Weather": {
   "where": [
-   "MainActivity.java:1229",
+   "MainActivity.java:1246",
    "WeatherWidget.java:80",
-   "WidgetBoard.java:33"
+   "WidgetBoard.java:35"
   ],
-  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(\"Now Playing\");kinds.add(\"Control\"",
+  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(House.ready)kinds.add(\"House\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(",
   "note": "Widget name."
+ },
+ "House": {
+  "where": [
+   "MainActivity.java:1246",
+   "MainActivity.java:1433",
+   "MainActivity.java:1521",
+   "WidgetBoard.java:35"
+  ],
+  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(House.ready)kinds.add(\"House\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add("
  },
  "TiVì channels": {
   "where": [
-   "MainActivity.java:1229",
-   "WidgetBoard.java:33"
+   "MainActivity.java:1246",
+   "WidgetBoard.java:35"
   ],
-  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(\"Now Playing\");kinds.add(\"Control\""
+  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(House.ready)kinds.add(\"House\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add("
  },
  "Inputs": {
   "where": [
-   "MainActivity.java:1229",
-   "WidgetBoard.java:33"
+   "MainActivity.java:1246",
+   "WidgetBoard.java:35"
   ],
-  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(\"Now Playing\");kinds.add(\"Control\"",
+  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(House.ready)kinds.add(\"House\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(",
   "note": "Widget name: the TV's HDMI inputs / sources. Use the TV's own word for inputs/sources."
  },
  "Now Playing": {
   "where": [
-   "MainActivity.java:1229",
+   "MainActivity.java:1246",
    "NowPlayingWidget.java:205",
    "NowPlayingWidget.java:205",
-   "WidgetBoard.java:33"
+   "WidgetBoard.java:35"
   ],
-  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(\"Now Playing\");kinds.add(\"Control\"",
+  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(House.ready)kinds.add(\"House\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(",
   "note": "Widget name: the music playing on the TV."
  },
  "Control": {
   "where": [
-   "MainActivity.java:1229",
-   "WidgetBoard.java:33"
+   "MainActivity.java:1246",
+   "WidgetBoard.java:35"
   ],
-  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(\"Now Playing\");kinds.add(\"Control\"",
+  "code": "()->{ArrayList<String> kinds=new ArrayList<>();kinds.add(\"Up Next\");kinds.add(\"Weather\");if(House.ready)kinds.add(\"House\");if(Suite.linked)kinds.add(\"TiVì channels\");if(InputsWidget.count>0)kinds.add(\"Inputs\");kinds.add(",
   "note": "Widget name: quick tiles for Wi-Fi, picture & sound, accessories, settings (like iOS Control Center)."
  },
  "Choose what Home shows above your apps — {0} — and their order. Left and Right turn the pages.": {
   "where": [
-   "MainActivity.java:1230"
+   "MainActivity.java:1247"
   ],
   "code": "tell(L.f(\"Choose what Home shows above your apps — {0} — and their order. Left and Right turn the pages.\",L.list(kinds)));}));",
   "note": "{0} is a list of widget names. The Left/Right buttons of the remote."
  },
+ "Home Assistant": {
+  "where": [
+   "MainActivity.java:1249",
+   "MainActivity.java:1468"
+  ],
+  "code": "controls.add(option(list,\"Home Assistant\",()->{int n=House.items(prefs).size();return !House.ready?\"Not linked\":n==0?\"Linked\":L.p(n,\"1 thing\",\"{0} things\");},null,()->{if(House.ready)houseMenu(0);else houseLink();},"
+ },
+ "Not linked": {
+  "where": [
+   "MainActivity.java:1249"
+  ],
+  "code": "controls.add(option(list,\"Home Assistant\",()->{int n=House.items(prefs).size();return !House.ready?\"Not linked\":n==0?\"Linked\":L.p(n,\"1 thing\",\"{0} things\");},null,()->{if(House.ready)houseMenu(0);else houseLink();},"
+ },
+ "Linked": {
+  "where": [
+   "MainActivity.java:1249"
+  ],
+  "code": "controls.add(option(list,\"Home Assistant\",()->{int n=House.items(prefs).size();return !House.ready?\"Not linked\":n==0?\"Linked\":L.p(n,\"1 thing\",\"{0} things\");},null,()->{if(House.ready)houseMenu(0);else houseLink();},"
+ },
+ "{0} things": {
+  "where": [
+   "MainActivity.java:1249"
+  ],
+  "code": "controls.add(option(list,\"Home Assistant\",()->{int n=House.items(prefs).size();return !House.ready?\"Not linked\":n==0?\"Linked\":L.p(n,\"1 thing\",\"{0} things\");},null,()->{if(House.ready)houseMenu(0);else houseLink();},",
+  "one": "1 thing"
+ },
+ "Your lights, blinds, scenes, sensors and cameras on Home. Link it once by scanning a code with your phone.": {
+  "where": [
+   "MainActivity.java:1250"
+  ],
+  "code": "()->tell(!House.ready?\"Your lights, blinds, scenes, sensors and cameras on Home. Link it once by scanning a code with your phone.\""
+ },
+ "Linked to {0}. Choose what Home shows and how many tiles fit on a page.": {
+  "where": [
+   "MainActivity.java:1251"
+  ],
+  "code": ":L.f(\"Linked to {0}. Choose what Home shows and how many tiles fit on a page.\",House.get(this).name()))));"
+ },
  "Weather location": {
   "where": [
-   "MainActivity.java:1232",
-   "MainActivity.java:1323"
+   "MainActivity.java:1253",
+   "MainActivity.java:1344"
   ],
   "code": "controls.add(option(list,\"Weather location\",()->{Places.Place p=Places.pinned(prefs);return p==null?\"Automatic\":p.name;},null,this::locationPicker,"
  },
  "Automatic": {
   "where": [
-   "MainActivity.java:1232",
-   "MainActivity.java:1377",
-   "MainActivity.java:1377",
+   "MainActivity.java:1253",
+   "MainActivity.java:1398",
+   "MainActivity.java:1398",
    "Updater.java:52"
   ],
   "code": "controls.add(option(list,\"Weather location\",()->{Places.Place p=Places.pinned(prefs);return p==null?\"Automatic\":p.name;},null,this::locationPicker,",
@@ -1010,416 +1166,642 @@
  },
  "TV default": {
   "where": [
-   "MainActivity.java:1234"
+   "MainActivity.java:1255"
   ],
   "code": "controls.add(option(list,\"Home screen\",()->lumaIsHome()?\"Luma\":\"TV default\",null,this::homeScreen,"
  },
  "Luma opens when you press Home. Choose to return to your TV's own home screen.": {
   "where": [
-   "MainActivity.java:1235"
+   "MainActivity.java:1256"
   ],
   "code": "()->tell(lumaIsHome()?\"Luma opens when you press Home. Choose to return to your TV's own home screen.\":\"Your TV's own home screen opens when you press Home. OK makes it Luma.\")));"
  },
  "Your TV's own home screen opens when you press Home. OK makes it Luma.": {
   "where": [
-   "MainActivity.java:1235"
+   "MainActivity.java:1256"
   ],
   "code": "()->tell(lumaIsHome()?\"Luma opens when you press Home. Choose to return to your TV's own home screen.\":\"Your TV's own home screen opens when you press Home. OK makes it Luma.\")));"
  },
  "Screensaver": {
   "where": [
-   "MainActivity.java:1236",
-   "MainActivity.java:1238",
-   "MainActivity.java:1240"
+   "MainActivity.java:1257",
+   "MainActivity.java:1259",
+   "MainActivity.java:1261"
   ],
   "code": "list=panel(\"Screensaver\",R.drawable.set_screensaver);"
  },
  "Never": {
   "where": [
-   "MainActivity.java:1238",
-   "MainActivity.java:1239"
+   "MainActivity.java:1259",
+   "MainActivity.java:1260"
   ],
   "code": "controls.add(option(list,\"Screensaver\",()->{int m=Saver.minutes(prefs);return m==0?\"Never\":L.p(m,\"1 minute\",\"{0} minutes\");},null,()->{"
  },
  "{0} minutes": {
   "where": [
-   "MainActivity.java:1238",
-   "MainActivity.java:1239"
+   "MainActivity.java:1259",
+   "MainActivity.java:1260"
   ],
   "code": "controls.add(option(list,\"Screensaver\",()->{int m=Saver.minutes(prefs);return m==0?\"Never\":L.p(m,\"1 minute\",\"{0} minutes\");},null,()->{",
   "one": "1 minute"
  },
  "On Home, after these minutes without the remote: the time, the weather and the latest films and series from TiVì.": {
   "where": [
-   "MainActivity.java:1241"
+   "MainActivity.java:1262"
   ],
   "code": "()->tell(\"On Home, after these minutes without the remote: the time, the weather and the latest films and series from TiVì.\")));"
  },
  "Whole TV": {
   "where": [
-   "MainActivity.java:1242"
+   "MainActivity.java:1263"
   ],
   "code": "controls.add(option(list,\"Whole TV\",()->saverIsTv()?\"On\":\"Off\",null,this::tvSaver,"
  },
- "Off": {
-  "where": [
-   "MainActivity.java:1242",
-   "MainActivity.java:1302",
-   "Updater.java:52"
-  ],
-  "code": "controls.add(option(list,\"Whole TV\",()->saverIsTv()?\"On\":\"Off\",null,this::tvSaver,",
-  "note": "Status/value: switched off. Short."
- },
  "This is the TV's own screensaver, in every app.": {
   "where": [
-   "MainActivity.java:1243"
+   "MainActivity.java:1264"
   ],
   "code": "()->tell(saverIsTv()?\"This is the TV's own screensaver, in every app.\":\"Choose Luma as the TV's screensaver to see it in every app. OK opens the TV's settings.\")));"
  },
  "Choose Luma as the TV's screensaver to see it in every app. OK opens the TV's settings.": {
   "where": [
-   "MainActivity.java:1243"
+   "MainActivity.java:1264"
   ],
   "code": "()->tell(saverIsTv()?\"This is the TV's own screensaver, in every app.\":\"Choose Luma as the TV's screensaver to see it in every app. OK opens the TV's settings.\")));"
  },
  "Try the screensaver": {
   "where": [
-   "MainActivity.java:1244"
+   "MainActivity.java:1265"
   ],
   "code": "controls.add(option(list,\"Try the screensaver\",()->\"\",null,this::showSaver,()->tell(\"Any key ends it.\")));"
  },
  "Any key ends it.": {
   "where": [
-   "MainActivity.java:1244"
+   "MainActivity.java:1265"
   ],
   "code": "controls.add(option(list,\"Try the screensaver\",()->\"\",null,this::showSaver,()->tell(\"Any key ends it.\")));"
  },
  "Updates": {
   "where": [
-   "MainActivity.java:1245"
+   "MainActivity.java:1266"
   ],
   "code": "list=panel(\"Updates\",R.drawable.set_updates);",
   "note": "Caption above a group of Settings rows (like 'Voice', 'System')."
  },
  "Check for updates": {
   "where": [
-   "MainActivity.java:1246"
+   "MainActivity.java:1267"
   ],
   "code": "updateOption=option(list,\"Check for updates\",this::updateState,null,()->{Updater.Release r=updater.update();if(r!=null)updateDialog(r);else updater.check(true);},this::updatePreview);controls.add(updateOption);",
   "note": "Settings row (menu item). Use the wording your language's Android/Google TV uses for 'Check for update(s)'."
  },
  "Automatic updates": {
   "where": [
-   "MainActivity.java:1248",
-   "MainActivity.java:1248"
+   "MainActivity.java:1269",
+   "MainActivity.java:1269"
   ],
   "code": "controls.add(option(list,\"Automatic updates\",()->Updater.MODES[updater.mode()],null,()->menu(\"Automatic updates\",Updater.MODES,updater.mode(),choice->{",
   "note": "Settings row and menu title: how updates happen. Values: Automatic / Notify only / Off."
  },
  "New versions download in the background and install while the TV sleeps or an app is open. Home then shows what's new.": {
   "where": [
-   "MainActivity.java:1251"
+   "MainActivity.java:1272"
   ],
   "code": "\"New versions download in the background and install while the TV sleeps or an app is open. Home then shows what's new.\","
  },
  "New versions download in the background, and a small Update button appears on Home. One press installs.": {
   "where": [
-   "MainActivity.java:1252"
+   "MainActivity.java:1273"
   ],
   "code": "\"New versions download in the background, and a small Update button appears on Home. One press installs.\","
  },
  "Luma doesn't look for new versions by itself. Check for updates still works.": {
   "where": [
-   "MainActivity.java:1253"
+   "MainActivity.java:1274"
   ],
   "code": "\"Luma doesn't look for new versions by itself. Check for updates still works.\"}[updater.mode()])));"
  },
  "System": {
   "where": [
-   "MainActivity.java:1254"
+   "MainActivity.java:1275"
   ],
   "code": "list=panel(\"System\",R.drawable.set_system);"
  },
  "Luma speaks the TV's language: {0}. Choose another one for Luma alone.": {
   "where": [
-   "MainActivity.java:1258"
+   "MainActivity.java:1279"
   ],
   "code": "tell(Lang.chosen(this).isEmpty()?L.f(\"Luma speaks the TV's language: {0}. Choose another one for Luma alone.\",tv)",
   "note": "{0} is the name of a language in that language (e.g. 'Deutsch')."
  },
  "Luma's language: {0}. The TV's language: {1}. Choose “Same as the TV” to follow the TV again.": {
   "where": [
-   "MainActivity.java:1259"
+   "MainActivity.java:1280"
   ],
   "code": ":L.f(\"Luma's language: {0}. The TV's language: {1}. Choose “Same as the TV” to follow the TV again.\",L.NAMES[Arrays.asList(L.CODES).indexOf(L.code())],tv));}));"
  },
  "Navigation sounds": {
   "where": [
-   "MainActivity.java:1260"
+   "MainActivity.java:1281"
   ],
   "code": "controls.add(option(list,\"Navigation sounds\",null,\"sound\",()->{},()->tell(\"Soft, quiet feedback as you move and open apps.\")));"
  },
  "Soft, quiet feedback as you move and open apps.": {
   "where": [
-   "MainActivity.java:1260"
+   "MainActivity.java:1281"
   ],
   "code": "controls.add(option(list,\"Navigation sounds\",null,\"sound\",()->{},()->tell(\"Soft, quiet feedback as you move and open apps.\")));"
  },
  "Same on every TV": {
   "where": [
-   "MainActivity.java:1261"
+   "MainActivity.java:1282"
   ],
   "code": "if(Suite.linked)controls.add(option(list,\"Same on every TV\",null,Suite.SHARE,()->suite.refresh(),"
  },
  "These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.": {
   "where": [
-   "MainActivity.java:1262"
+   "MainActivity.java:1283"
   ],
   "code": "()->tell(suite.share?\"These settings follow you to the other TVs at home, through the sharing set up in TiVì. Animations and language stay as they are on each TV.\""
  },
  "TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.": {
   "where": [
-   "MainActivity.java:1263"
+   "MainActivity.java:1284"
   ],
   "code": ":\"TiVì can keep these settings the same on every TV at home. It needs sharing: set it up in TiVì's settings, and it works here too.\")));"
  },
  "Device settings": {
   "where": [
-   "MainActivity.java:1264"
+   "MainActivity.java:1285"
   ],
   "code": "controls.add(option(list,\"Device settings\",()->\"\",null,()->startActivity(new Intent(Settings.ACTION_SETTINGS)),()->tell(\"Network, picture, sound and accounts.\")));"
  },
  "Network, picture, sound and accounts.": {
   "where": [
-   "MainActivity.java:1264"
+   "MainActivity.java:1285"
   ],
   "code": "controls.add(option(list,\"Device settings\",()->\"\",null,()->startActivity(new Intent(Settings.ACTION_SETTINGS)),()->tell(\"Network, picture, sound and accounts.\")));"
  },
  "{0} crashes": {
   "where": [
-   "MainActivity.java:1265"
+   "MainActivity.java:1286"
   ],
   "code": "controls.add(option(list,\"Report a problem\",()->{int n=Diag.recentCrashes();return n==0?\"\":L.p(n,\"1 crash\",\"{0} crashes\");},null,this::reportScreen,",
   "one": "1 crash"
  },
  "If something goes wrong, open Luma's report on your phone and send it to the developer. It holds no names, addresses or passwords.": {
   "where": [
-   "MainActivity.java:1266"
+   "MainActivity.java:1287"
   ],
   "code": "()->tell(\"If something goes wrong, open Luma's report on your phone and send it to the developer. It holds no names, addresses or passwords.\")));"
  },
  "About Luma": {
   "where": [
-   "MainActivity.java:1267"
+   "MainActivity.java:1288"
   ],
   "code": "controls.add(option(list,\"About Luma\",()->\"\",null,this::aboutScreen,()->tell(L.f(\"Version {0} · made by {1}\",version(),about(\"author\")))));"
  },
  "Version {0} · made by {1}": {
   "where": [
-   "MainActivity.java:1267"
+   "MainActivity.java:1288"
   ],
   "code": "controls.add(option(list,\"About Luma\",()->\"\",null,this::aboutScreen,()->tell(L.f(\"Version {0} · made by {1}\",version(),about(\"author\")))));",
   "note": "{1} is the author's nickname."
  },
  "{0} on": {
   "where": [
-   "MainActivity.java:1302"
+   "MainActivity.java:1323"
   ],
-  "code": "private String widgetSummary(){boolean inputs=InputsWidget.available(this,prefs);int n=0;for(String id:WidgetBoard.IDS)if(WidgetBoard.on(prefs,id)&&(inputs||!id.equals(\"inputs\"))&&(Suite.linked||!id.equals(\"tivi\")))n++;r",
+  "code": "private String widgetSummary(){boolean inputs=InputsWidget.available(this,prefs);int n=0;for(String id:WidgetBoard.IDS)if(WidgetBoard.on(prefs,id)&&(inputs||!id.equals(\"inputs\"))&&(Suite.linked||!id.equals(\"tivi\"))&&(!id",
   "one": "1 on",
   "note": "Plural. Settings value: how many Home widgets are switched on, e.g. '3 on'. Very short."
  },
  "The forecast is for {0}. Choose Automatic to follow the TV's internet connection.": {
   "where": [
-   "MainActivity.java:1305"
+   "MainActivity.java:1326"
   ],
   "code": "if(pinned!=null)return L.f(\"The forecast is for {0}. Choose Automatic to follow the TV's internet connection.\",pinned.full());"
  },
  "Automatic finds your city from the TV's internet connection, with no location permission. Or search for any city.": {
   "where": [
-   "MainActivity.java:1306"
+   "MainActivity.java:1327"
   ],
   "code": "return now==null?L.t(\"Automatic finds your city from the TV's internet connection, with no location permission. Or search for any city.\")"
  },
  "Automatic finds your city from the TV's internet connection, with no location permission: now {0}. Or search for any city.": {
   "where": [
-   "MainActivity.java:1307"
+   "MainActivity.java:1328"
   ],
   "code": ":L.f(\"Automatic finds your city from the TV's internet connection, with no location permission: now {0}. Or search for any city.\",now.full());"
  },
  "Type a city to search, or let Luma find it from the TV's connection.": {
   "where": [
-   "MainActivity.java:1324"
+   "MainActivity.java:1345"
   ],
   "code": "panel.addView(text(\"Type a city to search, or let Luma find it from the TV's connection.\",13,0xB3FFFFFF,\"sans-serif\"),pos(472,20,24,60));"
  },
  "Search for a city": {
   "where": [
-   "MainActivity.java:1325"
+   "MainActivity.java:1346"
   ],
   "code": "field.setSingleLine(true);field.setHint(L.t(\"Search for a city\"));field.setHintTextColor(0x66FFFFFF);field.setTextColor(Color.WHITE);field.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(17));"
  },
  "Searching…": {
   "where": [
-   "MainActivity.java:1337"
+   "MainActivity.java:1358"
   ],
   "code": "if(query().length()<2){found=null;status=null;rows();}else{status=\"Searching…\";if(found==null)rows();root.postDelayed(search,350);}"
  },
  "Can't search right now. Check the connection.": {
   "where": [
-   "MainActivity.java:1365"
+   "MainActivity.java:1386"
   ],
   "code": "status=done==null?\"Can't search right now. Check the connection.\":done.isEmpty()?L.f(\"No cities called “{0}”\",q):null;"
  },
  "No cities called “{0}”": {
   "where": [
-   "MainActivity.java:1365"
+   "MainActivity.java:1386"
   ],
   "code": "status=done==null?\"Can't search right now. Check the connection.\":done.isEmpty()?L.f(\"No cities called “{0}”\",q):null;"
  },
+ "Choose what to show": {
+  "where": [
+   "MainActivity.java:1415"
+  ],
+  "code": "menu(House.get(this).name(),new CharSequence[]{L.t(\"Choose what to show\"),L.f(\"Tiles on a page: {0}\",House.size(prefs)),L.f(\"Cinema scene: {0}\",House.get(this).film().isEmpty()?L.t(\"None\"):House.get(this).filmName()),L.t"
+ },
+ "Tiles on a page: {0}": {
+  "where": [
+   "MainActivity.java:1415"
+  ],
+  "code": "menu(House.get(this).name(),new CharSequence[]{L.t(\"Choose what to show\"),L.f(\"Tiles on a page: {0}\",House.size(prefs)),L.f(\"Cinema scene: {0}\",House.get(this).film().isEmpty()?L.t(\"None\"):House.get(this).filmName()),L.t"
+ },
+ "Cinema scene: {0}": {
+  "where": [
+   "MainActivity.java:1415"
+  ],
+  "code": "menu(House.get(this).name(),new CharSequence[]{L.t(\"Choose what to show\"),L.f(\"Tiles on a page: {0}\",House.size(prefs)),L.f(\"Cinema scene: {0}\",House.get(this).film().isEmpty()?L.t(\"None\"):House.get(this).filmName()),L.t"
+ },
+ "None": {
+  "where": [
+   "MainActivity.java:1415",
+   "MainActivity.java:1438"
+  ],
+  "code": "menu(House.get(this).name(),new CharSequence[]{L.t(\"Choose what to show\"),L.f(\"Tiles on a page: {0}\",House.size(prefs)),L.f(\"Cinema scene: {0}\",House.get(this).film().isEmpty()?L.t(\"None\"):House.get(this).filmName()),L.t"
+ },
+ "Unlink this TV": {
+  "where": [
+   "MainActivity.java:1415"
+  ],
+  "code": "menu(House.get(this).name(),new CharSequence[]{L.t(\"Choose what to show\"),L.f(\"Tiles on a page: {0}\",House.size(prefs)),L.f(\"Cinema scene: {0}\",House.get(this).film().isEmpty()?L.t(\"None\"):House.get(this).filmName()),L.t"
+ },
+ "Tiles on a page": {
+  "where": [
+   "MainActivity.java:1419"
+  ],
+  "code": "menu(\"Tiles on a page\",sizes,now,i->{prefs.edit().putInt(House.SIZE,House.SIZES[i]).apply();houseSettings();});"
+ },
+ "Asking Home Assistant…": {
+  "where": [
+   "MainActivity.java:1427",
+   "MainActivity.java:1492"
+  ],
+  "code": "TextView wait=text(\"Asking Home Assistant…\",16,Color.WHITE,\"sans-serif\");wait.setGravity(Gravity.CENTER);wait.setFocusable(true);wait.setDefaultFocusHighlightEnabled(false);"
+ },
+ "Home Assistant has no scenes or scripts yet. Create one there, then choose it here.": {
+  "where": [
+   "MainActivity.java:1431"
+  ],
+  "code": "try{for(House.Entry e:house.list())if(e.thing.id.startsWith(\"scene.\")||e.thing.id.startsWith(\"script.\"))got.add(e);if(got.isEmpty())wrong=\"Home Assistant has no scenes or scripts yet. Create one there, then choose it her"
+ },
+ "Home Assistant doesn't answer. Check that it's on, then try again.": {
+  "where": [
+   "MainActivity.java:1433",
+   "MainActivity.java:1525"
+  ],
+  "code": "catch(java.io.IOException|RuntimeException e){Diag.warn(\"House\",\"scenes: \"+e.getClass().getSimpleName());wrong=\"Home Assistant doesn't answer. Check that it's on, then try again.\";}"
+ },
+ "Link Home Assistant": {
+  "where": [
+   "MainActivity.java:1447"
+  ],
+  "code": "TextView title=text(\"Link Home Assistant\",30,Color.WHITE,\"sans-serif-medium\");title.setLetterSpacing(-.02f);o.addView(title,pos(560,40,48,92));"
+ },
+ "Looking for Home Assistant on your network…": {
+  "where": [
+   "MainActivity.java:1448",
+   "MainActivity.java:1468"
+  ],
+  "code": "TextView body=text(\"Looking for Home Assistant on your network…\",15,0xD9FFFFFF,\"sans-serif\");body.setLineSpacing(px(5),1);o.addView(body,pos(520,96,48,146));"
+ },
+ "Scan the code with a phone on the same network, then sign in to Home Assistant there. The TV never sees your password.": {
+  "where": [
+   "MainActivity.java:1460"
+  ],
+  "code": "body.setText(\"Scan the code with a phone on the same network, then sign in to Home Assistant there. The TV never sees your password.\");"
+ },
+ "Found: {0} ({1}). Every TV is linked on its own, and you can remove it from your profile in Home Assistant.": {
+  "where": [
+   "MainActivity.java:1461"
+  ],
+  "code": "note.setText(L.f(\"Found: {0} ({1}). Every TV is linked on its own, and you can remove it from your profile in Home Assistant.\",link[0].title(),link[0].address()));"
+ },
+ "Home Assistant wasn't found. Type its address, as you open it in a browser at home.": {
+  "where": [
+   "MainActivity.java:1463"
+  ],
+  "code": "if(overlay!=o)return;body.setText(\"Home Assistant wasn't found. Type its address, as you open it in a browser at home.\");field.setVisibility(View.VISIBLE);field.requestFocus();"
+ },
+ "That didn't work. Scan the code again and sign in to Home Assistant.": {
+  "where": [
+   "MainActivity.java:1465"
+  ],
+  "code": ",()->{if(overlay==o)body.setText(\"That didn't work. Scan the code again and sign in to Home Assistant.\");});"
+ },
+ "Cancel": {
+  "where": [
+   "MainActivity.java:1471"
+  ],
+  "code": "View cancel=menuRow(list,\"Cancel\",false,()->closeOverlay(true));((TextView)cancel).setGravity(Gravity.CENTER);root.post(cancel::requestFocus);"
+ },
+ "Lights": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Switches": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Blinds and curtains": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Scenes": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Scripts and buttons": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Cameras": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Sensors": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Contacts and alerts": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Climate": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Fans": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Locks": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "Alarm": {
+  "where": [
+   "MainActivity.java:1477"
+  ],
+  "code": "final String[] KIND_NAMES={\"Lights\",\"Switches\",\"Blinds and curtains\",\"Scenes\",\"Scripts and buttons\",\"Cameras\",\"Sensors\",\"Contacts and alerts\",\"Climate\",\"Fans\",\"Locks\",\"Alarm\"};"
+ },
+ "What to show from Home Assistant": {
+  "where": [
+   "MainActivity.java:1488"
+  ],
+  "code": "panel.addView(text(\"What to show from Home Assistant\",24,Color.WHITE,\"sans-serif-medium\"),pos(520,32,28,24));"
+ },
+ "Chosen": {
+  "where": [
+   "MainActivity.java:1496"
+  ],
+  "code": "row.set(k.isEmpty()?L.t(\"Chosen\"):L.t(KIND_NAMES[Arrays.asList(House.KINDS).indexOf(k)]),\"\",k.isEmpty()?String.valueOf(chosen.size()):on>0?on+\" / \"+n:String.valueOf(n),on>0,k.equals(kind));}});"
+ },
+ "Home Assistant has nothing to show here yet.": {
+  "where": [
+   "MainActivity.java:1525"
+  ],
+  "code": "if(found==null||found.isEmpty()){wait.setText(gone?\"Home Assistant no longer knows this TV. Unlink it in Settings → Home, then link it again.\":found==null?\"Home Assistant doesn't answer. Check that it's on, then try agai"
+ },
+ "{0} chosen": {
+  "where": [
+   "MainActivity.java:1553"
+  ],
+  "code": "sum.setText(chosen.isEmpty()?\"\":L.v(L.p(chosen.size(),\"1 chosen\",\"{0} chosen\")+\" · \"+L.p(pages,\"1 page\",\"{0} pages\")));",
+  "one": "1 chosen"
+ },
+ "{0} pages": {
+  "where": [
+   "MainActivity.java:1553"
+  ],
+  "code": "sum.setText(chosen.isEmpty()?\"\":L.v(L.p(chosen.size(),\"1 chosen\",\"{0} chosen\")+\" · \"+L.p(pages,\"1 page\",\"{0} pages\")));",
+  "one": "1 page"
+ },
  "Up and Down move it. OK puts it down.": {
   "where": [
-   "MainActivity.java:1421"
+   "MainActivity.java:1554",
+   "MainActivity.java:1626"
   ],
-  "code": "void setHint(){hint.setText(moving!=null?\"Up and Down move it. OK puts it down.\":\"OK turns a widget on or off. Hold OK to move it.\");}"
+  "code": "hint.setText(moving!=null?\"Up and Down move it. OK puts it down.\":kind.isEmpty()?\"OK removes it or puts it back. Hold OK to move it.\":\"OK chooses it. A camera takes the room of two tiles.\");"
+ },
+ "OK removes it or puts it back. Hold OK to move it.": {
+  "where": [
+   "MainActivity.java:1554"
+  ],
+  "code": "hint.setText(moving!=null?\"Up and Down move it. OK puts it down.\":kind.isEmpty()?\"OK removes it or puts it back. Hold OK to move it.\":\"OK chooses it. A camera takes the room of two tiles.\");"
+ },
+ "OK chooses it. A camera takes the room of two tiles.": {
+  "where": [
+   "MainActivity.java:1554"
+  ],
+  "code": "hint.setText(moving!=null?\"Up and Down move it. OK puts it down.\":kind.isEmpty()?\"OK removes it or puts it back. Hold OK to move it.\":\"OK chooses it. A camera takes the room of two tiles.\");"
+ },
+ "Opening the camera…": {
+  "where": [
+   "MainActivity.java:1586"
+  ],
+  "code": "TextView wait=text(\"Opening the camera…\",15,0xB3FFFFFF,\"sans-serif\");wait.setGravity(Gravity.CENTER);o.addView(wait,new FrameLayout.LayoutParams(-1,-1));"
+ },
+ "The camera doesn't answer.": {
+  "where": [
+   "MainActivity.java:1592"
+  ],
+  "code": "root.post(()->{if(overlay!=o)return;if(b!=null){missed=0;image.setImageBitmap(b);wait.setVisibility(View.GONE);}else if(++missed>2){wait.setText(\"The camera doesn't answer.\");wait.setVisibility(View.VISIBLE);}"
  },
  "OK turns a widget on or off. Hold OK to move it.": {
   "where": [
-   "MainActivity.java:1421"
+   "MainActivity.java:1626"
   ],
   "code": "void setHint(){hint.setText(moving!=null?\"Up and Down move it. OK puts it down.\":\"OK turns a widget on or off. Hold OK to move it.\");}"
  },
  "Only on TVs: a TV stick has no HDMI inputs.": {
   "where": [
-   "MainActivity.java:1429"
+   "MainActivity.java:1634"
   ],
-  "code": "TextView about=text(available(id)?WidgetBoard.about(id):id.equals(\"inputs\")?\"Only on TVs: a TV stick has no HDMI inputs.\":\"Install the TiVì app to add your channels.\",11.5f,0x99FFFFFF,\"sans-serif\");"
+  "code": "TextView about=text(available(id)?WidgetBoard.about(id):id.equals(\"inputs\")?\"Only on TVs: a TV stick has no HDMI inputs.\":id.equals(\"house\")?\"Link Home Assistant in Settings → Home first.\":\"Install the TiVì app to add yo"
+ },
+ "Link Home Assistant in Settings → Home first.": {
+  "where": [
+   "MainActivity.java:1634"
+  ],
+  "code": "TextView about=text(available(id)?WidgetBoard.about(id):id.equals(\"inputs\")?\"Only on TVs: a TV stick has no HDMI inputs.\":id.equals(\"house\")?\"Link Home Assistant in Settings → Home first.\":\"Install the TiVì app to add yo"
  },
  "Install the TiVì app to add your channels.": {
   "where": [
-   "MainActivity.java:1429"
+   "MainActivity.java:1634"
   ],
-  "code": "TextView about=text(available(id)?WidgetBoard.about(id):id.equals(\"inputs\")?\"Only on TVs: a TV stick has no HDMI inputs.\":\"Install the TiVì app to add your channels.\",11.5f,0x99FFFFFF,\"sans-serif\");"
+  "code": "TextView about=text(available(id)?WidgetBoard.about(id):id.equals(\"inputs\")?\"Only on TVs: a TV stick has no HDMI inputs.\":id.equals(\"house\")?\"Link Home Assistant in Settings → Home first.\":\"Install the TiVì app to add yo"
  },
  "Your Home": {
   "where": [
-   "MainActivity.java:1481"
+   "MainActivity.java:1686"
   ],
   "code": "pages.addView(text(\"Your Home\",13,0x99FFFFFF,\"sans-serif-medium\"),pos(240,16,2,0));",
   "note": "Heading over miniature previews of the Home screen pages."
  },
  "Only the greeting and your apps.": {
   "where": [
-   "MainActivity.java:1483"
+   "MainActivity.java:1688"
   ],
   "code": "if(layout.isEmpty()){TextView t=text(\"Only the greeting and your apps.\",12.5f,0x80FFFFFF,\"sans-serif\");pages.addView(t,pos(250,18,2,30));return;}"
  },
  "{0}. OK: open. Hold OK: organize app.": {
   "where": [
-   "MainActivity.java:1638"
+   "MainActivity.java:1843"
   ],
   "code": "art.setTranslationX(0);art.setTranslationY(0);setContentDescription(L.f(\"{0}. OK: open. Hold OK: organize app.\",app.label));held();",
   "note": "Spoken by the screen reader for an app tile; {0} is the app name. OK = the remote's OK button."
  },
  "WATCH YOUR WAY": {
   "where": [
-   "MainActivity.java:1794"
+   "MainActivity.java:1999"
   ],
   "code": "if(pkg.contains(\"youtube.tv\"))return \"WATCH YOUR WAY\";",
   "note": "App tagline in capitals (marketing tone). Keep upper case where the script has case."
  },
  "TIME FOR A GREAT STORY": {
   "where": [
-   "MainActivity.java:1795"
+   "MainActivity.java:2000"
   ],
   "code": "if(pkg.contains(\"netflix\"))return \"TIME FOR A GREAT STORY\";",
   "note": "App tagline in capitals."
  },
  "THE SOUND OF YOUR EVENING": {
   "where": [
-   "MainActivity.java:1796"
+   "MainActivity.java:2001"
   ],
   "code": "if(pkg.contains(\"soundcloud\")||pkg.contains(\"tvmusic\"))return \"THE SOUND OF YOUR EVENING\";",
   "note": "App tagline in capitals."
  },
  "IDEAS WORTH EXPLORING": {
   "where": [
-   "MainActivity.java:1797"
+   "MainActivity.java:2002"
   ],
   "code": "if(pkg.contains(\"ted.android\"))return \"IDEAS WORTH EXPLORING\";",
   "note": "App tagline in capitals."
  },
  "A WINDOW TO YOUR WORLD": {
   "where": [
-   "MainActivity.java:1798"
+   "MainActivity.java:2003"
   ],
   "code": "if(pkg.contains(\"phlox\"))return \"A WINDOW TO YOUR WORLD\";",
   "note": "App tagline in capitals."
  },
  "YOUR SPACE": {
   "where": [
-   "MainActivity.java:1799"
+   "MainActivity.java:2004"
   ],
   "code": "return \"YOUR SPACE\";",
   "note": "App tagline in capitals."
  },
  "Favorite creators. New discoveries. A bigger screen.": {
   "where": [
-   "MainActivity.java:1802"
+   "MainActivity.java:2007"
   ],
   "code": "if(pkg.contains(\"youtube.tv\"))return \"Favorite creators. New discoveries. A bigger screen.\";"
  },
  "Great stories. Even better evenings.": {
   "where": [
-   "MainActivity.java:1803"
+   "MainActivity.java:2008"
   ],
   "code": "if(pkg.contains(\"netflix\"))return \"Great stories. Even better evenings.\";"
  },
  "Find your sound. Set the mood.": {
   "where": [
-   "MainActivity.java:1804"
+   "MainActivity.java:2009"
   ],
   "code": "if(pkg.contains(\"soundcloud\"))return \"Find your sound. Set the mood.\";"
  },
  "The artists you love. The mood you are in.": {
   "where": [
-   "MainActivity.java:1805"
+   "MainActivity.java:2010"
   ],
   "code": "if(pkg.contains(\"tvmusic\"))return \"The artists you love. The mood you are in.\";"
  },
  "A new perspective can change everything.": {
   "where": [
-   "MainActivity.java:1806"
+   "MainActivity.java:2011"
   ],
   "code": "if(pkg.contains(\"ted.android\"))return \"A new perspective can change everything.\";"
  },
  "The web, from the comfort of your sofa.": {
   "where": [
-   "MainActivity.java:1807"
+   "MainActivity.java:2012"
   ],
   "code": "if(pkg.contains(\"phlox\"))return \"The web, from the comfort of your sofa.\";"
  },
  "Stories for every age, all in one place.": {
   "where": [
-   "MainActivity.java:1808"
+   "MainActivity.java:2013"
   ],
   "code": "if(pkg.contains(\"disney\"))return \"Stories for every age, all in one place.\";"
  },
  "Your music and podcasts, on the big speakers.": {
   "where": [
-   "MainActivity.java:1809"
+   "MainActivity.java:2014"
   ],
   "code": "if(pkg.contains(\"spotify\"))return \"Your music and podcasts, on the big speakers.\";"
  },
  "Movies and series for your next great evening.": {
   "where": [
-   "MainActivity.java:1810"
+   "MainActivity.java:2015"
   ],
   "code": "if(pkg.contains(\"amazon\"))return \"Movies and series for your next great evening.\";"
  },
  "Your apps. Always within reach.": {
   "where": [
-   "MainActivity.java:1811"
+   "MainActivity.java:2016"
   ],
   "code": "return \"Your apps. Always within reach.\";"
  },
@@ -2014,37 +2396,43 @@
  },
  "Pick up shows and videos where you left off, and your recent apps.": {
   "where": [
-   "WidgetBoard.java:36"
+   "WidgetBoard.java:38"
   ],
   "code": "case \"upnext\":return \"Pick up shows and videos where you left off, and your recent apps.\";"
  },
  "Now, the next hours and the coming days where you are.": {
   "where": [
-   "WidgetBoard.java:37"
+   "WidgetBoard.java:39"
   ],
   "code": "case \"weather\":return \"Now, the next hours and the coming days where you are.\";"
  },
  "Your favourite channels in TiVì and what is on now.": {
   "where": [
-   "WidgetBoard.java:38"
+   "WidgetBoard.java:40"
   ],
   "code": "case \"tivi\":return \"Your favourite channels in TiVì and what is on now.\";"
  },
+ "Lights, blinds, scenes, sensors and cameras from Home Assistant.": {
+  "where": [
+   "WidgetBoard.java:41"
+  ],
+  "code": "case \"house\":return \"Lights, blinds, scenes, sensors and cameras from Home Assistant.\";"
+ },
  "What's playing on this TV, with play, pause and skip.": {
   "where": [
-   "WidgetBoard.java:39"
+   "WidgetBoard.java:42"
   ],
   "code": "case \"music\":return \"What's playing on this TV, with play, pause and skip.\";"
  },
  "Your HDMI devices and live TV: switch to a console or a set-top box in one press.": {
   "where": [
-   "WidgetBoard.java:40"
+   "WidgetBoard.java:43"
   ],
   "code": "case \"inputs\":return \"Your HDMI devices and live TV: switch to a console or a set-top box in one press.\";"
  },
  "Wi-Fi, picture and sound, accessories and settings in one place.": {
   "where": [
-   "WidgetBoard.java:41"
+   "WidgetBoard.java:44"
   ],
   "code": "default:return \"Wi-Fi, picture and sound, accessories and settings in one place.\";}}"
  },

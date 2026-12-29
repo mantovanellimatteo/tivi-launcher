@@ -15,7 +15,7 @@ import java.util.concurrent.*;
 final class WidgetBoard extends FrameLayout {
     static final float W=960,H=392,X=48,ROW_Y=190,ROW_H=186,ROW_W=864,GAP=16,DOTS_Y=380;
     /** Every widget, in the default order. */
-    static final String[] IDS={"upnext","weather","tivi","inputs","control","music"};
+    static final String[] IDS={"upnext","weather","house","tivi","inputs","control","music"};
     /** Widgets do their network and disk work here, away from the launcher's own loader (apps). */
     static final ExecutorService IO=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"Luma widgets");t.setDaemon(true);t.setPriority(Thread.MIN_PRIORITY+1);return t;});
 
@@ -27,19 +27,22 @@ final class WidgetBoard extends FrameLayout {
         /** Another page is shown. */
         void pageChanged();
         MainActivity.App app(String pkg);View art(String pkg);
+        /** A camera of the house, on the whole screen. */
+        void camera(House.Thing camera);
         void launch(String pkg);void start(Intent intent);
         SharedPreferences prefs();Activity activity();
     }
-    static String title(String id){switch(id){case "inputs":return "Inputs";case "upnext":return "Up Next";case "weather":return "Weather";case "music":return "Now Playing";case "tivi":return "TiVì channels";default:return "Control";}}
-    static String glyph(String id){switch(id){case "inputs":return "hdmi";case "upnext":return "tv";case "weather":return "partly";case "music":return "note";case "tivi":return "antenna";default:return "gear";}}
+    static String title(String id){switch(id){case "inputs":return "Inputs";case "upnext":return "Up Next";case "weather":return "Weather";case "music":return "Now Playing";case "tivi":return "TiVì channels";case "house":return "House";default:return "Control";}}
+    static String glyph(String id){switch(id){case "inputs":return "hdmi";case "upnext":return "tv";case "weather":return "partly";case "music":return "note";case "tivi":return "antenna";case "house":return "home";default:return "gear";}}
     static String about(String id){switch(id){
         case "upnext":return "Pick up shows and videos where you left off, and your recent apps.";
         case "weather":return "Now, the next hours and the coming days where you are.";
         case "tivi":return "Your favourite channels in TiVì and what is on now.";
+        case "house":return "Lights, blinds, scenes, sensors and cameras from Home Assistant.";
         case "music":return "What's playing on this TV, with play, pause and skip.";
         case "inputs":return "Your HDMI devices and live TV: switch to a console or a set-top box in one press.";
         default:return "Wi-Fi, picture and sound, accessories and settings in one place.";}}
-    static float width(String id){switch(id){case "upnext":return 560;case "weather":return 288;case "tivi":return ROW_W;case "inputs":return InputsWidget.widthFor(InputsWidget.count);default:return 424;}}
+    static float width(String id){switch(id){case "upnext":return 560;case "weather":return 288;case "tivi":return ROW_W;case "house":return HouseWidget.width();case "inputs":return InputsWidget.widthFor(InputsWidget.count);default:return 424;}}
 
     /** All widgets in the saved order, and which of them are on. A widget added in a later version goes in after
      *  the one it follows in IDS. */
@@ -55,10 +58,10 @@ final class WidgetBoard extends FrameLayout {
         prefs.edit().putString("widget_order",String.join(",",order)).putString("widget_off",String.join(",",off)).apply();}
     /** Pages of widget ids, packed left to right into rows of ROW_W. Inputs needs a TV with inputs and the channels the TiVì app; without them they are skipped. */
     static ArrayList<ArrayList<String>> pages(SharedPreferences prefs,boolean inputs){
-        ArrayList<ArrayList<String>> pages=new ArrayList<>();ArrayList<String> row=null;float used=0;
+        ArrayList<ArrayList<String>> pages=new ArrayList<>();ArrayList<String> row=null;float used=0;HouseWidget.plan(prefs);
         for(String id:order(prefs)){
             if(!on(prefs,id))continue;
-            if(id.equals("inputs")&&!inputs||id.equals("tivi")&&!Suite.linked)continue;
+            if(id.equals("inputs")&&!inputs||id.equals("tivi")&&!Suite.linked||id.equals("house")&&(!House.ready||HouseWidget.plan.isEmpty()))continue;
             float w=width(id);
             if(row==null||used+GAP+w>ROW_W){row=new ArrayList<>();pages.add(row);used=w;}else used+=GAP+w;
             row.add(id);
@@ -109,6 +112,7 @@ final class WidgetBoard extends FrameLayout {
             case "upnext":return new UpNextWidget(c,host);
             case "weather":return new WeatherWidget(c,host);
             case "tivi":return new TiviWidget(c,host);
+            case "house":return new HouseWidget(c,host);
             case "music":return new NowPlayingWidget(c,host);
             case "control":return new ControlWidget(c,host);
             case "inputs":return new InputsWidget(c,host);
@@ -171,7 +175,7 @@ final class WidgetBoard extends FrameLayout {
         int next=index+direction;
         if(next<0||next>=layout.size()){nudge(direction);return from;}
         float y=from==null?0:centerY(from);
-        show(next,direction);
+        show(next,direction);for(Widget w:widgets.get(next))w.enter(direction);
         // A page with nothing to focus (an empty Up Next, say): land on the apps below rather than stay on a hidden page.
         View target=edge(direction>0!=L.rtl(),y);if(target==null&&from!=null)target=host.down(centerX(from));return target!=null?target:from;
     }

@@ -105,7 +105,7 @@ public final class MainActivity extends Activity {
         IntentFilter filter=new IntentFilter();filter.addAction(Intent.ACTION_PACKAGE_ADDED);filter.addAction(Intent.ACTION_PACKAGE_REMOVED);filter.addAction(Intent.ACTION_PACKAGE_CHANGED);filter.addDataScheme("package");
         registerReceiver(packages,filter);
         updater=Updater.get(this);
-        suite=Suite.get(this);suite.listener=suiteListener;
+        suite=Suite.get(this);suite.listener=suiteListener;House.get(this);
         createShell();
         // Back from Settings → Language: the page reopens on the row, now in the new language.
         if(state!=null&&state.getBoolean("luma.language")){showPage("settings",false);controlsFocus(uiLanguageRow);}
@@ -479,7 +479,7 @@ public final class MainActivity extends Activity {
         ArrayList<ArrayList<String>> layout=home&&homeLayout()==FULL_HOME?WidgetBoard.pages(prefs,InputsWidget.available(this,prefs)):new ArrayList<>();
         content.addView(hero,pos(864,88,48,home?(!layout.isEmpty()?96:272):100));
         heroKey=home?"@greeting":"";
-        updatePill=null;updatePillKey=null;if(home)syncUpdatePill();
+        updatePill=null;updatePillKey=null;filmPill=null;if(home){syncFilmPill();syncUpdatePill();}
         if(home&&!layout.isEmpty()){
             board=new WidgetBoard(this,boardHost,layout,homePage);homePage=board.index;
             content.addView(board,pos(WidgetBoard.W,WidgetBoard.H,0,0));
@@ -628,6 +628,7 @@ public final class MainActivity extends Activity {
         public View down(float x){return nearestTile(x);}
         public void pageChanged(){if(board!=null)homePage=board.index;}
         public App app(String pkg){return appIndex.get(pkg);}
+        public void camera(House.Thing camera){cameraScreen(camera);}
         public View art(String pkg){App a=appIndex.get(pkg);return a==null?null:new Art(a);}
         public void launch(String pkg){App a=appIndex.get(pkg);if(a!=null)MainActivity.this.launch(a);else Lang.toast(MainActivity.this,"This app is not installed.");}
         public void start(Intent intent){try{startActivity(intent);overridePendingTransition(0,0);}catch(RuntimeException e){Lang.toast(MainActivity.this,"This can't be opened on this TV.");}}
@@ -678,10 +679,11 @@ public final class MainActivity extends Activity {
     private View nav(){return tabBar;}
     private int focusedTab(){for(int i=0;i<tabs.size();i++)if(tabs.get(i).hasFocus())return i;return -1;}
     private int pageTab(){return page.equals("apps")?1:page.equals("settings")?2:0;}
-    private boolean pillShown(){return updatePill!=null&&updatePill.isAttachedToWindow();}
+    /** Home's round buttons between Apps and Settings, in order. */
+    private ArrayList<View> pills(){ArrayList<View> out=new ArrayList<>();for(View v:new View[]{updatePill,filmPill})if(v!=null&&v.isAttachedToWindow())out.add(v);return out;}
     /** What Left (-1) or Right (1) reaches from a page of the bar, or null at its ends. */
     private View besideTab(int index,int side){
-        if(pillShown()&&(index==1&&side>0||index==2&&side<0))return updatePill;
+        ArrayList<View> pills=pills();if(!pills.isEmpty()&&(index==1&&side>0||index==2&&side<0))return pills.get(side>0?0:pills.size()-1);
         for(int i=index+side;i>=0&&i<tabs.size();i+=side)if(tabs.get(i).getVisibility()==View.VISIBLE)return tabs.get(i);
         return null;
     }
@@ -931,7 +933,7 @@ public final class MainActivity extends Activity {
 
     /* ---------- Updates (Updater) ---------- */
     private Updater updater;
-    private View updatePill,updateOption;private String updatePillKey;
+    private View updatePill,filmPill,updateOption;private String updatePillKey;
     private Runnable updateDialogRefresh;
     private final Runnable updateListener=this::updateChanged;
     private void updateChanged(){
@@ -945,13 +947,49 @@ public final class MainActivity extends Activity {
     }
     private void refreshOption(View option){if(option instanceof SettingRow&&option.isAttachedToWindow())((SettingRow)option).refresh();}
     private static final android.view.animation.PathInterpolator PILL_EASE=new android.view.animation.PathInterpolator(.2f,0,0,1);
-    private boolean pillFollows;
-    /** Keeps What's new just before Settings, which opens and closes. */
+    /** Keeps the buttons just before Settings, which opens and closes. */
     private void placePill(){
-        if(updatePill==null||!pillFollows)return;
-        int away=tabBar.settingsReach()+px(10);updatePill.setTranslationX(L.rtl()?away:-away);
+        int away=tabBar.settingsReach()+px(10);
+        if(filmPill!=null){filmPill.setTranslationX(L.rtl()?away:-away);away+=px(33+10);}
+        if(updatePill!=null)updatePill.setTranslationX(L.rtl()?away:-away);
     }
-    /** Home's top bar: a small button while an update waits (Update available), and for a few days after one
+    /** Focus and keys, the same for all of these buttons. */
+    private void pillKeys(View pill,float grown){
+        pill.setFocusable(true);pill.setFocusableInTouchMode(true);pill.setSoundEffectsEnabled(false);pill.setDefaultFocusHighlightEnabled(false);
+        pill.setForeground(Theme.ring(false,unit));
+        pill.setOnFocusChangeListener((v,f)->{
+            pill.setForeground(Theme.ring(f,unit));pill.animate().cancel();pill.setAlpha(1);float scale=f?grown:1;
+            if(motion())pill.animate().scaleX(scale).scaleY(scale).setDuration(150).setInterpolator(PILL_EASE).start();
+            else{pill.setScaleX(scale);pill.setScaleY(scale);} // TiVì's grow at once where animations are off
+            if(f)navigationSound(0);
+            if(pill==filmPill){if(f)filmSays(House.get(this).filmName());else if(heroKey.startsWith("@film"))showGreeting();}
+        });
+        pill.setOnKeyListener((v,code,e)->{
+            if(e.getAction()!=KeyEvent.ACTION_DOWN)return false;
+            int key=L.mirror(code),side=key==KeyEvent.KEYCODE_DPAD_RIGHT?1:key==KeyEvent.KEYCODE_DPAD_LEFT?-1:0;
+            if(side!=0){ArrayList<View> pills=pills();int to=pills.indexOf(pill)+side;(to<0?tabs.get(1):to>=pills.size()?tabs.get(2):pills.get(to)).requestFocus();return true;}
+            if(code==KeyEvent.KEYCODE_DPAD_DOWN){if(board!=null&&board.first()!=null)board.first().requestFocus();else focusFirst();return true;}
+            return code==KeyEvent.KEYCODE_DPAD_UP;
+        });
+    }
+    /** Home's top bar: starts the scene this TV keeps for films, chosen in Settings → Home → Home Assistant. */
+    private void syncFilmPill(){
+        House house=House.get(this);if(!House.ready||house.film().isEmpty()||Promo.on)return;
+        ImageView pill=new ImageView(this);pill.setImageResource(R.drawable.nav_film);pill.setColorFilter(ink(0xFF));pill.setPadding(px(8),px(8),px(8),px(8));
+        pill.setBackground(shape(Theme.alpha(ink(0xFF),0x24),16.5f));pill.setContentDescription(L.t("Cinema scene"));pillKeys(pill,1.15f);
+        pill.setOnClickListener(v->{
+            sound();filmSays(L.t("One moment…"));
+            house.run(house.film(),done->{
+                if(isDestroyed())return;
+                if(pill.hasFocus())filmSays(L.t(done?"Started":"Home Assistant doesn't answer."));
+                else if(!done)Lang.toast(this,"Home Assistant doesn't answer.");
+            });
+        });
+        FrameLayout.LayoutParams place=pos(33,33,0,19.5f);place.gravity=Gravity.TOP|Gravity.END;place.setMarginEnd(px(48));
+        content.addView(pill,place);filmPill=pill;placePill();
+    }
+    private void filmSays(String detail){homeGreeting=false;setHero("@film"+detail,L.t("Cinema scene"),detail);}
+    /** Home's top bar: a round button with an arrow while an update waits (Update available), and for a few days after one
      *  installed (What's new). */
     private void syncUpdatePill(){
         Updater.Release r=updater.update();String from=updater.whatsNewFrom();
@@ -962,41 +1000,20 @@ public final class MainActivity extends Activity {
         if(key!=null&&key.equals(updatePillKey)&&updatePill!=null&&updatePill.getParent()==content)return;
         if(updatePill!=null){content.removeView(updatePill);updatePill=null;}
         updatePillKey=key;if(label==null||Promo.on)return;
-        LinearLayout pill=new LinearLayout(this);pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setFocusable(true);pill.setFocusableInTouchMode(true);pill.setSoundEffectsEnabled(false);pill.setContentDescription(label);
-        boolean whatsNew=fresh;Runnable paint;
-        if(whatsNew){ // the same pill as TiVì's (WhatsNewPill in its TopNav.kt): the colours stay, focus adds a ring
-            pill.setPadding(px(13),0,px(13),0);pill.setBackground(shape(Theme.now.bright,16.5f));pill.setDefaultFocusHighlightEnabled(false);
-            ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.nav_whats_new);icon.setColorFilter(Theme.now.onBright);
-            LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(px(17),px(17));il.setMarginEnd(px(7));pill.addView(icon,il);
+        // The same two as TiVì's (UpdateBadge and WhatsNewPill in its TopNav.kt): the colours stay, focus adds a ring.
+        boolean whatsNew=fresh;
+        LinearLayout pill=new LinearLayout(this);pill.setGravity(Gravity.CENTER);pill.setBackground(shape(Theme.now.bright,16.5f));
+        pill.setContentDescription(label);
+        ImageView icon=new ImageView(this);icon.setImageResource(whatsNew?R.drawable.nav_whats_new:R.drawable.nav_update);icon.setColorFilter(Theme.now.onBright);
+        int size=px(whatsNew?17:20);LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(size,size);pill.addView(icon,il);
+        if(whatsNew){
+            pill.setPadding(px(13),0,px(13),0);il.setMarginEnd(px(7));
             TextView t=text(L.v(label),15,Theme.now.onBright,"sans-serif-medium");t.setSingleLine(true);pill.addView(t,new LinearLayout.LayoutParams(-2,-2));
-            paint=()->pill.setForeground(Theme.ring(pill.hasFocus(),unit));
-        }else{
-            pill.setPadding(px(14),0,px(16),0);
-            View dot=new View(this);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(px(7),px(7));dl.setMarginEnd(px(8));pill.addView(dot,dl);
-            TextView t=text(L.v(label),13.5f,ink(0xF2),"sans-serif-medium");t.setSingleLine(true);pill.addView(t,new LinearLayout.LayoutParams(-2,-2));
-            dot.setBackground(shape(Theme.now.bright,4));
-            // Focused like the tabs: dark in a light theme, white in a dark one.
-            paint=()->{boolean f=pill.hasFocus();pill.setBackground(shape(f?Theme.focus(light):glass(),18));t.setTextColor(f?Theme.onFocus(light):ink(0xF2));};
         }
-        paint.run();
-        pill.setOnFocusChangeListener((v,f)->{
-            paint.run();pill.animate().cancel();pill.setAlpha(1);float big=whatsNew?1.08f:1.05f;
-            if(motion())pill.animate().scaleX(f?big:1).scaleY(f?big:1).setDuration(whatsNew?150:300).setInterpolator(whatsNew?PILL_EASE:spring).start();
-            else if(whatsNew){pill.setScaleX(f?big:1);pill.setScaleY(f?big:1);} // TiVì's grows at once where animations are off
-            if(!whatsNew)pill.setElevation(px(f?10:0));if(f)navigationSound(0);
-        });
-        pill.setOnKeyListener((v,code,e)->{
-            if(e.getAction()!=KeyEvent.ACTION_DOWN)return false;
-            if(L.mirror(code)==KeyEvent.KEYCODE_DPAD_RIGHT){tabs.get(2).requestFocus();return true;}
-            if(L.mirror(code)==KeyEvent.KEYCODE_DPAD_LEFT){tabs.get(1).requestFocus();return true;}
-            if(code==KeyEvent.KEYCODE_DPAD_DOWN){if(board!=null&&board.first()!=null)board.first().requestFocus();else focusFirst();return true;}
-            return code==KeyEvent.KEYCODE_DPAD_UP;
-        });
+        pillKeys(pill,whatsNew?1.08f:1.15f);
         pill.setOnClickListener(v->{sound();if(whatsNew)whatsNewDialog();else{Updater.Release u=updater.update();if(u!=null)updateDialog(u);}});
-        FrameLayout.LayoutParams place=whatsNew?pos(-2,33,0,19.5f):pos(-2,36,0,18);place.gravity=Gravity.TOP|Gravity.END;
-        place.setMarginEnd(px(whatsNew?48:48+62+165)); // the Update button stands clear of Settings opened by focus; What's new follows it (placePill)
-        content.addView(pill,place);updatePill=pill;pillFollows=whatsNew;placePill();
+        FrameLayout.LayoutParams place=pos(whatsNew?-2:33,33,0,19.5f);place.gravity=Gravity.TOP|Gravity.END;place.setMarginEnd(px(48));
+        content.addView(pill,place);updatePill=pill;placePill();
         if(motion()&&revealed){pill.setAlpha(0);pill.animate().alpha(1).setDuration(400).setInterpolator(ease).start();}
     }
     private String updateState(){
@@ -1226,8 +1243,12 @@ public final class MainActivity extends Activity {
         controls.add(option(list,"Rearrange apps",()->"",null,this::arrangeApps,()->tell("Opens your apps: OK picks one up, the arrows move it, OK puts it down. The first ones are the ones Home shows.")));
         widgetsRow=controls.size();
         controls.add(option(list,"Home widgets",this::widgetSummary,null,this::widgetEditor,
-            ()->{ArrayList<String> kinds=new ArrayList<>();kinds.add("Up Next");kinds.add("Weather");if(Suite.linked)kinds.add("TiVì channels");if(InputsWidget.count>0)kinds.add("Inputs");kinds.add("Now Playing");kinds.add("Control");
+            ()->{ArrayList<String> kinds=new ArrayList<>();kinds.add("Up Next");kinds.add("Weather");if(House.ready)kinds.add("House");if(Suite.linked)kinds.add("TiVì channels");if(InputsWidget.count>0)kinds.add("Inputs");kinds.add("Now Playing");kinds.add("Control");
                 tell(L.f("Choose what Home shows above your apps — {0} — and their order. Left and Right turn the pages.",L.list(kinds)));}));
+        houseRow=controls.size();
+        controls.add(option(list,"Home Assistant",()->{int n=House.items(prefs).size();return !House.ready?"Not linked":n==0?"Linked":L.p(n,"1 thing","{0} things");},null,()->{if(House.ready)houseMenu(0);else houseLink();},
+            ()->tell(!House.ready?"Your lights, blinds, scenes, sensors and cameras on Home. Link it once by scanning a code with your phone."
+                :L.f("Linked to {0}. Choose what Home shows and how many tiles fit on a page.",House.get(this).name()))));
         locationRow=controls.size();
         controls.add(option(list,"Weather location",()->{Places.Place p=Places.pinned(prefs);return p==null?"Automatic":p.name;},null,this::locationPicker,
             ()->tell(locationAbout())));
@@ -1275,7 +1296,7 @@ public final class MainActivity extends Activity {
     private void chooseTheme(Theme theme,int settingsRow){
         prefs.edit().putString(Theme.KEY,theme.id).apply();suite.theme(theme.id);syncLook();wallpaper.draw();showPage("settings",false);controlsFocus(settingsRow);
     }
-    private ScrollView settingsScroll;private ValueAnimator settingsGlide;private int widgetsRow,locationRow;
+    private ScrollView settingsScroll;private ValueAnimator settingsGlide;private int widgetsRow,locationRow,houseRow;
     /** Scrolls the settings list so the focused row, with room for its lift and shadow (and its group's caption
      *  above the first row of a group), clears the faded edges. */
     private void reveal(View row){
@@ -1299,7 +1320,7 @@ public final class MainActivity extends Activity {
         settingsGlide=ValueAnimator.ofInt(y,target);settingsGlide.setDuration(420);settingsGlide.setInterpolator(ease);
         settingsGlide.addUpdateListener(a->sv.scrollTo(0,(int)a.getAnimatedValue()));settingsGlide.start();
     }
-    private String widgetSummary(){boolean inputs=InputsWidget.available(this,prefs);int n=0;for(String id:WidgetBoard.IDS)if(WidgetBoard.on(prefs,id)&&(inputs||!id.equals("inputs"))&&(Suite.linked||!id.equals("tivi")))n++;return n==0?"Off":L.p(n,"1 on","{0} on");}
+    private String widgetSummary(){boolean inputs=InputsWidget.available(this,prefs);int n=0;for(String id:WidgetBoard.IDS)if(WidgetBoard.on(prefs,id)&&(inputs||!id.equals("inputs"))&&(Suite.linked||!id.equals("tivi"))&&(!id.equals("house")||House.ready&&!House.items(prefs).isEmpty()))n++;return n==0?"Off":L.p(n,"1 on","{0} on");}
     private String locationAbout(){
         Places.Place pinned=Places.pinned(prefs),now=Places.current(this,prefs);
         if(pinned!=null)return L.f("The forecast is for {0}. Choose Automatic to follow the TV's internet connection.",pinned.full());
@@ -1388,6 +1409,190 @@ public final class MainActivity extends Activity {
         }
     }
     private void widgetEditor(){new WidgetEditor();}
+    /* ---------- Home Assistant (House) ---------- */
+    private void houseSettings(){showPage("settings",false);controlsFocus(houseRow);}
+    private void houseMenu(int at){
+        menu(House.get(this).name(),new CharSequence[]{L.t("Choose what to show"),L.f("Tiles on a page: {0}",House.size(prefs)),L.f("Cinema scene: {0}",House.get(this).film().isEmpty()?L.t("None"):House.get(this).filmName()),L.t("Unlink this TV")},-1,choice->{
+            if(choice==0)new HousePicker();
+            else if(choice==1){
+                CharSequence[] sizes=new CharSequence[House.SIZES.length];int now=0;for(int i=0;i<sizes.length;i++){sizes[i]=L.v(String.valueOf(House.SIZES[i]));if(House.SIZES[i]==House.size(prefs))now=i;}
+                menu("Tiles on a page",sizes,now,i->{prefs.edit().putInt(House.SIZE,House.SIZES[i]).apply();houseSettings();});
+            }else if(choice==2)filmChoice();
+            else{House.get(this).unlink();houseSettings();}
+        });
+    }
+    /** The scene or script behind Home's film button. Kept on this TV alone: another room has another scene. */
+    private void filmChoice(){
+        House house=House.get(this);FrameLayout o=openOverlay(0xA6000000);
+        TextView wait=text("Asking Home Assistant…",16,Color.WHITE,"sans-serif");wait.setGravity(Gravity.CENTER);wait.setFocusable(true);wait.setDefaultFocusHighlightEnabled(false);
+        FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,-2);lp.gravity=Gravity.CENTER;o.addView(wait,lp);root.post(wait::requestFocus);
+        WidgetBoard.IO.execute(()->{
+            ArrayList<House.Entry> got=new ArrayList<>();String wrong=null;
+            try{for(House.Entry e:house.list())if(e.thing.id.startsWith("scene.")||e.thing.id.startsWith("script."))got.add(e);if(got.isEmpty())wrong="Home Assistant has no scenes or scripts yet. Create one there, then choose it here.";}
+            catch(House.Refused e){wrong="Home Assistant no longer knows this TV. Unlink it in Settings → Home, then link it again.";}
+            catch(java.io.IOException|RuntimeException e){Diag.warn("House","scenes: "+e.getClass().getSimpleName());wrong="Home Assistant doesn't answer. Check that it's on, then try again.";}
+            final String problem=wrong;
+            root.post(()->{
+                if(overlay!=o)return;closeOverlay(false);
+                if(problem!=null){notice("Cinema scene",problem);return;}
+                CharSequence[] names=new CharSequence[got.size()+1];names[0]=L.t("None");int now=0;
+                for(int i=0;i<got.size();i++){House.Entry e=got.get(i);names[i+1]=L.v(e.thing.name+(e.area.isEmpty()?"":" · "+e.area));if(e.thing.id.equals(house.film()))now=i+1;}
+                menu("Cinema scene",names,now,i->{if(i==0)house.film("","");else house.film(got.get(i-1).thing.id,got.get(i-1).thing.name);houseSettings();});
+            });
+        });
+    }
+    /** A code to scan: the phone opens Home Assistant's own sign-in page, and the TV gets its permission (House.Link). */
+    private void houseLink(){
+        FrameLayout o=openOverlay(0xF20B0B0D);
+        TextView title=text("Link Home Assistant",30,Color.WHITE,"sans-serif-medium");title.setLetterSpacing(-.02f);o.addView(title,pos(560,40,48,92));
+        TextView body=text("Looking for Home Assistant on your network…",15,0xD9FFFFFF,"sans-serif");body.setLineSpacing(px(5),1);o.addView(body,pos(520,96,48,146));
+        TextView note=text("",12.5f,0x99FFFFFF,"sans-serif");note.setLineSpacing(px(4),1);o.addView(note,pos(520,60,48,226));
+        EditText field=new EditText(this);field.setSingleLine(true);field.setText("homeassistant.local:8123");field.setTextColor(Color.WHITE);field.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(17));field.setPadding(px(16),0,px(16),0);
+        field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE|android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        Runnable ring=()->{GradientDrawable bg=shape(0x1FFFFFFF,12);if(field.hasFocus())bg.setStroke(px(1.5f),Color.WHITE);field.setBackground(bg);};ring.run();field.setOnFocusChangeListener((v,f)->ring.run());
+        field.setVisibility(View.GONE);o.addView(field,pos(420,46,48,226));
+        FrameLayout plate=new FrameLayout(this);plate.setBackground(shape(Color.WHITE,22));plate.setVisibility(View.GONE);o.addView(plate,pos(236,236,652,104));
+        ImageView code=new ImageView(this);plate.addView(code,pos(208,208,14,14));
+        TextView address=text("",10.5f,0x99FFFFFF,"monospace");address.setGravity(Gravity.CENTER);address.setSingleLine(true);address.setTextDirection(View.TEXT_DIRECTION_LTR);o.addView(address,pos(300,18,620,352));
+        House.Link[] link=new House.Link[1];
+        link[0]=House.get(this).new Link(url->{
+                if(overlay!=o)return;field.setVisibility(View.GONE);plate.setVisibility(View.VISIBLE);code.setImageBitmap(Qr.art(url,px(208)));address.setText(L.v(url.replaceFirst("^http://","")));
+                body.setText("Scan the code with a phone on the same network, then sign in to Home Assistant there. The TV never sees your password.");
+                note.setText(L.f("Found: {0} ({1}). Every TV is linked on its own, and you can remove it from your profile in Home Assistant.",link[0].title(),link[0].address()));
+            },()->{
+                if(overlay!=o)return;body.setText("Home Assistant wasn't found. Type its address, as you open it in a browser at home.");field.setVisibility(View.VISIBLE);field.requestFocus();
+            },()->{if(overlay!=o)return;closeOverlay(false);houseSettings();root.post(()->new HousePicker());}
+            ,()->{if(overlay==o)body.setText("That didn't work. Scan the code again and sign in to Home Assistant.");});
+        field.setOnEditorActionListener((v,action,e)->{
+            ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);
+            body.setText("Looking for Home Assistant on your network…");link[0].use(field.getText().toString(),"Home Assistant");return true;});
+        overlayCancel=()->link[0].stop();
+        LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);o.addView(list,pos(140,42,48,420));
+        View cancel=menuRow(list,"Cancel",false,()->closeOverlay(true));((TextView)cancel).setGravity(Gravity.CENTER);root.post(cancel::requestFocus);
+        link[0].start();
+    }
+    /** What the House widget shows. On the left the kinds, on the right the things of that kind by room: OK chooses one.
+     *  Under Chosen, Hold OK picks one up and Up and Down move it. */
+    private final class HousePicker {
+        final String[] KIND_NAMES={"Lights","Switches","Blinds and curtains","Scenes","Scripts and buttons","Cameras","Sensors","Contacts and alerts","Climate","Fans","Locks","Alarm"};
+        final FrameLayout o=openOverlay(0xB3000000);
+        final ArrayList<String> chosen=House.items(prefs),kinds=new ArrayList<>();
+        final HashMap<String,House.Entry> known=new HashMap<>();
+        final ArrayList<House.Entry> all=new ArrayList<>(),shown=new ArrayList<>();
+        final TextView hint,sum,wait;final ListView left,right;
+        String kind="",moving;boolean ignoreUp;
+        HousePicker(){
+            overlayCancel=()->root.post(MainActivity.this::houseSettings);
+            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
+            FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(800),px(470));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
+            panel.addView(text("What to show from Home Assistant",24,Color.WHITE,"sans-serif-medium"),pos(520,32,28,24));
+            hint=text("",13,0xB3FFFFFF,"sans-serif");hint.setSingleLine(true);panel.addView(hint,pos(744,18,29,60));
+            sum=text("",13,0xB3FFFFFF,"sans-serif-medium");sum.setGravity(Gravity.END);sum.setSingleLine(true);panel.addView(sum,pos(220,18,552,34));
+            left=list();right=list();panel.addView(left,pos(250,368,20,90));panel.addView(right,pos(500,368,280,90));
+            wait=text("Asking Home Assistant…",15,0xB3FFFFFF,"sans-serif");panel.addView(wait,pos(744,60,29,110));
+            left.setAdapter(new Rows(){
+                public int getCount(){return all.isEmpty()?0:kinds.size();}
+                void fill(Row row,int i){String k=kinds.get(i);int n=0,on=0;for(House.Entry e:all)if(e.thing.kind().equals(k)){n++;if(chosen.contains(e.thing.id))on++;}
+                    row.set(k.isEmpty()?L.t("Chosen"):L.t(KIND_NAMES[Arrays.asList(House.KINDS).indexOf(k)]),"",k.isEmpty()?String.valueOf(chosen.size()):on>0?on+" / "+n:String.valueOf(n),on>0,k.equals(kind));}});
+            right.setAdapter(new Rows(){
+                public int getCount(){return shown.size();}
+                void fill(Row row,int i){House.Entry e=shown.get(i);boolean m=e.thing.id.equals(moving);String says=House.get(MainActivity.this).says(e.thing);
+                    row.set(e.thing.name,e.area.isEmpty()?says:e.area+" · "+says,m?"≡":chosen.contains(e.thing.id)?"✓":"",true,m);}});
+            left.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                public void onItemSelected(AdapterView<?> a,View v,int i,long id){if(!left.hasFocus())return;navigationSound(i);pick(kinds.get(i));}
+                public void onNothingSelected(AdapterView<?> a){}});
+            left.setOnItemClickListener((a,v,i,id)->{if(!shown.isEmpty())right.requestFocus();});
+            left.setOnKeyListener((v,code,e)->{if(L.mirror(code)!=KeyEvent.KEYCODE_DPAD_RIGHT)return L.mirror(code)==KeyEvent.KEYCODE_DPAD_LEFT;if(e.getAction()==KeyEvent.ACTION_DOWN&&!shown.isEmpty()){right.requestFocus();right.setSelection(0);}return true;});
+            right.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                public void onItemSelected(AdapterView<?> a,View v,int i,long id){if(right.hasFocus()&&moving==null)navigationSound(i);}
+                public void onNothingSelected(AdapterView<?> a){}});
+            right.setOnItemClickListener((a,v,i,id)->{if(moving!=null)return;sound();String it=shown.get(i).thing.id;if(!chosen.remove(it))chosen.add(it);save();});
+            right.setOnItemLongClickListener((a,v,i,id)->{String it=shown.get(i).thing.id;if(!kind.isEmpty()||!chosen.contains(it))return false;sound();moving=it;ignoreUp=true;refresh();return true;});
+            right.setOnKeyListener((v,code,e)->{
+                boolean down=e.getAction()==KeyEvent.ACTION_DOWN;
+                if(moving==null){int k=L.mirror(code);if(k!=KeyEvent.KEYCODE_DPAD_LEFT)return k==KeyEvent.KEYCODE_DPAD_RIGHT;if(down){showKind();}return true;}
+                if(code==KeyEvent.KEYCODE_DPAD_CENTER||code==KeyEvent.KEYCODE_ENTER||code==KeyEvent.KEYCODE_BACK){if(!down){if(ignoreUp&&code!=KeyEvent.KEYCODE_BACK)ignoreUp=false;else{moving=null;sound();refresh();}}return true;}
+                if(code==KeyEvent.KEYCODE_DPAD_UP||code==KeyEvent.KEYCODE_DPAD_DOWN){if(down)move(code==KeyEvent.KEYCODE_DPAD_UP?-1:1);return true;}
+                return code==KeyEvent.KEYCODE_DPAD_LEFT||code==KeyEvent.KEYCODE_DPAD_RIGHT;});
+            View.OnFocusChangeListener focus=(v,f)->{((ListView)v).invalidateViews();refresh();};left.setOnFocusChangeListener(focus);right.setOnFocusChangeListener(focus);
+            panel.setFocusable(true);root.post(()->{if(overlay==o&&all.isEmpty())panel.requestFocus();}); // Back works while it loads
+            if(motion()){panel.setScaleX(.96f);panel.setScaleY(.96f);panel.animate().scaleX(1).scaleY(1).setDuration(360).setInterpolator(spring).start();}
+            WidgetBoard.IO.execute(()->{
+                ArrayList<House.Entry> got=null;boolean refused=false;try{got=House.get(MainActivity.this).list();}catch(House.Refused e){refused=true;}catch(java.io.IOException|RuntimeException e){Diag.warn("House","list: "+e.getClass().getSimpleName());}
+                final ArrayList<House.Entry> found=got;final boolean gone=refused;
+                root.post(()->{
+                    if(overlay!=o)return;
+                    if(found==null||found.isEmpty()){wait.setText(gone?"Home Assistant no longer knows this TV. Unlink it in Settings → Home, then link it again.":found==null?"Home Assistant doesn't answer. Check that it's on, then try again.":"Home Assistant has nothing to show here yet.");return;}
+                    all.addAll(found);for(House.Entry e:all)known.put(e.thing.id,e);
+                    kinds.add("");for(String k:House.KINDS)for(House.Entry e:all)if(e.thing.kind().equals(k)){kinds.add(k);break;}
+                    wait.setVisibility(View.GONE);panel.setFocusable(false);String first=chosen.isEmpty()?kinds.get(1):"";
+                    pick(first);showKind();
+                });
+            });
+        }
+        ListView list(){
+            ListView l=new ListView(MainActivity.this);l.setDivider(null);l.setSelector(new android.graphics.drawable.ColorDrawable(0));l.setVerticalScrollBarEnabled(false);l.setItemsCanFocus(false);l.setSoundEffectsEnabled(false);
+            l.setOverScrollMode(View.OVER_SCROLL_NEVER);l.setVerticalFadingEdgeEnabled(true);l.setFadingEdgeLength(px(28));l.setDefaultFocusHighlightEnabled(false);l.setCacheColorHint(0);return l;
+        }
+        /** Focus on the kinds, with the one above in sight. */
+        void showKind(){int i=kinds.indexOf(kind);left.requestFocus();left.setSelectionFromTop(i,i>0?px(54):0);}
+        void pick(String k){
+            kind=k;shown.clear();
+            if(k.isEmpty())for(String id:chosen){House.Entry e=known.get(id);shown.add(e!=null?e:new House.Entry(House.get(MainActivity.this).thing(id),""));}
+            else for(House.Entry e:all)if(e.thing.kind().equals(k))shown.add(e);
+            right.setSelection(0);refresh();
+        }
+        void move(int by){
+            int i=chosen.indexOf(moving),to=i+by;if(to<0||to>=chosen.size())return;Collections.swap(chosen,i,to);
+            shown.clear();for(String id:chosen){House.Entry e=known.get(id);shown.add(e!=null?e:new House.Entry(House.get(MainActivity.this).thing(id),""));}
+            navigationSound(to);save();right.setSelectionFromTop(to,Math.max(0,Math.min(right.getHeight()-px(54),px(54)*Math.min(to,3))));
+        }
+        void save(){prefs.edit().putString(House.ITEMS,String.join(",",chosen)).apply();refresh();}
+        void refresh(){
+            HouseWidget.plan(prefs);int pages=HouseWidget.plan.size();
+            sum.setText(chosen.isEmpty()?"":L.v(L.p(chosen.size(),"1 chosen","{0} chosen")+" · "+L.p(pages,"1 page","{0} pages")));
+            hint.setText(moving!=null?"Up and Down move it. OK puts it down.":kind.isEmpty()?"OK removes it or puts it back. Hold OK to move it.":"OK chooses it. A camera takes the room of two tiles.");
+            ((BaseAdapter)left.getAdapter()).notifyDataSetChanged();((BaseAdapter)right.getAdapter()).notifyDataSetChanged();
+        }
+        abstract class Rows extends BaseAdapter {
+            public Object getItem(int i){return i;}public long getItemId(int i){return i;}
+            public View getView(int i,View old,ViewGroup parent){Row row=old instanceof Row?(Row)old:new Row((ListView)parent);fill(row,i);return row;}
+            abstract void fill(Row row,int i);
+        }
+        /** A row draws itself as the list selects it: the list holds the focus, not its rows. */
+        final class Row extends FrameLayout {
+            final ListView list;final View back;final TextView name,sub,end;boolean mark,held;
+            Row(ListView list){
+                super(MainActivity.this);this.list=list;float w=list==left?250:500;boolean one=list==left;
+                back=new View(MainActivity.this);addView(back,pos(w-16,48,8,3));
+                name=text("",14.5f,Color.WHITE,"sans-serif-medium");name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setGravity(Gravity.CENTER_VERTICAL);addView(name,one?pos(w-100,48,24,3):pos(w-90,20,24,9));
+                sub=text("",11.5f,0x99FFFFFF,"sans-serif");sub.setSingleLine(true);sub.setEllipsize(android.text.TextUtils.TruncateAt.END);addView(sub,pos(w-90,16,24,30));
+                end=text("",one?12.5f:17,Color.WHITE,"sans-serif-medium");end.setGravity(Gravity.CENTER_VERTICAL|Gravity.END);addView(end,pos(60,48,w-84,3));
+                setLayoutParams(new AbsListView.LayoutParams(-1,px(54)));
+            }
+            void set(String n,String s,String e,boolean mark,boolean held){this.mark=mark;this.held=held;name.setText(L.v(n));sub.setText(L.v(s));end.setText(L.v(e));setContentDescription(n+(s.isEmpty()?"":", "+s));paint();}
+            @Override public void setSelected(boolean on){super.setSelected(on);paint();}
+            void paint(){
+                if(end==null)return;boolean lit=isSelected()&&list.hasFocus();int ink=lit?Theme.now.onFocus:Color.WHITE;
+                back.setBackground(shape(lit?Theme.now.focusFill:held?0x2EFFFFFF:0x14FFFFFF,14));name.setTextColor(ink);sub.setTextColor(lit?Theme.alpha(ink,0xB3):0x99FFFFFF);
+                end.setTextColor(lit?ink:mark?Theme.now.light?0xFF7FB6FF:Theme.now.primary:0x99FFFFFF);
+            }
+        }
+    }
+    /** A camera on the whole screen: a new picture about every second. OK or Back closes it. */
+    private void cameraScreen(House.Thing camera){
+        FrameLayout o=openOverlay(0xFF000000);
+        ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.FIT_CENTER);o.addView(image,new FrameLayout.LayoutParams(-1,-1));
+        TextView wait=text("Opening the camera…",15,0xB3FFFFFF,"sans-serif");wait.setGravity(Gravity.CENTER);o.addView(wait,new FrameLayout.LayoutParams(-1,-1));
+        TextView name=text(L.v(camera.name),16,Color.WHITE,"sans-serif-medium");shadow(name,8);o.addView(name,pos(700,24,48,490));
+        o.setFocusable(true);o.setFocusableInTouchMode(true);o.setDefaultFocusHighlightEnabled(false);o.setOnClickListener(v->closeOverlay(false));root.post(o::requestFocus);
+        new Runnable(){int missed;public void run(){
+            if(overlay!=o)return;if(!started){root.postDelayed(this,1000);return;}long from=SystemClock.uptimeMillis();
+            WidgetBoard.IO.execute(()->{Bitmap b=House.get(MainActivity.this).picture(camera.id,root.getWidth(),root.getHeight());
+                root.post(()->{if(overlay!=o)return;if(b!=null){missed=0;image.setImageBitmap(b);wait.setVisibility(View.GONE);}else if(++missed>2){wait.setText("The camera doesn't answer.");wait.setVisibility(View.VISIBLE);}
+                    root.postDelayed(this,Math.max(200,1000-(SystemClock.uptimeMillis()-from)));});});
+        }}.run();
+    }
     /** Settings → Home widgets. OK turns a widget on or off; Hold OK picks it up, Up and Down move it, OK or Back
      *  puts it down. On the right, miniature pages show how the widgets fill Home, updated with every change. */
     private final class WidgetEditor {
@@ -1417,7 +1622,7 @@ public final class MainActivity extends Activity {
         }
         LinearLayout.LayoutParams rowParams(){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,px(48));p.bottomMargin=px(6);return p;}
         final boolean inputs=!InputsWidget.list(MainActivity.this).isEmpty();
-        boolean available(String id){return id.equals("inputs")?inputs:id.equals("tivi")?Suite.linked:true;}
+        boolean available(String id){return id.equals("inputs")?inputs:id.equals("tivi")?Suite.linked:!id.equals("house")||House.ready&&!House.items(prefs).isEmpty();}
         void setHint(){hint.setText(moving!=null?"Up and Down move it. OK puts it down.":"OK turns a widget on or off. Hold OK to move it.");}
         GradientDrawable oval(int color){GradientDrawable d=new GradientDrawable();d.setShape(GradientDrawable.OVAL);d.setColor(color);return d;}
         View row(String id){
@@ -1426,7 +1631,7 @@ public final class MainActivity extends Activity {
             View disc=new View(MainActivity.this);row.addView(disc,pos(32,32,12,11));
             Glyph glyph=new Glyph(MainActivity.this).kind(WidgetBoard.glyph(id));row.addView(glyph,pos(18,18,19,18));
             TextView name=text(WidgetBoard.title(id),15,Color.WHITE,"sans-serif-medium");row.addView(name,pos(280,19,56,9));
-            TextView about=text(available(id)?WidgetBoard.about(id):id.equals("inputs")?"Only on TVs: a TV stick has no HDMI inputs.":"Install the TiVì app to add your channels.",11.5f,0x99FFFFFF,"sans-serif");
+            TextView about=text(available(id)?WidgetBoard.about(id):id.equals("inputs")?"Only on TVs: a TV stick has no HDMI inputs.":id.equals("house")?"Link Home Assistant in Settings → Home first.":"Install the TiVì app to add your channels.",11.5f,0x99FFFFFF,"sans-serif");
             about.setSingleLine(true);about.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(about,pos(288,15,56,31));
             View track=new View(MainActivity.this),knob=new View(MainActivity.this);row.addView(track,pos(40,24,368,15));row.addView(knob,pos(20,20,370,17));
             TextView grip=text("≡",22,Theme.now.onFocus,"sans-serif-medium");grip.setGravity(Gravity.CENTER);grip.setAlpha(0);row.addView(grip,pos(40,24,368,13));

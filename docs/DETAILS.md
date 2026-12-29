@@ -24,8 +24,14 @@ Android TV.
   background is the theme's own.
 - **Works with the TiVì app.** With TiVì on the same TV, the theme is one for both, Home can show your favourite
   channels with what is on now (it needs TiVì's beta 0.8b4 or newer; OK goes straight to the channel), and the launcher's settings follow you to the other
-  TVs at home through the sharing already set up in TiVì: a network share or, from beta 0.8b5, Google Drive (by invitation only for
-  now). Addresses, passwords and accounts stay in TiVì.
+  TVs at home through the sharing already set up in TiVì: a network share or, from beta 0.8b5, Google Drive.
+  Addresses, passwords and accounts stay in TiVì.
+- **Your house, with Home Assistant.** Settings → Home → *Home Assistant* finds it on your network and shows a code: scan
+  it with a phone, sign in there, and choose what the *House* widget shows. Lights, switches and fans toggle, blinds open,
+  close and stop, scenes, scripts and buttons run; sensors, contacts, climate, locks and the alarm are only shown. 4, 6 or 8
+  tiles fit on a page, and a camera takes two: a new picture every 10 seconds, about one a second in full screen (pictures,
+  not video). *Cinema scene* in the same menu puts a round button beside Settings on Home, which starts the scene or
+  script this TV keeps for films.
 - **Screensaver.** After a few minutes on Home: the time, the weather and the latest films and series from TiVì, or,
   without TiVì, over the theme's background. Chosen as the TV's screensaver, it shows in every app. Where the TV's settings don't
   offer it: `adb shell settings put secure screensaver_components com.iptvapp.launcher/dev.luma.tv.SaverDream`.
@@ -37,7 +43,7 @@ Android TV.
   when *Automatic updates* is off). A new version downloads in the background, is checked against the checksum
   GitHub publishes and must carry the same signature as the TiVì Launcher on your TV. Then, in Settings → *Updates*:
   - *Automatic* installs it while the TV sleeps or an app is open, and Home shows *What's new* afterwards.
-  - *Notify only* puts a small *Update available* button in Home's corner; one press shows what's new and installs.
+  - *Notify only* puts a round button with an arrow beside Settings on Home; one press shows what's new and installs.
   - *Off* never looks by itself; *Check for updates* still works.
   - Android TV 12 and newer install the update silently; older TVs show their own *Install* dialog, after you allow
     TiVì Launcher once in *Unknown sources*.
@@ -138,6 +144,11 @@ TiVì Launcher has no analytics, advertising ID or account. The list of apps, yo
 and settings stay on the TV; with sharing set up in TiVì, TiVì also keeps the settings on
 your network share or in your Google Drive, encrypted.
 
+With Home Assistant linked, the TV talks straight to it. You sign in on Home Assistant's own page on your phone, so the TV
+never sees the password; it keeps a permission of its own, which *Unlink this TV* or your Home Assistant profile takes back.
+What to show follows you to the other TVs through TiVì's sharing; the permission, the address and the cinema scene don't.
+The connection is open only while the House widget is in use.
+
 Updates: every six hours TiVì Launcher asks GitHub's API for this repository's list of releases (a conditional request that
 sends nothing about you or the TV beyond what any web request does), and downloads the APK of a newer release from
 GitHub. *Automatic updates → Off* stops these requests.
@@ -151,7 +162,7 @@ time zone's main city. Settings → *Weather location* pins a city instead, and 
 sends what you type to Open-Meteo. And the poster pictures that your apps link in their Continue
 watching list. Up Next reads that list on the TV. Now Playing needs notification access only because Android hands
 media controls to notification listeners; TiVì Launcher reads no notifications. TiVì Launcher never
-sees a password or token.
+sees a password.
 
 *Report a problem* sends nothing by itself. While its code is on screen, and for a quarter of an hour at most, the
 TV serves the report to the phone that scanned it (a one-time key in the code, on its own port, 8660); closing the

@@ -51,15 +51,33 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 
 ---
 
+## <img src="docs/readme/i-domotica.webp" width="30" align="top" alt=""> La casa nella Home, con Home Assistant
+
+Se in casa hai [Home Assistant](https://www.home-assistant.io/), il launcher lo trova da solo sulla rete e ne mostra i dispositivi nel riquadro **Casa**.
+
+<img src="docs/readme/casa.webp" width="100%" alt="La casa a portata di telecomando: luci, tapparelle, sensori e telecamere nella Home">
+
+- **Scegli tu cosa vedere**: luci, prese, tende e tapparelle, scene, script, sensori e telecamere, da un elenco diviso per tipo. **OK** accende, spegne, apre o chiude.
+- **4, 6 o 8 riquadri per pagina**: la disposizione si adatta da sola e le pagine si scorrono con destra e sinistra.
+- **Telecamere**: occupano due riquadri, con un'immagine ogni dieci secondi. **OK** le apre a tutto schermo, con circa un'immagine al secondo.
+- **Scena cinema**: un tondo con il ciak accanto alla rotella attiva la scena o lo script che hai scelto per i film. Ogni TV ha la sua.
+
+**Come si collega**: Impostazioni › Home › **Home Assistant**, inquadri il codice con il telefono e accedi lì. Si fa una volta su ogni TV. Poi scegli cosa mostrare e, dallo stesso menu, la **Scena cinema**.
+
+> [!NOTE]
+> La TV non vede mai la tua password e parla solo con il tuo Home Assistant, senza passare da altri servizi. Il permesso resta su quella TV: lo togli con «Scollega questa TV» o dal tuo profilo in Home Assistant. Serrature, allarme e termostato si vedono soltanto: dal telecomando non si comandano.
+
+---
+
 ## <img src="docs/readme/i-funzioni.webp" width="30" align="top" alt=""> E poi c'è tutto il resto
 
 | Funzione | Cosa fa |
 |---|---|
 | 🏠 **Home pulita** | Le tue app e nient'altro: niente pubblicità né righe sponsorizzate |
-| 🧩 **Widget a pagine** | A seguire, meteo, canali TiVì, ingressi HDMI, musica e comandi rapidi |
+| 🧩 **Widget a pagine** | A seguire, meteo, casa, canali TiVì, ingressi HDMI, musica e comandi rapidi |
 | 🔢 **App come vuoi tu** | Le sposti con le frecce, in tre dimensioni e su più righe, a mano o per uso |
 | 🧭 **Solo l'essenziale** | Cinque categorie di impostazioni, come in TiVì, e due disposizioni della Home: con i widget o solo app |
-| 🪶 **Leggero** | Meno di mezzo megabyte, senza microfono né accessibilità fra i permessi |
+| 🪶 **Leggero** | Circa mezzo megabyte, senza microfono né accessibilità fra i permessi |
 | 🔄 **Aggiornamenti** | Si aggiorna da solo da questa pagina, anche mentre la TV dorme |
 
 Tutti i dettagli, la privacy e come compilarlo sono in [docs/DETAILS.md](docs/DETAILS.md) (in inglese).
@@ -70,6 +88,9 @@ Tutti i dettagli, la privacy e come compilarlo sono in [docs/DETAILS.md](docs/DE
 <p>
   <img src="docs/screenshots/home-vetro.jpg" width="49%" alt="Home con il tema Vetro">
   <img src="docs/screenshots/canali-vetro.jpg" width="49%" alt="I canali di TiVì nella Home">
+  <img src="docs/screenshots/casa.jpg" width="49%" alt="La casa nella Home, con Home Assistant">
+  <img src="docs/screenshots/scena-cinema.jpg" width="49%" alt="Il pulsante Scena cinema nella barra in alto">
+  <img src="docs/screenshots/casa-elenco.jpg" width="49%" alt="La scelta di cosa mostrare da Home Assistant">
   <img src="docs/screenshots/home-natale.jpg" width="49%" alt="Home con il tema Natale">
   <img src="docs/screenshots/canali-natale.jpg" width="49%" alt="I canali di TiVì con il tema Natale">
   <img src="docs/screenshots/salvaschermo.jpg" width="49%" alt="Salvaschermo con le ultime aggiunte">
@@ -77,7 +98,7 @@ Tutti i dettagli, la privacy e come compilarlo sono in [docs/DETAILS.md](docs/DE
   <img src="docs/screenshots/uguale-su-tutte.jpg" width="49%" alt="Impostazioni: Uguale su tutte le TV">
 </p>
 
-<sub>Video, console e meteo nelle schermate della Home sono di esempio.</sub>
+<sub>Video, console, meteo e casa nelle schermate della Home sono di esempio.</sub>
 
 </details>
 
@@ -119,6 +140,7 @@ Su ogni TV si fa la stessa cosa, nello stesso modo:
 1. Installa [**TiVì**](https://github.com/mantovanellimatteo/tivi) e imposta la **Condivisione** (Impostazioni › Condivisione; nella stabile 0.7.4 e nella beta 0.8b4 la voce si chiama «Share di rete»).
 2. Installa **TiVì Launcher** e rispondi sì quando chiede di diventare la Home.
 3. Fatto: tema, app e widget arrivano dalle altre TV.
+4. Se usi **Home Assistant**, collega anche questa TV con il suo codice: cosa mostrare arriva dalle altre, il permesso e la scena cinema no.
 
 Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Uguale su tutte le TV**. Il tema resta quello di TiVì.
 
@@ -128,14 +150,19 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> Novità per versione
 
+### 1.4
+- **La casa nella Home, con Home Assistant**: luci, prese, tende e tapparelle, scene, script, sensori e telecamere in un nuovo riquadro. Lo colleghi inquadrando un codice con il telefono e scegli tu cosa vedere, con 4, 6 o 8 riquadri per pagina.
+- **Scena cinema**: un pulsante nella barra in alto attiva la scena che hai scelto per i film, diversa per ogni TV.
+- **«Aggiornamento disponibile» come in TiVì**: è un tondo con la freccia accanto alla rotella.
+
 ### 1.3.2
 - **Pillola «Novità» come in TiVì**: dopo un aggiornamento compare accanto alla rotella con lo stesso aspetto di quella di TiVì: colore pieno del tema, stelline e la sola scritta «Novità».
 
-### 1.3.1
-- **Salvaschermo più ordinato**: per i titoli senza un'immagine larga la locandina sta in basso a sinistra, con il titolo accanto. Prima finiva dietro a ora e meteo.
-
 <details>
 <summary><b>Versioni precedenti</b></summary>
+
+### 1.3.1
+- **Salvaschermo più ordinato**: per i titoli senza un'immagine larga la locandina sta in basso a sinistra, con il titolo accanto. Prima finiva dietro a ora e meteo.
 
 ### 1.3
 - **Google Drive, oltre alla share di rete**: se in TiVì scegli Google Drive, anche le impostazioni del launcher passano da una TV all'altra da lì, senza NAS e senza impostare niente nel launcher. Serve la beta di TiVì 0.8b5 o successiva.
