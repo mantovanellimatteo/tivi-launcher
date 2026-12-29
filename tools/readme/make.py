@@ -3,6 +3,7 @@
 
 The same method and style as the TiVì app's README: the screenshots are set in 3D with HTML and CSS and photographed by
 headless Chrome. Needs Google Chrome and cwebp (brew install webp).  Usage: python3 tools/readme/make.py [name ...]
+en/<name> is the same picture with English words (EN), for README.en.md.
 Before adding a screenshot: no personal data (use the demo: --es luma.demo promo), channel names and logos blurred.
 """
 import pathlib, re, subprocess, sys, tempfile
@@ -176,8 +177,39 @@ PICTURES = {
 }
 
 
+# The English pictures: these words in place of the Italian ones. The screenshots stay as they are.
+EN = {
+    "copertina": {"La Home della TV,<br>in sintonia con TiVì.": "The TV's home screen,<br>in tune with TiVì.",
+                  "Le tue app, i tuoi canali e niente pubblicità. Stesso stile, stesso tema e stesse impostazioni, su tutte le TV di casa.":
+                  "Your apps, your channels and no ads. Same style, same theme and same settings, on every TV in the house."},
+    "numeri": {"TiVì e il launcher,<br>un solo stile": "TiVì and the launcher,<br>one style", "7 temi": "7 themes", "Gli stessi di TiVì,<br>cambiano insieme": "The same as TiVì's,<br>they change together",
+               "Google TV<br>e Android TV": "Google TV<br>and Android TV", "0 pubblicità": "0 ads", "Nessun account,<br>nessun tracciamento": "No account,<br>no tracking",
+               "19 lingue": "19 languages", "Segue quella<br>della TV": "Follows<br>the TV's own"},
+    "insieme": {"Insieme a TiVì": "Together with TiVì", "I tuoi canali,<br>già nella Home.": "Your channels,<br>right on Home.",
+                "I preferiti di TiVì con il programma in onda e quanto manca. Premi OK e sei sul canale.": "Your TiVì favourites with what's on now and how long is left. Press OK and you're on the channel.",
+                "Canali preferiti": "Favourite channels", "In onda ora": "On now", "Un solo tema": "One theme"},
+    "casa": {"La casa,<br>a portata di telecomando.": "Your house,<br>on the remote.",
+             "Luci, tapparelle, sensori e telecamere nella Home, e una scena cinema a un tasto di distanza.": "Lights, blinds, sensors and cameras on Home, and a cinema scene one press away.",
+             "Un QR e sei collegato": "Linked with a QR", "Fino a 8 riquadri": "Up to 8 tiles", "Scena cinema": "Cinema scene"},
+    "tutte-le-tv": {"Su tutte le tue TV": "On all your TVs", "Lo imposti una volta,<br>vale per tutta la casa.": "Set it up once,<br>for the whole house.",
+                    "Usa la Condivisione già impostata in TiVì: tema, app e widget ti seguono da una TV all'altra.": "It uses the sharing already set up in TiVì: theme, apps and widgets follow you from one TV to another.",
+                    "Come in TiVì": "Same as TiVì", "Dati cifrati": "Encrypted", "Password solo in TiVì": "Passwords stay in TiVì"},
+    "salvaschermo": {"Salvaschermo": "Screensaver", "Anche a riposo,<br>è bella da vedere.": "Lovely to look at,<br>even at rest.",
+                     "Ora, meteo e le ultime aggiunte di TiVì a tutto schermo. Nella Home o su tutta la TV.": "Time, weather and TiVì's latest additions in full screen. On Home or across the whole TV.",
+                     "Ultime aggiunte": "Latest additions", "Orologio": "Clock", "Meteo": "Weather"},
+    "temi": {"Sette temi": "Seven themes", "Cambi abito a TiVì,<br>cambia anche la Home.": "Dress up TiVì,<br>and Home follows.",
+             "Scegli il tema in una delle due app e l'altra la segue: vetro, tinte scure, un tema chiaro e il Natale.": "Pick a theme in either app and the other follows: glass, dark shades, a light one and Christmas.",
+             "Vetro": "Glass", "Natale": "Christmas", "Viola": "Violet", "Mattone": "Brick"},
+    "p-scarica": {"Scarica l'APK": "Get the APK"}, "p-installa": {"Come si installa": "How to install"}, "p-novita": {"Novità": "News"}, "p-tivi": {"Scopri TiVì": "Discover TiVì"},
+}
+
+
 def make(name):
-    wide, high, body = PICTURES[name]()
+    wide, high, body = PICTURES[name.removeprefix("en/")]()
+    if name.startswith("en/"):
+        for italian, english in EN[name[3:]].items():
+            if f">{italian}<" not in body: raise SystemExit(f"{name}: {italian!r} is not in the picture")
+            body = body.replace(f">{italian}<", f">{english}<")
     k = 2 if high < 100 else 1.5
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         t = pathlib.Path(t)
@@ -191,6 +223,6 @@ def make(name):
 
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "en").mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(4) as ex:
-        for line in ex.map(make, sys.argv[1:] or PICTURES): print(line)
+        for line in ex.map(make, sys.argv[1:] or [*PICTURES, *(f"en/{n}" for n in EN)]): print(line)

@@ -2045,11 +2045,11 @@
   ],
   "code": "if(!series&&min>0)parts.add(min<60?L.f(\"{0} min\",min):min%60==0?L.f(\"{0} h\",min/60):L.f(\"{0} h {1} min\",min/60,min%60));"
  },
- "Purple": {
+ "Violet": {
   "where": [
    "Theme.java:18"
   ],
-  "code": "new Theme(\"viola\",\"Purple\",false,false,0xFF0E0F13,0xFF1A1B22,0xFF262833,0xFFB9A3FF,0xFF21005D,0xFFF1EFF7,0xFFB4B1C0,0xFFF7F4FF,0xFF14121C,0xFF9B6BFF,0xFFFFFFFF,new float[0][]),"
+  "code": "new Theme(\"viola\",\"Violet\",false,false,0xFF0E0F13,0xFF1A1B22,0xFF262833,0xFFB9A3FF,0xFF21005D,0xFFF1EFF7,0xFFB4B1C0,0xFFF7F4FF,0xFF14121C,0xFF9B6BFF,0xFFFFFFFF,new float[0][]),"
  },
  "Light and blue": {
   "where": [
@@ -2057,11 +2057,11 @@
   ],
   "code": "new Theme(\"azzurro\",\"Light and blue\",true,false,0xFFF3F6FA,0xFFFFFFFF,0xFFE4EBF4,0xFF0A7CFF,0xFFFFFFFF,0xFF0E1726,0xFF4A5668,0xFF0A7CFF,0xFFFFFFFF,0xFF00B2FF,0xFFFFFFFF,new float[0][]),"
  },
- "Sugar paper": {
+ "Slate blue": {
   "where": [
    "Theme.java:20"
   ],
-  "code": "new Theme(\"zucchero\",\"Sugar paper\",false,false,0xFF0C1117,0xFF161E28,0xFF202A36,0xFF93B4D8,0xFF0A1E33,0xFFEDF2F7,0xFFAAB6C3,0xFFEAF1F8,0xFF0F1720,0xFF5FB0FF,0xFF041A33,new float[0][]),"
+  "code": "new Theme(\"zucchero\",\"Slate blue\",false,false,0xFF0C1117,0xFF161E28,0xFF202A36,0xFF93B4D8,0xFF0A1E33,0xFFEDF2F7,0xFFAAB6C3,0xFFEAF1F8,0xFF0F1720,0xFF5FB0FF,0xFF041A33,new float[0][]),"
  },
  "Black and teal": {
   "where": [

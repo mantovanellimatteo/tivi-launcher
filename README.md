@@ -1,3 +1,5 @@
+<p align="center"><b>🇮🇹 Italiano</b> &nbsp;·&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
+
 <p align="center">
   <img src="docs/readme/copertina.webp" width="100%" alt="TiVì Launcher: la Home della TV, in sintonia con TiVì. Le tue app, i tuoi canali e niente pubblicità, su tutte le TV di casa">
 </p>
