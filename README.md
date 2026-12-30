@@ -157,7 +157,7 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 - **Cinque temi nuovi**: **Viola**, **Carta da zucchero** e **Mattone**, piatti e senza aloni, **Vetro liquido**, con lastre trasparenti e bordi che riflettono, e **Blu satellite**, da decoder, con angoli vivi e bagliori.
 - **Chiaro o scuro**: i primi tre hanno due versioni. Con *Automatico* sono chiari di giorno e scuri dal tramonto, calcolato sulla città del meteo, senza Internet.
 - **Temi tolti**: Nero e petrolio diventa Carta da zucchero scuro, Chiaro e azzurro diventa Carta da zucchero chiaro, Natale diventa Viola scuro.
-- **Con TiVì**: Blu satellite e la scelta fra chiaro e scuro arrivano con la prossima versione di TiVì. Fino ad allora, sulle TV collegate, il launcher non li propone e le due app possono avere colori diversi.
+- **Con TiVì**: Blu satellite e la scelta fra chiaro e scuro richiedono la beta di TiVì [**0.9b2**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.9b2) o successiva. Con le versioni precedenti, sulle TV collegate, il launcher non li propone e le due app possono avere colori diversi.
 - **Loghi dei canali**: sui riquadri chiari la targhetta scura c'è solo dietro quelli bianchi.
 
 ### 1.4

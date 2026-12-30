@@ -156,7 +156,7 @@ Want one TV to be different? There, turn off Settings › System › **Same on e
 - **Five new themes**: **Violet**, **Slate blue** and **Brick**, flat and with no glow, **Liquid glass**, with clear slabs and edges that reflect, and **Satellite blue**, set-top box style, with sharp corners and light flares.
 - **Light or dark**: the first three come in two versions. *Automatic* is light by day and dark from sunset, worked out for the weather's city, with no Internet.
 - **Themes removed**: Black and teal becomes dark Slate blue, Light and blue becomes light Slate blue, Christmas becomes dark Violet.
-- **With TiVì**: Satellite blue and the choice between light and dark come with TiVì's next version. Until then, on linked TVs the launcher doesn't offer them, and the two apps can have different colours.
+- **With TiVì**: Satellite blue and the choice between light and dark need TiVì's beta [**0.9b2**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.9b2) or later. With earlier versions, on linked TVs the launcher doesn't offer them, and the two apps can have different colours.
 - **Channel logos**: on pale tiles, only white logos get the dark plate.
 
 ### 1.4
