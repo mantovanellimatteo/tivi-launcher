@@ -53,7 +53,7 @@ final class NowPlayingWidget extends Widget {
         super(context,host,WidgetBoard.width("music"));
         sessions=(MediaSessionManager)context.getSystemService(Context.MEDIA_SESSION_SERVICE);
         listener=new ComponentName(context,MediaListener.class);
-        art=new FrameLayout(context);art.setClipToOutline(true);art.setBackground(round(light()?0x14000000:0x1AFFFFFF,14));art.setElevation(px(3));addView(art,pos(ART,ART,PAD,PAD));
+        art=new FrameLayout(context);art.setClipToOutline(true);art.setBackground(round(light()?0x14000000:0x1AFFFFFF,14));art.setElevation(px(Theme.lift(3)));addView(art,pos(ART,ART,PAD,PAD));
         artGlyph=new Glyph(context).kind("note").color(ink(0x80));art.addView(artGlyph,pos(40,40,(ART-40)/2,(ART-40)/2));
         artImage=new ImageView(context);artImage.setScaleType(ImageView.ScaleType.CENTER_CROP);art.addView(artImage,new LayoutParams(-1,-1));
         float tw=w-TX-PAD;
@@ -78,7 +78,7 @@ final class NowPlayingWidget extends Widget {
         FrameLayout b=new FrameLayout(getContext());View disc=new View(getContext());b.addView(disc,new LayoutParams(-1,-1));
         Glyph g=new Glyph(getContext()).kind(kind);float gs=size*.46f;b.addView(g,pos(gs,gs,(size-gs)/2,(size-gs)/2));
         b.setPivotX(px(size/2));b.setPivotY(px(size/2));
-        control(b,index,1.14f,f->{disc.setBackground(oval(f?focusFill():restFill()));g.color(f?focusInk():ink(0xF2));},()->hero(),action);
+        control(b,index,1.14f,f->{disc.setBackground(round(f?focusFill():restFill(),size/2));g.color(f?focusInk():ink(0xF2));},()->hero(),action);
         addView(b,pos(size,size,x,y));return b;
     }
     private TextView pill(String label,int index,Runnable action){return pill(label,index,null,action);}

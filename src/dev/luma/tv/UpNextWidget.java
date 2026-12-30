@@ -156,7 +156,7 @@ final class UpNextWidget extends Widget {
     private View card(Item item,int slot){
         Context c=getContext();
         FrameLayout cell=new FrameLayout(c);cell.setClipChildren(false);
-        FrameLayout face=new FrameLayout(c);face.setClipToOutline(true);face.setElevation(px(2));
+        FrameLayout face=new FrameLayout(c);face.setClipToOutline(true);face.setElevation(px(Theme.lift(2)));
         GradientDrawable bg=round(item.allow?(light()?0x14000000:0x1AFFFFFF):0xFF1C1C1E,16);face.setBackground(bg);
         cell.addView(face,pos(cardW,cardH,0,0));
         if(item.allow){
@@ -174,7 +174,7 @@ final class UpNextWidget extends Widget {
                 View fill=new View(c);fill.setBackground(round(Theme.now.primary,2));face.addView(fill,pos((cardW-20)*item.progress,4,10,cardH-12));
             }
         }
-        GradientDrawable rim=round(Color.TRANSPARENT,16);rim.setStroke(px(3),focusFill());rim.setAlpha(0);face.setForeground(rim);
+        GradientDrawable rim=Theme.rim(16,host.unit(),light());rim.setAlpha(0);face.setForeground(rim);
         TextView title=text(L.v(item.title),13,ink(0xF2),"sans-serif-medium");cell.addView(title,pos(cardW,17,1,cardH+9));
         TextView line=text(item.line==null?"":item.line,11.5f,ink(0x99),"sans-serif");cell.addView(line,pos(cardW,15,1,cardH+28));cell.setTag(line);
         face.setPivotX(px(cardW/2));face.setPivotY(px(cardH/2));
@@ -184,7 +184,7 @@ final class UpNextWidget extends Widget {
             if(motion()){face.animate().scaleX(s).scaleY(s).translationY(f?-px(2):0).setDuration(f?460:300).setInterpolator(f?spring:ease).start();
                 title.animate().translationY(f?px(5):0).setDuration(300).setInterpolator(ease).start();line.animate().translationY(f?px(5):0).setDuration(300).setInterpolator(ease).start();}
             else{face.setScaleX(s);face.setScaleY(s);}
-            face.setElevation(px(f?14:2));rim.setAlpha(f?255:0);cell.setTranslationZ(px(f?20:0));
+            face.setElevation(px(Theme.lift(f?14:2)));rim.setAlpha(f?255:0);cell.setTranslationZ(px(f?20:0));
             if(f){host.hero("upnext:"+item.key,item.title,item.detail);host.step(slot);}
         });
         cell.setOnClickListener(v->{host.open();press(face,1.08f);open(item);});

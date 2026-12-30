@@ -16,7 +16,7 @@
 <p align="center">🌐 <a href="https://www.mantovanelli.org/"><b>mantovanelli.org</b></a>, il sito con tutti i progetti · <a href="https://www.mantovanelli.org/tivi/">La pagina di TiVì</a></p>
 
 <p align="center">
-  <img src="docs/readme/numeri.webp" width="100%" alt="Una suite con TiVì. Sette temi. Da Android 8 in su. Nessuna pubblicità, nessun account. 19 lingue">
+  <img src="docs/readme/numeri.webp" width="100%" alt="Una suite con TiVì. Cinque temi. Da Android 8 in su. Nessuna pubblicità, nessun account. 19 lingue">
 </p>
 
 ---
@@ -37,9 +37,10 @@ Con [**TiVì**](https://github.com/mantovanellimatteo/tivi) sulla stessa TV, la 
 - **Ti segue da una TV all'altra**: tema, ordine delle app, widget e disposizione della Home. Animazioni e lingua restano proprie di ogni TV.
 - **Le password restano in TiVì**: il launcher non le vede mai, e le impostazioni condivise sono cifrate.
 
-<img src="docs/readme/temi.webp" width="100%" alt="Sette temi: cambi abito a TiVì, cambia anche la Home">
+<img src="docs/readme/temi.webp" width="100%" alt="Cinque temi: cambi abito a TiVì, cambia anche la Home">
 
 - **Un tema solo**: lo cambi in una delle due app e l'altra la segue. Barra in alto, colori e selezione sono gli stessi.
+- **Chiaro o scuro**: Viola, Carta da zucchero e Mattone hanno due versioni. Con **Automatico** sono chiari di giorno e scuri dal tramonto. **Vetro liquido** e **Blu satellite** ne hanno una sola.
 
 <img src="docs/readme/salvaschermo.webp" width="100%" alt="Salvaschermo: ora, meteo e ultime aggiunte di TiVì">
 
@@ -88,19 +89,19 @@ Tutti i dettagli, la privacy e come compilarlo sono in [docs/DETAILS.md](docs/DE
 <summary><b>Guarda le schermate</b></summary>
 
 <p>
-  <img src="docs/screenshots/home-vetro.jpg" width="49%" alt="Home con il tema Vetro">
+  <img src="docs/screenshots/home-vetro.jpg" width="49%" alt="Home con il tema Vetro liquido">
   <img src="docs/screenshots/canali-vetro.jpg" width="49%" alt="I canali di TiVì nella Home">
   <img src="docs/screenshots/casa.jpg" width="49%" alt="La casa nella Home, con Home Assistant">
   <img src="docs/screenshots/scena-cinema.jpg" width="49%" alt="Il pulsante Scena cinema nella barra in alto">
   <img src="docs/screenshots/casa-elenco.jpg" width="49%" alt="La scelta di cosa mostrare da Home Assistant">
-  <img src="docs/screenshots/home-natale.jpg" width="49%" alt="Home con il tema Natale">
-  <img src="docs/screenshots/canali-natale.jpg" width="49%" alt="I canali di TiVì con il tema Natale">
+  <img src="docs/screenshots/home-chiaro.jpg" width="49%" alt="Home con il tema Viola chiaro">
+  <img src="docs/screenshots/canali-satellite.jpg" width="49%" alt="I canali di TiVì con il tema Blu satellite">
   <img src="docs/screenshots/salvaschermo.jpg" width="49%" alt="Salvaschermo con le ultime aggiunte">
   <img src="docs/screenshots/impostazioni.jpg" width="49%" alt="Impostazioni divise per categoria, come in TiVì">
   <img src="docs/screenshots/uguale-su-tutte.jpg" width="49%" alt="Impostazioni: Uguale su tutte le TV">
 </p>
 
-<sub>Video, console, meteo e casa nelle schermate della Home sono di esempio.</sub>
+<sub>Video, canali, console, meteo e casa nelle schermate della Home sono di esempio.</sub>
 
 </details>
 
@@ -152,16 +153,23 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> Novità per versione
 
+### 1.5
+- **Cinque temi nuovi**: **Viola**, **Carta da zucchero** e **Mattone**, piatti e senza aloni, **Vetro liquido**, con lastre trasparenti e bordi che riflettono, e **Blu satellite**, da decoder, con angoli vivi e bagliori.
+- **Chiaro o scuro**: i primi tre hanno due versioni. Con *Automatico* sono chiari di giorno e scuri dal tramonto, calcolato sulla città del meteo, senza Internet.
+- **Temi tolti**: Nero e petrolio diventa Carta da zucchero scuro, Chiaro e azzurro diventa Carta da zucchero chiaro, Natale diventa Viola scuro.
+- **Con TiVì**: Blu satellite e la scelta fra chiaro e scuro arrivano con la prossima versione di TiVì. Fino ad allora, sulle TV collegate, il launcher non li propone e le due app possono avere colori diversi.
+- **Loghi dei canali**: sui riquadri chiari la targhetta scura c'è solo dietro quelli bianchi.
+
 ### 1.4
 - **La casa nella Home, con Home Assistant**: luci, prese, tende e tapparelle, scene, script, sensori e telecamere in un nuovo riquadro. Lo colleghi inquadrando un codice con il telefono e scegli tu cosa vedere, con 4, 6 o 8 riquadri per pagina.
 - **Scena cinema**: un pulsante nella barra in alto attiva la scena che hai scelto per i film, diversa per ogni TV.
 - **«Aggiornamento disponibile» come in TiVì**: è un tondo con la freccia accanto alla rotella.
 
-### 1.3.2
-- **Pillola «Novità» come in TiVì**: dopo un aggiornamento compare accanto alla rotella con lo stesso aspetto di quella di TiVì: colore pieno del tema, stelline e la sola scritta «Novità».
-
 <details>
 <summary><b>Versioni precedenti</b></summary>
+
+### 1.3.2
+- **Pillola «Novità» come in TiVì**: dopo un aggiornamento compare accanto alla rotella con lo stesso aspetto di quella di TiVì: colore pieno del tema, stelline e la sola scritta «Novità».
 
 ### 1.3.1
 - **Salvaschermo più ordinato**: per i titoli senza un'immagine larga la locandina sta in basso a sinistra, con il titolo accanto. Prima finiva dietro a ora e meteo.

@@ -58,7 +58,9 @@ final class NavBar extends ViewGroup {
         setWillNotDraw(false);setClipChildren(false);for(Tab t:tabs)addView(t);
     }
     void clock(boolean shown){int e=shown?Math.round(62*unit):0;if(e!=end){end=e;if(getWidth()>0){place();snap();}}}
-    void theme(){logo.setColorFilter(Theme.now.primary,PorterDuff.Mode.MULTIPLY);invalidate();}
+    /** Around the focused capsule, in the theme that has one. */
+    private Drawable frame;
+    void theme(){frame=null;logo.setColorFilter(Theme.now.primary,PorterDuff.Mode.MULTIPLY);invalidate();}
 
     /** Where a tab starts when the tabs are open by these amounts; Settings, the last, sits at the far end. */
     private int x(int index,float[] open){
@@ -111,11 +113,14 @@ final class NavBar extends ViewGroup {
         shade=f>=1?toShade:fromShade+(toShade-fromShade)*f;shown=f>=1?fill:(int)argb.evaluate(f,fromFill,fill);invalidate();
     }
     @Override protected void onDraw(Canvas c){
-        float h=getHeight();
+        float h=getHeight(),round=Theme.now.beam?2*unit:h/2;
         int lh=Math.round(34*unit),lw=Math.round(39.2f*unit),lx=L.rtl()?getWidth()-lw:0,ly=Math.round((h-lh)/2);logo.setBounds(lx,ly,lx+lw,ly+lh);logo.draw(c);
         if(target<0||Float.isNaN(capX))return;
         // A soft shadow made of stacked halos: a real one is worked out again at every step of the glide.
-        if(shade>0){paint.setColor(Theme.alpha(0xFF000000,Math.round(19*shade)));for(int k=1;k<=5;k++){float g=k*2.5f*unit;c.drawRoundRect(capX-g,-g+4*unit,capX+capW+g,h+g+4*unit,h/2+g,h/2+g,paint);}}
-        paint.setColor(shown);c.drawRoundRect(capX,0,capX+capW,h,h/2,h/2,paint);
+        // The flat themes have a mere line of it, attached to the capsule.
+        if(shade>0&&Theme.now.flat()){paint.setColor(Theme.alpha(0xFF000000,Math.round(41*shade)));c.drawRoundRect(capX,unit,capX+capW,h+unit,round,round,paint);}
+        else if(shade>0){paint.setColor(Theme.alpha(0xFF000000,Math.round(19*shade)));for(int k=1;k<=5;k++){float g=k*2.5f*unit;c.drawRoundRect(capX-g,-g+4*unit,capX+capW+g,h+g+4*unit,Theme.now.beam?g:h/2+g,Theme.now.beam?g:h/2+g,paint);}}
+        paint.setColor(shown);c.drawRoundRect(capX,0,capX+capW,h,round,round,paint);
+        if(shade>0&&Theme.now.beam){if(frame==null)frame=Theme.rim(0,unit,false);frame.setBounds(Math.round(capX),0,Math.round(capX+capW),getHeight());frame.setAlpha(Math.round(255*shade));frame.draw(c);}
     }
 }

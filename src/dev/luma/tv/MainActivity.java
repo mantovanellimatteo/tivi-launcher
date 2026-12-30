@@ -80,6 +80,8 @@ public final class MainActivity extends Activity {
             if (!started) return;
             if (clock != null) clock.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()));
             if(page.equals("home")&&heroDescription!=null&&"@greeting".equals(heroKey)&&!today().contentEquals(heroDescription.getText()))heroDescription.setText(today());
+            // Sunrise or sunset, for a theme that follows them.
+            if(Theme.mode(prefs).equals("auto")&&Theme.read(MainActivity.this,prefs)!=Theme.now){suiteLate=true;if(overlay==null&&moving.isEmpty())applySuite();}
             // Next tick on the minute: the clock and a midnight's new date change on time.
             long ms=System.currentTimeMillis()%60000;handler.postDelayed(this,Math.min(15000,60000-ms+40));
         }
@@ -297,14 +299,14 @@ public final class MainActivity extends Activity {
         lp.setMarginStart(px(x)); lp.topMargin = px(y); return lp;
     }
     private GradientDrawable shape(int color, float radius) {
-        GradientDrawable gd = new GradientDrawable(); gd.setColor(color); gd.setCornerRadius(px(radius)); return gd;
+        return Theme.shape(color,radius,unit);
     }
     /** Text and glyph colour with the given alpha: near-black in a light theme, white elsewhere. */
     private int ink(int alpha){return Theme.ink(light,alpha);}
     /** Unfocused cards: the theme's surface. */
     private int glass(){return Theme.now.surface;}
-    private void shadow(TextView t,float radius){if(light)t.setShadowLayer(0,0,0,0);else t.setShadowLayer(px(radius),0,px(1),0x55000000);}
-    private void syncLook(){Theme.now=Theme.ALL[Theme.index(prefs.getString(Theme.KEY,""))];light=Theme.now.light;}
+    private void shadow(TextView t,float radius){if(light||Theme.now.flat())t.setShadowLayer(0,0,0,0);else t.setShadowLayer(px(radius),0,px(1),0x55000000);}
+    private void syncLook(){Theme.now=Theme.read(this,prefs);light=Theme.now.light;}
     /** Colours of the parts that stay across pages: tab bar and clock. */
     private void paintChrome(){
         if(tabBar!=null)tabBar.theme();
@@ -722,7 +724,7 @@ public final class MainActivity extends Activity {
         if(!L.rtl())row.setTextDirection(View.TEXT_DIRECTION_LTR);   // "العربية" in the language menu lines up with the other names
         row.setSingleLine(true);row.setEllipsize(android.text.TextUtils.TruncateAt.END);row.setFocusable(true);row.setFocusableInTouchMode(true);row.setSoundEffectsEnabled(false);
         if(checked)row.setCompoundDrawablePadding(px(8));
-        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(f?shape(Theme.now.focusFill,16):null);row.setTextColor(f?Theme.now.onFocus:Color.WHITE);row.setText(checked?L.v("✓  "+shown):shown);};
+        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(f?shape(Theme.dark().focusFill,16):null);row.setTextColor(f?Theme.dark().onFocus:Color.WHITE);row.setText(checked?L.v("✓  "+shown):shown);};
         paint.run();
         row.setOnFocusChangeListener((v,f)->{paint.run();row.animate().cancel();if(motion())row.animate().scaleX(f?1.02f:1).scaleY(f?1.02f:1).setDuration(240).setInterpolator(ease).start();if(f)navigationSound(list.indexOfChild(row));});
         row.setOnClickListener(v->{sound();action.run();});
@@ -733,7 +735,7 @@ public final class MainActivity extends Activity {
     /** dress adds to a row, by its index, or is null. */
     private void menu(String title,CharSequence[] items,int checked,java.util.function.IntConsumer pick,java.util.function.ObjIntConsumer<TextView> dress){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));
         int rows=Math.min(items.length,7);float h=74+rows*46+18;
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(400),px(h));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         TextView t=text(title,20,Color.WHITE,"sans-serif-medium");t.setSingleLine(true);t.setEllipsize(android.text.TextUtils.TruncateAt.END);panel.addView(t,pos(352,28,24,24));
@@ -747,7 +749,7 @@ public final class MainActivity extends Activity {
     }
     private void notice(String title,String message){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(440),px(260));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text(title,22,Color.WHITE,"sans-serif-medium"),pos(392,30,24,26));
         TextView body=text(message,14,0xC7FFFFFF,"sans-serif");body.setLineSpacing(px(5),1);panel.addView(body,pos(392,140,24,66));
@@ -769,7 +771,7 @@ public final class MainActivity extends Activity {
     /** Credits, links and a QR code to the source. */
     private void aboutScreen(){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(600),px(330));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text("Luma TV",26,Color.WHITE,"sans-serif-medium"),pos(380,34,26,24));
         panel.addView(text(L.f("Version {0}",version()),13,0x99FFFFFF,"sans-serif"),pos(380,18,27,62));
@@ -1046,7 +1048,7 @@ public final class MainActivity extends Activity {
     /** Android's standard installer needs "Install unknown apps" for Luma, once. */
     private void allowInstalls(){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(460),px(238));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         TextView head=text("Allow Luma to install updates",22,Color.WHITE,"sans-serif-medium");head.setMaxLines(1); // longer in other languages: it shrinks to one line
         head.setAutoSizeTextTypeUniformWithConfiguration(px(14),px(22),1,android.util.TypedValue.COMPLEX_UNIT_PX);panel.addView(head,pos(412,30,24,26));
@@ -1071,7 +1073,7 @@ public final class MainActivity extends Activity {
     private TextView liveButton(LinearLayout list,java.util.function.Supplier<CharSequence> label,Runnable action){
         TextView row=text("",15,Color.WHITE,"sans-serif-medium");row.setGravity(Gravity.CENTER);row.setPadding(px(14),0,px(14),0);
         row.setSingleLine(true);row.setEllipsize(android.text.TextUtils.TruncateAt.END);row.setFocusable(true);row.setFocusableInTouchMode(true);row.setSoundEffectsEnabled(false);
-        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(f?shape(Theme.now.focusFill,16):shape(0x14FFFFFF,16));row.setTextColor(f?Theme.now.onFocus:Color.WHITE);row.setText(L.v(label.get().toString()));};
+        Runnable paint=()->{boolean f=row.hasFocus();row.setBackground(f?shape(Theme.dark().focusFill,16):shape(0x14FFFFFF,16));row.setTextColor(f?Theme.dark().onFocus:Color.WHITE);row.setText(L.v(label.get().toString()));};
         paint.run();row.setTag(paint);
         row.setOnFocusChangeListener((v,f)->{paint.run();row.animate().cancel();if(motion())row.animate().scaleX(f?1.03f:1).scaleY(f?1.03f:1).setDuration(240).setInterpolator(ease).start();if(f)navigationSound(list.indexOfChild(row));});
         row.setOnClickListener(v->{sound();action.run();});
@@ -1097,7 +1099,7 @@ public final class MainActivity extends Activity {
     /** Luma X.Y: its date and size, what's new, and Update now / Later. Follows the download as it runs. */
     private void updateDialog(Updater.Release r){
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(560),px(380));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text(L.f("Luma {0}",r.version),24,Color.WHITE,"sans-serif-medium"),pos(500,32,28,24));
         ArrayList<String> facts=new ArrayList<>();
@@ -1134,7 +1136,7 @@ public final class MainActivity extends Activity {
         updater.whatsNewSeen();
         Updater.Release r=updater.current();
         FrameLayout o=openOverlay(0xA6000000);
-        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
+        FrameLayout panel=new FrameLayout(this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(560),px(360));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
         panel.addView(text(L.f("What's new in Luma {0}",updater.version()),24,Color.WHITE,"sans-serif-medium"),pos(500,32,28,24));
         String from=prefs.getString("update_from","");
@@ -1213,8 +1215,15 @@ public final class MainActivity extends Activity {
         // The themes themselves, each with its picture, as in TiVì's Appearance page.
         TextView about=text("The colours of the whole launcher, the same as in TiVì.",14,Theme.now.text2,"sans-serif");
         LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,-2);ap.topMargin=-px(6);ap.bottomMargin=px(16);list.addView(about,ap);
-        for(Theme theme:Theme.ALL){
-            int row=controls.size();SettingRow r=option(list,theme.name,theme==Theme.now?()->"✓":null,null,()->chooseTheme(theme,row),()->{});
+        if(suite.modes()){
+            int row=controls.size(),mode=Arrays.asList(Theme.MODES).indexOf(Theme.mode(prefs));
+            controls.add(option(list,"Light or dark",()->THEME_MODES[mode],null,()->menu("Light or dark",THEME_MODES,mode,choice->chooseTheme(Theme.now.id,Theme.MODES[choice],row)),
+                ()->tell("For Violet, Slate blue and Brick. Automatic is light by day and dark from sunset.")));
+        }
+        boolean day=Theme.day(this,prefs);
+        for(Theme one:Theme.ALL){
+            if(!suite.knows(one))continue;Theme theme=one.version(day&&one.flat());
+            int row=controls.size();SettingRow r=option(list,theme.name,theme==Theme.now?()->"✓":null,null,()->chooseTheme(theme.id,Theme.mode(prefs),row),()->{});
             r.picture(theme.picture(px(112),px(52)));controls.add(r);
         }
         controls.add(option(list,"Fluid motion",null,"motion",()->{},()->tell("Springy focus and gentle depth. Turn off for a calmer, simpler screen.")));
@@ -1293,8 +1302,11 @@ public final class MainActivity extends Activity {
         if(kept>0)sv.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){@Override public void onLayoutChange(View v,int l,int tp,int rt,int bt,int ol,int ot,int or,int ob){sv.removeOnLayoutChangeListener(this);sv.scrollTo(0,kept);}});
         if(focus)root.post(()->{if(shown<settingsCategories.size())settingsCategories.get(shown).requestFocus();});
     }
-    private void chooseTheme(Theme theme,int settingsRow){
-        prefs.edit().putString(Theme.KEY,theme.id).apply();suite.theme(theme.id);syncLook();wallpaper.draw();showPage("settings",false);controlsFocus(settingsRow);
+    private static final String[] THEME_MODES={"Automatic","Light@@theme","Dark@@theme"};
+    private void chooseTheme(String id,String mode,int settingsRow){
+        boolean turned=!mode.equals(Theme.mode(prefs)),other=!id.equals(Theme.now.id);
+        // The answer TiVì gave was for the old mode.
+        prefs.edit().putString(Theme.KEY,id).putString(Theme.MODE,mode).remove(Theme.TOLD_AT).apply();suite.look(other?id:null,turned?mode:null);syncLook();wallpaper.draw();showPage("settings",false);controlsFocus(settingsRow);
     }
     private ScrollView settingsScroll;private ValueAnimator settingsGlide;private int widgetsRow,locationRow,houseRow;
     /** Scrolls the settings list so the focused row, with room for its lift and shadow (and its group's caption
@@ -1338,7 +1350,7 @@ public final class MainActivity extends Activity {
         final Runnable search=this::search;
         ArrayList<Places.Place> found;String status;int generation;boolean jump;
         LocationPicker(){
-            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));panel.setClipChildren(false);
+            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));panel.setClipChildren(false);
             // Near the top, not centred: the TV's keyboard covers the lower part of the screen, and the window does not pan.
             FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(520),px(152+(SHOWN+1)*46+14));lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;lp.topMargin=px(28);o.addView(panel,lp);
             panel.addView(text("Weather location",22,Color.WHITE,"sans-serif-medium"),pos(472,30,24,24));
@@ -1483,7 +1495,7 @@ public final class MainActivity extends Activity {
         String kind="",moving;boolean ignoreUp;
         HousePicker(){
             overlayCancel=()->root.post(MainActivity.this::houseSettings);
-            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));
+            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));
             FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(800),px(470));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
             panel.addView(text("What to show from Home Assistant",24,Color.WHITE,"sans-serif-medium"),pos(520,32,28,24));
             hint=text("",13,0xB3FFFFFF,"sans-serif");hint.setSingleLine(true);panel.addView(hint,pos(744,18,29,60));
@@ -1573,9 +1585,9 @@ public final class MainActivity extends Activity {
             void set(String n,String s,String e,boolean mark,boolean held){this.mark=mark;this.held=held;name.setText(L.v(n));sub.setText(L.v(s));end.setText(L.v(e));setContentDescription(n+(s.isEmpty()?"":", "+s));paint();}
             @Override public void setSelected(boolean on){super.setSelected(on);paint();}
             void paint(){
-                if(end==null)return;boolean lit=isSelected()&&list.hasFocus();int ink=lit?Theme.now.onFocus:Color.WHITE;
-                back.setBackground(shape(lit?Theme.now.focusFill:held?0x2EFFFFFF:0x14FFFFFF,14));name.setTextColor(ink);sub.setTextColor(lit?Theme.alpha(ink,0xB3):0x99FFFFFF);
-                end.setTextColor(lit?ink:mark?Theme.now.light?0xFF7FB6FF:Theme.now.primary:0x99FFFFFF);
+                if(end==null)return;boolean lit=isSelected()&&list.hasFocus();int ink=lit?Theme.dark().onFocus:Color.WHITE;
+                back.setBackground(shape(lit?Theme.dark().focusFill:held?0x2EFFFFFF:0x14FFFFFF,14));name.setTextColor(ink);sub.setTextColor(lit?Theme.alpha(ink,0xB3):0x99FFFFFF);
+                end.setTextColor(lit?ink:mark?Theme.dark().primary:0x99FFFFFF);
             }
         }
     }
@@ -1584,7 +1596,7 @@ public final class MainActivity extends Activity {
         FrameLayout o=openOverlay(0xFF000000);
         ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.FIT_CENTER);o.addView(image,new FrameLayout.LayoutParams(-1,-1));
         TextView wait=text("Opening the camera…",15,0xB3FFFFFF,"sans-serif");wait.setGravity(Gravity.CENTER);o.addView(wait,new FrameLayout.LayoutParams(-1,-1));
-        TextView name=text(L.v(camera.name),16,Color.WHITE,"sans-serif-medium");shadow(name,8);o.addView(name,pos(700,24,48,490));
+        TextView name=text(L.v(camera.name),16,Color.WHITE,"sans-serif-medium");name.setShadowLayer(px(8),0,px(1),0x55000000);o.addView(name,pos(700,24,48,490));
         o.setFocusable(true);o.setFocusableInTouchMode(true);o.setDefaultFocusHighlightEnabled(false);o.setOnClickListener(v->closeOverlay(false));root.post(o::requestFocus);
         new Runnable(){int missed;public void run(){
             if(overlay!=o)return;if(!started){root.postDelayed(this,1000);return;}long from=SystemClock.uptimeMillis();
@@ -1607,7 +1619,7 @@ public final class MainActivity extends Activity {
             for(String id:prefs.getString("widget_off","").split(","))if(!id.isEmpty())off.add(id);
             FrameLayout o=openOverlay(0xB3000000);
             overlayCancel=()->root.post(()->{showPage("settings",false);controlsFocus(widgetsRow);});
-            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(24));panel.setClipChildren(false);
+            FrameLayout panel=new FrameLayout(MainActivity.this);panel.setBackground(shape(Theme.panel(),24));panel.setElevation(px(Theme.lift(24)));panel.setClipChildren(false);
             float h=Math.max(440,98+order.size()*54+20); // grows with the number of widgets
             FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(px(760),px(h));lp.gravity=Gravity.CENTER;o.addView(panel,lp);
             panel.addView(text("Home widgets",24,Color.WHITE,"sans-serif-medium"),pos(420,32,28,26));
@@ -1634,13 +1646,13 @@ public final class MainActivity extends Activity {
             TextView about=text(available(id)?WidgetBoard.about(id):id.equals("inputs")?"Only on TVs: a TV stick has no HDMI inputs.":id.equals("house")?"Link Home Assistant in Settings → Home first.":"Install the TiVì app to add your channels.",11.5f,0x99FFFFFF,"sans-serif");
             about.setSingleLine(true);about.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(about,pos(288,15,56,31));
             View track=new View(MainActivity.this),knob=new View(MainActivity.this);row.addView(track,pos(40,24,368,15));row.addView(knob,pos(20,20,370,17));
-            TextView grip=text("≡",22,Theme.now.onFocus,"sans-serif-medium");grip.setGravity(Gravity.CENTER);grip.setAlpha(0);row.addView(grip,pos(40,24,368,13));
+            TextView grip=text("≡",22,Theme.dark().onFocus,"sans-serif-medium");grip.setGravity(Gravity.CENTER);grip.setAlpha(0);row.addView(grip,pos(40,24,368,13));
             Runnable paint=()->{
                 boolean f=row.hasFocus(),m=id.equals(moving),lit=f||m,on=!off.contains(id)&&available(id);
-                row.setBackground(shape(lit?Theme.now.focusFill:0x14FFFFFF,16));
-                name.setTextColor(lit?Theme.now.onFocus:Color.WHITE);about.setTextColor(lit?Theme.alpha(Theme.now.onFocus,0xB3):0x99FFFFFF);
-                disc.setBackground(oval(on?Theme.now.primary:lit?0x1A000000:0x26FFFFFF));glyph.color(on?Theme.now.onPrimary:lit?Theme.now.onFocus:0xCCFFFFFF);
-                track.setBackground(shape(Theme.track(on,lit&&!Theme.now.light),12));knob.setBackground(shape(Theme.knob(on),10));
+                row.setBackground(shape(lit?Theme.dark().focusFill:0x14FFFFFF,16));
+                name.setTextColor(lit?Theme.dark().onFocus:Color.WHITE);about.setTextColor(lit?Theme.alpha(Theme.dark().onFocus,0xB3):0x99FFFFFF);
+                disc.setBackground(oval(on?Theme.dark().primary:lit?Theme.now.beam?0x33FFFFFF:0x1A000000:0x26FFFFFF));glyph.color(on?Theme.dark().onPrimary:lit?Theme.dark().onFocus:0xCCFFFFFF);
+                track.setBackground(shape(Theme.track(Theme.dark(),on,lit&&!Theme.now.beam),12));knob.setBackground(shape(Theme.knob(Theme.dark(),on),10));
                 float x=on?px(L.rtl()?-16:16):0;knob.animate().cancel();if(motion())knob.animate().translationX(x).setDuration(260).setInterpolator(spring).start();else knob.setTranslationX(x);
                 track.setAlpha(m?0:1);knob.setAlpha(m?0:1);grip.setAlpha(m?1:0);
                 row.setAlpha(available(id)?1:.5f);
@@ -1665,7 +1677,7 @@ public final class MainActivity extends Activity {
         void lift(View row,boolean f){
             boolean m=moving!=null&&row.hasFocus();float s=m?1.045f:f?1.02f:1;row.animate().cancel();
             if(motion())row.animate().scaleX(s).scaleY(s).setDuration(300).setInterpolator(spring).start();else{row.setScaleX(s);row.setScaleY(s);}
-            row.setElevation(px(m?22:f?10:0));row.setTranslationZ(px(m?10:0));
+            row.setElevation(px(Theme.lift(m?22:f?10:0)));row.setTranslationZ(px(m?10:0));
         }
         /** Swaps the picked-up row with its neighbour. The neighbour moves in the list (the focused row stays
          *  attached, so it keeps focus) and both glide from their old places. */
@@ -1760,7 +1772,7 @@ public final class MainActivity extends Activity {
             setBackground(shape(f?Theme.focus(light):Theme.tint(light),16));name.setTextColor(f?on:ink(0xFF));about.setTextColor(f?Theme.alpha(on,0xB3):ink(0xB3));
             if(detail!=null)detail.setTextColor(f?on:Theme.now.primary);
             if(toggle==null)return;
-            boolean set=settingEnabled(toggle);setSelected(set);track.setBackground(shape(Theme.track(set,f?Color.luminance(Theme.focus(light))>.5f:light),14));knob.setBackground(shape(Theme.knob(set),10));
+            boolean set=settingEnabled(toggle);setSelected(set);track.setBackground(shape(Theme.track(Theme.now,set,f?Color.luminance(Theme.focus(light))>.5f:light),14));knob.setBackground(shape(Theme.knob(Theme.now,set),10));
             float x=set?px(L.rtl()?-20:20):0;knob.animate().cancel();if(motion()&&isAttachedToWindow())knob.animate().translationX(x).setDuration(260).setInterpolator(spring).start();else knob.setTranslationX(x);
         }
     }
@@ -1787,16 +1799,16 @@ public final class MainActivity extends Activity {
         Tile(App item,int number,int columns,float k) {
             super(MainActivity.this);app=item;index=number;this.columns=columns;column=number%columns;
             setClipChildren(false);setClipToPadding(false);setFocusable(true);setFocusableInTouchMode(true);setSoundEffectsEnabled(false);
-            face=new FrameLayout(MainActivity.this);radius=16*k;face.setClipToOutline(true);face.setElevation(px(2));face.setCameraDistance(px(900));
+            face=new FrameLayout(MainActivity.this);radius=16*k;face.setClipToOutline(true);face.setElevation(px(Theme.lift(2)));face.setCameraDistance(px(900));
             light=new Shine();light.setAlpha(0);face.addView(light,new FrameLayout.LayoutParams(-1,-1));
-            rim=shape(Color.TRANSPARENT,16*k);rim.setStroke(px(3),Theme.focus(MainActivity.this.light));rim.setAlpha(0);face.setForeground(rim);
+            rim=Theme.rim(16*k,unit,MainActivity.this.light);rim.setAlpha(0);face.setForeground(rim);
             addView(face,pos(132*k,76*k,0,0));
             label=text("",Math.max(11.5f,13.5f*k),ink(0xFF),"sans-serif-medium");label.setGravity(Gravity.CENTER);label.setSingleLine(true);label.setEllipsize(android.text.TextUtils.TruncateAt.END);label.setAlpha(0);shadow(label,6);
             addView(label,pos(132*k+28,22,-14,76*k+12));
             movement=new TileMotion(this);show(app,new Art(app));
             setOnFocusChangeListener((v,f)-> {
                 movement.focus(f);
-                face.setElevation(px(f?14:2));rim.setAlpha(f?255:0);
+                face.setElevation(px(Theme.lift(f?14:2)));rim.setAlpha(f?255:0);
                 label.animate().cancel();if(motion())label.animate().alpha(f?1:0).translationY(f?0:-px(3)).setDuration(f?260:140).setInterpolator(ease).start();else label.setAlpha(f?1:0);
                 setTranslationZ(px(f?20:0));held();
                 if(f) {
@@ -1846,7 +1858,7 @@ public final class MainActivity extends Activity {
         void held(){
             boolean h=app.pkg.equals(moving)&&hasFocus();if(label==null)return;
             label.setText(L.v(h?"‹  "+app.label+"  ›":app.label));
-            rim.setStroke(px(h?4.5f:3),h&&Theme.now.primary!=Theme.focus(MainActivity.this.light)?Theme.now.primary:Theme.focus(MainActivity.this.light));
+            rim.setStroke(px(h?4.5f:Theme.now.beam?1.5f:3),h&&Theme.now.primary!=Theme.focus(MainActivity.this.light)?Theme.now.primary:Theme.frame(MainActivity.this.light));
             if(movement.held!=h){movement.held=h;movement.start();}
         }
         @Override protected void onDetachedFromWindow(){movement.stop();super.onDetachedFromWindow();}
@@ -1904,7 +1916,7 @@ public final class MainActivity extends Activity {
             float k=getWidth()/(float)px(132);c.save();c.scale(k,k);
             float w=getWidth()/k,h=getHeight()/k;dw=w;dh=h;
             bounds.set(0,0,w,h);
-            p.setColor(app.color);p.setShader(null);c.drawRoundRect(bounds,px(16),px(16),p);
+            p.setColor(app.color);p.setShader(null);c.drawRoundRect(bounds,px(Theme.corner(16)),px(Theme.corner(16)),p);
             String pkg=app.pkg;
             if(pkg.equals("com.google.android.youtube.tv")) {
                 float cx=w/2,cy=h/2;
@@ -1940,8 +1952,12 @@ public final class MainActivity extends Activity {
                 float bw=app.banner.getWidth()*ratio,bh=app.banner.getHeight()*ratio;
                 bounds.set((w-bw)/2,(h-bh)/2,(w+bw)/2,(h+bh)/2);p.setAlpha(255);c.drawBitmap(app.banner,null,bounds,p);
             } else drawIcon(c,app.icon,48);
-            p.setShader(finish);
-            bounds.set(0,0,w,h);c.drawRoundRect(bounds,px(16),px(16),p);p.setShader(null);
+            bounds.set(0,0,w,h);float r=px(Theme.corner(16));
+            if(!Theme.now.flat()){p.setShader(finish);c.drawRoundRect(bounds,r,r,p);p.setShader(null);}
+            if(!Theme.now.beam){
+                // The glass's edge; in a flat theme a hairline, for a tile of the same colour as the background.
+                p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(px(1)/k);p.setColor(Theme.alpha(Theme.now.text,0x24));if(Theme.now.glass){p.setColor(Color.WHITE);p.setShader(Theme.reflection(bounds,false));}float i=px(1)/k/2;bounds.inset(i,i);c.drawRoundRect(bounds,r-i,r-i,p);p.setShader(null);p.setStyle(Paint.Style.FILL);
+            }
             c.restore();
         }
         private void drawIcon(Canvas c,Bitmap icon,float size) {float s=px(size);bounds.set((dw-s)/2,(dh-s)/2,(dw+s)/2,(dh+s)/2);p.setAlpha(255);c.drawBitmap(icon,null,bounds,p);}
@@ -1955,7 +1971,7 @@ public final class MainActivity extends Activity {
         @Override protected void onSizeChanged(int w,int h,int ow,int oh){
             paint.setShader(new LinearGradient(-w*.4f,0,w*.95f,h,new int[]{0x00FFFFFF,0x40FFFFFF,0x00FFFFFF},new float[]{0,.5f,1},Shader.TileMode.CLAMP));
         }
-        @Override protected void onDraw(Canvas canvas){canvas.drawRect(0,0,getWidth(),getHeight(),paint);}
+        @Override protected void onDraw(Canvas canvas){if(!Theme.now.flat())canvas.drawRect(0,0,getWidth(),getHeight(),paint);}
     }
 
     /** The theme's own background, on a surface of its own: what moves above never draws it again. At half size, as

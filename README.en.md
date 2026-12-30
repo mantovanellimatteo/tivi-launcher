@@ -16,7 +16,7 @@
 <p align="center">🌐 <a href="https://www.mantovanelli.org/tivi-launcher/en/"><b>TiVì Launcher's page</b></a> · <a href="https://www.mantovanelli.org/">mantovanelli.org</a> (in Italian)</p>
 
 <p align="center">
-  <img src="docs/readme/en/numeri.webp" width="100%" alt="One suite with TiVì. Seven themes. Android 8 and up. No ads, no account. 19 languages">
+  <img src="docs/readme/en/numeri.webp" width="100%" alt="One suite with TiVì. Five themes. Android 8 and up. No ads, no account. 19 languages">
 </p>
 
 <p align="center"><sub>The launcher speaks 19 languages, English included. The screenshots on this page show it in Italian.</sub></p>
@@ -39,9 +39,10 @@ With [**TiVì**](https://github.com/mantovanellimatteo/tivi/blob/main/README.en.
 - **It follows you from one TV to another**: theme, app order, widgets and Home layout. Animations and language stay as they are on each TV.
 - **Passwords stay in TiVì**: the launcher never sees them, and the shared settings are encrypted.
 
-<img src="docs/readme/en/temi.webp" width="100%" alt="Seven themes: dress up TiVì, and Home follows">
+<img src="docs/readme/en/temi.webp" width="100%" alt="Five themes: dress up TiVì, and Home follows">
 
 - **One theme**: change it in either app and the other follows. The top bar, colours and focus are the same.
+- **Light or dark**: Violet, Slate blue and Brick come in two versions. **Automatic** is light by day and dark from sunset. **Liquid glass** and **Satellite blue** have one version each.
 
 <img src="docs/readme/en/salvaschermo.webp" width="100%" alt="Screensaver: time, weather and TiVì's latest additions">
 
@@ -87,19 +88,19 @@ All the details, privacy and how to build it are in [docs/DETAILS.md](docs/DETAI
 <summary><b>See the screens</b></summary>
 
 <p>
-  <img src="docs/screenshots/home-vetro.jpg" width="49%" alt="Home with the Glass theme">
+  <img src="docs/screenshots/home-vetro.jpg" width="49%" alt="Home with the Liquid glass theme">
   <img src="docs/screenshots/canali-vetro.jpg" width="49%" alt="TiVì channels on Home">
   <img src="docs/screenshots/casa.jpg" width="49%" alt="The house on Home, with Home Assistant">
   <img src="docs/screenshots/scena-cinema.jpg" width="49%" alt="The Cinema scene button in the top bar">
   <img src="docs/screenshots/casa-elenco.jpg" width="49%" alt="Choosing what to show from Home Assistant">
-  <img src="docs/screenshots/home-natale.jpg" width="49%" alt="Home with the Christmas theme">
-  <img src="docs/screenshots/canali-natale.jpg" width="49%" alt="TiVì channels with the Christmas theme">
+  <img src="docs/screenshots/home-chiaro.jpg" width="49%" alt="Home with the light Violet theme">
+  <img src="docs/screenshots/canali-satellite.jpg" width="49%" alt="TiVì channels with the Satellite blue theme">
   <img src="docs/screenshots/salvaschermo.jpg" width="49%" alt="Screensaver with the latest additions">
   <img src="docs/screenshots/impostazioni.jpg" width="49%" alt="Settings by category, like TiVì">
   <img src="docs/screenshots/uguale-su-tutte.jpg" width="49%" alt="Settings: Same on every TV">
 </p>
 
-<sub>Videos, consoles, weather and house in the Home screenshots are made up.</sub>
+<sub>Videos, channels, consoles, weather and house in the Home screenshots are made up.</sub>
 
 </details>
 
@@ -151,13 +152,17 @@ Want one TV to be different? There, turn off Settings › System › **Same on e
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> What's new
 
+### 1.5
+- **Five new themes**: **Violet**, **Slate blue** and **Brick**, flat and with no glow, **Liquid glass**, with clear slabs and edges that reflect, and **Satellite blue**, set-top box style, with sharp corners and light flares.
+- **Light or dark**: the first three come in two versions. *Automatic* is light by day and dark from sunset, worked out for the weather's city, with no Internet.
+- **Themes removed**: Black and teal becomes dark Slate blue, Light and blue becomes light Slate blue, Christmas becomes dark Violet.
+- **With TiVì**: Satellite blue and the choice between light and dark come with TiVì's next version. Until then, on linked TVs the launcher doesn't offer them, and the two apps can have different colours.
+- **Channel logos**: on pale tiles, only white logos get the dark plate.
+
 ### 1.4
 - **Your house on Home, with Home Assistant**: lights, switches, blinds and curtains, scenes, scripts, sensors and cameras in a new widget. Link it by scanning a code with your phone and choose what to see, with 4, 6 or 8 tiles to a page.
 - **Cinema scene**: a button in the top bar starts the scene you chose for films, a different one for each TV.
 - **“Update available” like TiVì's**: a round button with an arrow beside Settings.
-
-### 1.3.2
-- **“What's new” button like TiVì's**: after an update it appears beside Settings, in the theme's full colour.
 
 Earlier versions are in the [Releases](../../releases), in Italian.
 

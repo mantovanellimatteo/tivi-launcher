@@ -17,7 +17,10 @@ abstract class Widget extends FrameLayout {
     boolean active;
     Widget(Context context,WidgetBoard.Host host,float width){
         super(context);this.host=host;w=width;setClipChildren(false);setClipToPadding(false);
-        GradientDrawable bg=round(Theme.card(light()),24);bg.setStroke(Math.max(1,px(.8f)),Theme.edge(light()));setBackground(bg);
+        GradientDrawable card=round(Theme.card(light()),24);
+        if(!Theme.now.glass){setBackground(card);return;}
+        // A large slab is costly to draw at every frame of what glides nearby: the GPU keeps it as a picture.
+        View slab=new View(context);slab.setBackground(card);slab.setLayerType(LAYER_TYPE_HARDWARE,null);addView(slab,new LayoutParams(-1,-1));
     }
     /** Starts or stops the widget's own work (listeners, timers); only the visible page is active. */
     void setActive(boolean value){active=value;}
@@ -39,7 +42,7 @@ abstract class Widget extends FrameLayout {
         TextView t=Lang.text(getContext());t.setText(value);t.setTextColor(color);t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(size));
         t.setTypeface(size>=19&&family.equals("sans-serif-medium")?Typeface.create("sans-serif",Typeface.BOLD):Typeface.create(family,Typeface.NORMAL));t.setIncludeFontPadding(false);t.setSingleLine(true);t.setEllipsize(android.text.TextUtils.TruncateAt.END);return t;
     }
-    GradientDrawable round(int color,float radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(px(radius));return d;}
+    GradientDrawable round(int color,float radius){return Theme.shape(color,radius,host.unit());}
     GradientDrawable oval(int color){GradientDrawable d=new GradientDrawable();d.setShape(GradientDrawable.OVAL);d.setColor(color);return d;}
     /** Makes a view a focusable control with the shared lift, sound and hero text. */
     void control(View v,int index,float scale,java.util.function.Consumer<Boolean> paint,java.util.function.Supplier<String[]> hero,Runnable click){
@@ -47,7 +50,7 @@ abstract class Widget extends FrameLayout {
         v.setOnFocusChangeListener((view,f)->{
             paint.accept(f);v.animate().cancel();float s=f?scale:1;
             if(motion())v.animate().scaleX(s).scaleY(s).setDuration(f?460:300).setInterpolator(f?spring:ease).start();else{v.setScaleX(s);v.setScaleY(s);}
-            v.setElevation(px(f?12:0));
+            v.setElevation(px(Theme.lift(f?12:0)));
             if(f){String[] h=hero.get();host.hero(h[0],h[1],h[2]);host.step(index);}
         });
         v.setOnClickListener(view->{host.open();press(v,scale);click.run();});
@@ -69,7 +72,7 @@ abstract class Widget extends FrameLayout {
         String[] hero(){return new String[]{"tile:"+key,name.getText().toString(),detail};}
         void paint(){
             setBackground(round(focused?focusFill():restFill(),16));
-            int discFill=on?(tint==0?Theme.now.primary:tint):focused?(light()?0x33FFFFFF:0x1A000000):(light()?0x14000000:0x24FFFFFF);
+            int discFill=on?(tint==0?Theme.now.primary:tint):focused?(light()||Theme.now.beam?0x33FFFFFF:0x1A000000):(light()?0x14000000:0x24FFFFFF);
             disc.setBackground(oval(discFill));
             glyph.color(on?(tint==0?Theme.now.onPrimary:Color.WHITE):focused?focusInk():ink(0xE6));
             name.setTextColor(focused?focusInk():ink(0xF2));state.setTextColor(focused?(focusInk()&0x00FFFFFF|0xA6000000):ink(0x99));

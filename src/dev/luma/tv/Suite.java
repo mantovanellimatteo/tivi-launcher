@@ -60,8 +60,14 @@ final class Suite {
         pulled=SystemClock.elapsedRealtime();
         slow.execute(()->{if(share&&call("sync",null)!=null)quick.execute(this::exchange);});
     }
-    /** The theme chosen here, for TiVì too. Kept until TiVì has it. */
-    void theme(String id){book.edit().putString("theme_out",id).apply();changed();}
+    /** False for a theme newer than the TiVì on this TV, which would turn it down: TiVì lists the ones it has. */
+    boolean knows(Theme t){return !linked||t==Theme.now||!t.id.equals(Theme.BEAM)||book.getString("themes","").contains(","+t.id+",");}
+    /** Light, dark or by the sun can be chosen here: always without TiVì, else if its version has them. */
+    boolean modes(){return !linked||book.getBoolean("modes",false);}
+    /** The theme and the mode chosen here, for TiVì too (null: not touched). Kept until TiVì has them. */
+    void look(String id,String mode){
+        SharedPreferences.Editor e=book.edit();if(id!=null)e.putString("theme_out",id);if(mode!=null)e.putString("mode_out",mode);e.apply();changed();
+    }
 
     private void watch(){
         if(watching)return;
@@ -79,18 +85,28 @@ final class Suite {
         catch(Exception e){return null;}
     }
 
+    private void hand(String method,String key){
+        String out=book.getString(key,null);if(out!=null&&call(method,out)!=null&&out.equals(book.getString(key,null)))book.edit().remove(key).apply();
+    }
     /** Hands TiVì what changed here and takes what is newer there. On `quick` only. */
     private void exchange(){
-        String out=book.getString("theme_out",null);
-        if(out!=null&&call("theme",out)!=null&&out.equals(book.getString("theme_out",null)))book.edit().remove("theme_out").apply();
+        hand("theme","theme_out");hand("themeMode","mode_out");
         Bundle state=call("state",null);
         boolean now=state!=null,look=now!=linked;
         // TiVì not answering just now is not TiVì gone.
         if(!now&&linked&&app.getPackageManager().resolveContentProvider(AUTHORITY,0)!=null)return;
-        linked=now;share=now&&state.getBoolean("share");book.edit().putBoolean("linked",linked).putBoolean("share",share).apply();
+        linked=now;share=now&&state.getBoolean("share");book.edit().putBoolean("linked",linked).putBoolean("share",share).putString("themes",now?","+state.getString("themes","")+",":"").apply();
         if(now){
             String theme=state.getString("theme","");
-            if(!book.contains("theme_out")&&Theme.known(theme)&&!theme.equals(prefs.getString(Theme.KEY,""))){prefs.edit().putString(Theme.KEY,theme).apply();look=true;}
+            // A TiVì before the light versions says nothing of the mode: its themes are dark, but for one.
+            String mode=state.getString("themeMode");book.edit().putBoolean("modes",mode!=null).apply();
+            if(mode==null)book.edit().remove("mode_out").apply();
+            if(!book.contains("theme_out")&&!book.contains("mode_out")&&Theme.id(theme)!=null){
+                String was=Theme.mode(prefs);SharedPreferences.Editor e=prefs.edit().putString(Theme.KEY,theme);
+                if(mode==null)e.remove(Theme.MODE).remove(Theme.TOLD_AT);
+                else e.putString(Theme.MODE,mode).putBoolean(Theme.TOLD,state.getBoolean("themeLight")).putLong(Theme.TOLD_AT,System.currentTimeMillis());
+                e.apply();look|=Theme.read(app,prefs)!=Theme.now||!was.equals(Theme.mode(prefs));
+            }
             if(prefs.getBoolean(SHARE,true))try{look|=merge(new JSONObject(state.getString("launcher","{}")));}catch(JSONException|RuntimeException e){Diag.warn("Suite","settings not merged: "+e.getClass().getSimpleName());}
         }
         if(look){main.post(()->{if(listener!=null)listener.suiteChanged(true);});}

@@ -19,7 +19,7 @@ Android TV.
   name and colour; OK switches to it and Home comes back) and *Control* (Wi-Fi, picture and sound,
   accessories, settings). Left and Right turn the pages; your apps stay underneath.
 - **Every app, one tab away.** *Apps* lists everything installed on the TV, hidden apps included.
-- **One look with TiVì.** The same seven colour themes, top bar and focus as the TiVì app (Settings → Appearance), and
+- **One look with TiVì.** The same five themes (three of them light, dark or by the sun), top bar and focus as the TiVì app (Settings → Appearance), and
   the same Settings page: categories on the left, their rows on the right. The
   background is the theme's own.
 - **Works with the TiVì app.** With TiVì on the same TV, the theme is one for both, Home can show your favourite

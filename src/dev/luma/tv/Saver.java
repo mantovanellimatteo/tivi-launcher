@@ -116,7 +116,7 @@ final class Saver extends FrameLayout {
 
     private View info(JSONObject o){
         LinearLayout box=new LinearLayout(getContext());box.setOrientation(LinearLayout.VERTICAL);boolean series=o.optBoolean("series");
-        TextView kind=text(series?"SERIES · RECENTLY ADDED":"FILM · RECENTLY ADDED",14,Theme.now.bright,"sans-serif-medium");box.addView(kind);
+        TextView kind=text(series?"SERIES · RECENTLY ADDED":"FILM · RECENTLY ADDED",14,Theme.dark().bright,"sans-serif-medium");box.addView(kind);
         TextView title=text(L.v(Suite.text(o,"title")),36,Color.WHITE,"bold");title.setSingleLine(false);title.setMaxLines(2);box.addView(title,below(8));
         ArrayList<String> parts=new ArrayList<>();double rating=o.optDouble("rating",0);
         if(rating>0)parts.add("★ "+String.format(Lang.locale(),"%.1f",rating));
@@ -176,7 +176,7 @@ final class Saver extends FrameLayout {
         s.setShader(new LinearGradient(0,BH*.5f,0,BH,0,0xB3000000,Shader.TileMode.CLAMP));c.drawRect(all,s);
         s.setShader(new RadialGradient(BW,0,BW*.42f,0x99000000,0,Shader.TileMode.CLAMP));c.drawRect(all,s);
         if(!wide){
-            float k=BW/960f,w=POSTER_W*k,h=POSTER_H*k,x=rtl?BW-56*k-w:56*k,y=BH-48*k-h;RectF d=new RectF(x,y,x+w,y+h);Path round=new Path();round.addRoundRect(d,16*k,16*k,Path.Direction.CW);
+            float k=BW/960f,w=POSTER_W*k,h=POSTER_H*k,x=rtl?BW-56*k-w:56*k,y=BH-48*k-h;RectF d=new RectF(x,y,x+w,y+h);Path round=new Path();round.addRoundRect(d,Theme.corner(16)*k,Theme.corner(16)*k,Path.Direction.CW);
             c.save();c.clipPath(round);crop(c,src,d,p);c.restore();
         }
         return out;

@@ -11,7 +11,7 @@ public final class SaverDream extends DreamService {
     @Override public void onAttachedToWindow(){
         super.onAttachedToWindow();setInteractive(false);setFullscreen(true);
         // Without Home running, the theme has not been read yet.
-        Theme.now=Theme.ALL[Theme.index(getSharedPreferences("luma",MODE_PRIVATE).getString(Theme.KEY,""))];
+        Theme.now=Theme.read(this,getSharedPreferences("luma",MODE_PRIVATE));
         saver=new Saver(this);setContentView(saver);
     }
     @Override public void onDreamingStarted(){super.onDreamingStarted();if(saver!=null)saver.start();}

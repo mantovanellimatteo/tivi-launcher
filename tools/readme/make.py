@@ -92,7 +92,7 @@ PILE = "rotateX(50deg) rotateZ(-32deg)"
 
 def cover():
     s = scene(720, 160, "rotateY(-24deg) rotateX(7deg) rotateZ(1.5deg)",
-              tv("salvaschermo.jpg", 560, 330, -150, -260), tv("canali-natale.jpg", 520, 400, 320, -150), tv("home-vetro.jpg", 740, 0, 20, 60))
+              tv("salvaschermo.jpg", 560, 330, -150, -260), tv("canali-satellite.jpg", 520, 400, 320, -150), tv("home-vetro.jpg", 740, 0, 20, 60))
     return 1600, 800, f'''<div class="card" style="width:1600px;height:800px"><div class="scene">{s}</div>
 <div class="txt" style="left:76px;width:570px"><div style="display:flex;align-items:center;gap:34px">{icon(168)}<div style="width:270px">{lettering()}</div></div>
 <h1 style="font-size:50px;margin:46px 0 16px">La Home della TV,<br>in sintonia con TiVì.</h1>
@@ -128,7 +128,7 @@ def tile(sign, colours, side):
 
 
 def numbers():
-    v = [("link", PURPLE, "1 suite", "TiVì e il launcher,<br>un solo stile"), ("theme", BLUE, "7 temi", "Gli stessi di TiVì,<br>cambiano insieme"),
+    v = [("link", PURPLE, "1 suite", "TiVì e il launcher,<br>un solo stile"), ("theme", BLUE, "5 temi", "Gli stessi di TiVì,<br>cambiano insieme"),
          ("tv", TEAL, "Android 8+", "Google TV<br>e Android TV"), ("none", ORANGE, "0 pubblicità", "Nessun account,<br>nessun tracciamento"),
          ("globe", GREEN, "19 lingue", "Segue quella<br>della TV")]
     t = "".join(f'''<div style="flex:1;border-radius:26px;padding:26px;background:linear-gradient(160deg,#1B1E37,#0E1020);border:1.5px solid rgba(255,255,255,.13)">
@@ -147,7 +147,7 @@ PICTURES = {
     "insieme": lambda: panel(
         "Insieme a TiVì", "I tuoi canali,<br>già nella Home.", "I preferiti di TiVì con il programma in onda e quanto manca. Premi OK e sei sul canale.",
         ["Canali preferiti", "In onda ora", "Un solo tema"],
-        scene(740, 60, LEFT, tv("home-natale.jpg", 520, 400, -80, -220), tv("canali-vetro.jpg", 750, 20, 70, 50))),
+        scene(740, 60, LEFT, tv("home-chiaro.jpg", 520, 400, -80, -220), tv("canali-vetro.jpg", 750, 20, 70, 50))),
     "casa": lambda: panel(
         "Home Assistant", "La casa,<br>a portata di telecomando.", "Luci, tapparelle, sensori e telecamere nella Home, e una scena cinema a un tasto di distanza.",
         ["Un QR e sei collegato", "Fino a 8 riquadri", "Scena cinema"],
@@ -161,9 +161,9 @@ PICTURES = {
         ["Ultime aggiunte", "Orologio", "Meteo"],
         scene(740, 60, LEFT, tv("home-vetro.jpg", 520, 400, -80, -220), tv("salvaschermo.jpg", 750, 20, 70, 50))),
     "temi": lambda: panel(
-        "Sette temi", "Cambi abito a TiVì,<br>cambia anche la Home.", "Scegli il tema in una delle due app e l'altra la segue: vetro, tinte scure, un tema chiaro e il Natale.",
-        ["Vetro", "Natale", "Viola", "Mattone"],
-        scene(120, 245, PILE, tv("canali-viola.jpg", 580, 0, 60, -130), tv("home-vetro.jpg", 580, 0, 60, 20), tv("home-natale.jpg", 580, 0, 60, 170)), "right:36px", 600),
+        "Cinque temi", "Cambi abito a TiVì,<br>cambia anche la Home.", "Scegli il tema in una delle due app e l'altra la segue: tinte piatte chiare o scure, anche col sole, vetro liquido e blu satellite.",
+        ["Chiaro o scuro", "Automatico", "Vetro liquido", "Blu satellite"],
+        scene(120, 245, PILE, tv("canali-viola.jpg", 580, 0, 60, -130), tv("home-vetro.jpg", 580, 0, 60, 20), tv("home-chiaro.jpg", 580, 0, 60, 170)), "right:36px", 600),
     "p-scarica": lambda: button("Scarica l'APK", 230, "#8F6BFF,#4B7BFF"),
     "p-installa": lambda: button("Come si installa", 240),
     "p-novita": lambda: button("Novità", 140),
@@ -182,7 +182,7 @@ EN = {
     "copertina": {"La Home della TV,<br>in sintonia con TiVì.": "The TV's home screen,<br>in tune with TiVì.",
                   "Le tue app, i tuoi canali e niente pubblicità. Stesso stile, stesso tema e stesse impostazioni, su tutte le TV di casa.":
                   "Your apps, your channels and no ads. Same style, same theme and same settings, on every TV in the house."},
-    "numeri": {"TiVì e il launcher,<br>un solo stile": "TiVì and the launcher,<br>one style", "7 temi": "7 themes", "Gli stessi di TiVì,<br>cambiano insieme": "The same as TiVì's,<br>they change together",
+    "numeri": {"TiVì e il launcher,<br>un solo stile": "TiVì and the launcher,<br>one style", "5 temi": "5 themes", "Gli stessi di TiVì,<br>cambiano insieme": "The same as TiVì's,<br>they change together",
                "Google TV<br>e Android TV": "Google TV<br>and Android TV", "0 pubblicità": "0 ads", "Nessun account,<br>nessun tracciamento": "No account,<br>no tracking",
                "19 lingue": "19 languages", "Segue quella<br>della TV": "Follows<br>the TV's own"},
     "insieme": {"Insieme a TiVì": "Together with TiVì", "I tuoi canali,<br>già nella Home.": "Your channels,<br>right on Home.",
@@ -197,9 +197,9 @@ EN = {
     "salvaschermo": {"Salvaschermo": "Screensaver", "Anche a riposo,<br>è bella da vedere.": "Lovely to look at,<br>even at rest.",
                      "Ora, meteo e le ultime aggiunte di TiVì a tutto schermo. Nella Home o su tutta la TV.": "Time, weather and TiVì's latest additions in full screen. On Home or across the whole TV.",
                      "Ultime aggiunte": "Latest additions", "Orologio": "Clock", "Meteo": "Weather"},
-    "temi": {"Sette temi": "Seven themes", "Cambi abito a TiVì,<br>cambia anche la Home.": "Dress up TiVì,<br>and Home follows.",
-             "Scegli il tema in una delle due app e l'altra la segue: vetro, tinte scure, un tema chiaro e il Natale.": "Pick a theme in either app and the other follows: glass, dark shades, a light one and Christmas.",
-             "Vetro": "Glass", "Natale": "Christmas", "Viola": "Violet", "Mattone": "Brick"},
+    "temi": {"Cinque temi": "Five themes", "Cambi abito a TiVì,<br>cambia anche la Home.": "Dress up TiVì,<br>and Home follows.",
+             "Scegli il tema in una delle due app e l'altra la segue: tinte piatte chiare o scure, anche col sole, vetro liquido e blu satellite.": "Pick a theme in either app and the other follows: flat colours, light or dark or by the sun, liquid glass and satellite blue.",
+             "Chiaro o scuro": "Light or dark", "Automatico": "Automatic", "Vetro liquido": "Liquid glass", "Blu satellite": "Satellite blue"},
     "p-scarica": {"Scarica l'APK": "Get the APK"}, "p-installa": {"Come si installa": "How to install"}, "p-novita": {"Novità": "News"}, "p-tivi": {"Scopri TiVì": "Discover TiVì"},
 }
 

@@ -58,8 +58,17 @@ final class TiviWidget extends Widget {
         for(View v:old)grid.removeView(v);
     }
 
+    /** Logos that would vanish on a pale tile. */
+    private static final Set<String> white=new HashSet<>();
+    /** A clear background, and at least a third of what shows nearly white: TiVì's rule (LogoPlate.kt there). */
+    private static boolean white(Bitmap b){
+        int w=b.getWidth(),h=b.getHeight(),seen=0,pale=0;int[] pixels=new int[w*h];b.getPixels(pixels,0,w,0,0,w,h);
+        for(int p:pixels){if(p>>>24<128)continue;seen++;if(Math.min(p>>16&255,Math.min(p>>8&255,p&255))>205)pale++;}
+        return seen>0&&seen<pixels.length*.95&&pale*3>=seen;
+    }
+
     final class ChannelTile extends FrameLayout {
-        Channel channel;final ImageView logo;final TextView name,title;final View track,fill;boolean focused;
+        Channel channel;final ImageView logo;final TextView name,title;final View track,fill;Glyph blank;boolean focused;
         ChannelTile(Channel c,int index){
             super(TiviWidget.this.getContext());channel=c;
             logo=new ImageView(getContext());logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setPadding(px(3),px(3),px(3),px(3));addView(logo,pos(44,44,9,(TILE_H-44)/2));
@@ -72,8 +81,8 @@ final class TiviWidget extends Widget {
             Bitmap known=logos.get(c.logo);
             if(known!=null)logo.setImageBitmap(known);
             else {
-                Glyph g=new Glyph(getContext()).kind("tv").color(ink(0x80));addView(g,pos(24,24,19,(TILE_H-24)/2));final Context app=getContext().getApplicationContext();final int size=px(40);
-                WidgetBoard.IO.execute(()->{Bitmap b=Suite.picture(app,c.logo,size,size);if(b!=null)post(()->{logos.put(c.logo,b);logo.setImageBitmap(b);removeView(g);});});
+                Glyph g=blank=new Glyph(getContext()).kind("tv").color(ink(0x80));addView(g,pos(24,24,19,(TILE_H-24)/2));final Context app=getContext().getApplicationContext();final int size=px(40);
+                WidgetBoard.IO.execute(()->{Bitmap b=Suite.picture(app,c.logo,size,size);if(b!=null){boolean w=white(b);post(()->{logos.put(c.logo,b);if(w)white.add(c.logo);logo.setImageBitmap(b);removeView(g);paint();});}});
             }
         }
         String detail(){
@@ -87,8 +96,9 @@ final class TiviWidget extends Widget {
         void progress(){float p=channel.progress();track.setVisibility(p<0?INVISIBLE:VISIBLE);fill.setVisibility(track.getVisibility());fill.setScaleX(Math.max(0,p));}
         void paint(){
             setBackground(round(focused?focusFill():restFill(),16));int in=focusInk();
-            // Channel logos are mostly white, drawn for dark screens: on a pale tile they get a dark plate.
-            boolean pale=focused?Color.luminance(focusFill())>.4f:light();logo.setBackground(pale?round(0xFF1C1C22,9):null);
+            // White logos, drawn for dark screens, get a dark plate on a pale tile.
+            boolean pale=focused?Color.luminance(focusFill())>.4f:light();logo.setBackground(pale&&white.contains(channel.logo)?round(0xFF1C1C22,9):null);
+            if(blank!=null)blank.color(focused?Theme.alpha(in,0x80):ink(0x80));
             name.setTextColor(focused?in:ink(0xF2));title.setTextColor(focused?Theme.alpha(in,0xA6):ink(0x99));
             track.setBackground(round(focused?Theme.alpha(in,0x33):ink(0x2E),1.5f));fill.setBackground(round(focused?in:Theme.now.primary,1.5f));
         }

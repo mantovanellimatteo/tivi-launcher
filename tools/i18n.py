@@ -19,7 +19,7 @@ PLURALS = {"cs": ["one", "few", "other"], "pl": ["one", "few", "many"], "ru": ["
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 # Text never shown to people: keys, ids, patterns, formats, brand and product names.
 TECH = re.compile(r'^(|[a-z0-9_.:/@\-]+|[A-Z0-9_]+|sans-serif.*|monospace|%.*|#.*|https?://.*|[^A-Za-z]*|.*\\[sdwpDbS].*|.*\$\{.*)$')
-SKIP = set("""Luma|Luma TV|TiVì|Suite|Luma suite|Luma suite share|Luma screensaver|YouTube|YouTube Music|Netflix|PlayStation|PlayStation 5|PlayStation 4|PlayStation 3
+SKIP = set("""themeMode|themeLight|Luma|Luma TV|TiVì|Suite|Luma suite|Luma suite share|Luma screensaver|YouTube|YouTube Music|Netflix|PlayStation|PlayStation 5|PlayStation 4|PlayStation 3
 Xbox|Xbox One|Xbox Series X|Xbox Series S|Xbox Series X|S|Nintendo Switch|Nintendo Switch 2|Steam Deck|NVIDIA SHIELD|Apple TV|Chromecast|Google TV Streamer
 Fire TV|PS5|NintendoSwitch|HH:mm|EEEE, MMMM d|EEE|Miami|Under the Milky Way|Calm Sea, 4K|First Light|Golden Hour|Nova Lane|4K|1440p|1080p|720p|LumaTV
 Luma widgets|OK|HDMI|Ethernet|EEEEMMMMd|lastPoll|UTF-8|en fr es pt-BR pt-PT it de nl pl cs tr""".replace("\n", "|").split("|"))

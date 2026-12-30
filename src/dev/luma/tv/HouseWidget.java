@@ -145,8 +145,8 @@ final class HouseWidget extends Widget implements House.Listener {
             image=new ImageView(getContext());image.setScaleType(ImageView.ScaleType.CENTER_CROP);box.addView(image,new LayoutParams(-1,-1));
             name=text("",12.5f,Color.WHITE,"sans-serif-medium");name.setGravity(Gravity.BOTTOM);name.setPadding(px(12),0,px(12),px(9));
             name.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0,0xB3000000}));box.addView(name,pos(boxW,44,0,boxH-44));
-            GradientDrawable ring=round(0,16);box.setPivotX(width/2f);box.setPivotY(height/2f);
-            control(box,index,1.05f,f->{ring.setStroke(px(3),f?focusFill():0);box.setForeground(ring);},()->HouseWidget.this.hero(thing),()->host.camera(thing));
+            GradientDrawable ring=Theme.rim(16,host.unit(),light());box.setPivotX(width/2f);box.setPivotY(height/2f);
+            control(box,index,1.05f,f->{box.setForeground(f?ring:null);},()->HouseWidget.this.hero(thing),()->host.camera(thing));
         }
         public View view(){return box;}
         public void show(){String n=thing.name.isEmpty()?thing.id:thing.name;if(!n.contentEquals(name.getText())){name.setText(L.v(n));box.setContentDescription(n);}}

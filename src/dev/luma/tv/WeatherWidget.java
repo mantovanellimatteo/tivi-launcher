@@ -49,12 +49,11 @@ final class WeatherWidget extends Widget {
         if(value&&!was)post(tick);
     }
     private void paintFocus(){
-        GradientDrawable bg=round(Theme.card(light()),24);
-        bg.setStroke(Math.max(1,px(focused?3:.8f)),focused?focusFill():Theme.edge(light()));setBackground(bg);
+        setForeground(focused?Theme.rim(24,host.unit(),light()):null);
         animate().cancel();float s=focused?1.04f:1;
         // A modest shadow: the card is large, and its shadow is drawn every frame.
         if(motion())animate().scaleX(s).scaleY(s).translationY(focused?-px(3):0).setDuration(focused?460:300).setInterpolator(focused?spring:ease).start();else{setScaleX(s);setScaleY(s);}
-        setElevation(px(focused?10:0));
+        setElevation(px(Theme.lift(focused?10:0)));
     }
     /** Where the forecast is for (Places), or Miami in the promo demo (Promo). */
     Places.Place place(){return Promo.on?new Places.Place(Promo.city(),"","US",Promo.MIAMI[0],Promo.MIAMI[1]):Places.current(getContext(),host.prefs());}
