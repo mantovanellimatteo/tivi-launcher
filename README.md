@@ -153,6 +153,13 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> Novità per versione
 
+### 1.6
+- **Vetro liquido rifatto**: lo sfondo è grafite, con un po' di luce in alto, e il vetro sta solo dove serve: barra in alto, menu e colonna delle Impostazioni. Il colore lo mettono le locandine e le app.
+- **Barra a due capsule**: le pagine da una parte, le Impostazioni dall'altra.
+- **Selezione**: con questo tema la locandina o l'app scelta si solleva e prende luce, senza anello attorno.
+- **Con TiVì**: è lo stesso vetro della beta di TiVì [**0.9b3**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.9b3). Con le versioni precedenti funziona tutto, ma il vetro delle due app è diverso.
+- **Piccoli ritocchi**: angoli dei pannelli un po' più tondi nei temi piatti.
+
 ### 1.5
 - **Cinque temi nuovi**: **Viola**, **Carta da zucchero** e **Mattone**, piatti e senza aloni, **Vetro liquido**, con lastre trasparenti e bordi che riflettono, e **Blu satellite**, da decoder, con angoli vivi e bagliori.
 - **Chiaro o scuro**: i primi tre hanno due versioni. Con *Automatico* sono chiari di giorno e scuri dal tramonto, calcolato sulla città del meteo, senza Internet.
@@ -160,13 +167,13 @@ Vuoi una TV diversa dalle altre? Lì spegni Impostazioni › Sistema › **Ugual
 - **Con TiVì**: Blu satellite e la scelta fra chiaro e scuro richiedono la beta di TiVì [**0.9b2**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.9b2) o successiva. Con le versioni precedenti, sulle TV collegate, il launcher non li propone e le due app possono avere colori diversi.
 - **Loghi dei canali**: sui riquadri chiari la targhetta scura c'è solo dietro quelli bianchi.
 
+<details>
+<summary><b>Versioni precedenti</b></summary>
+
 ### 1.4
 - **La casa nella Home, con Home Assistant**: luci, prese, tende e tapparelle, scene, script, sensori e telecamere in un nuovo riquadro. Lo colleghi inquadrando un codice con il telefono e scegli tu cosa vedere, con 4, 6 o 8 riquadri per pagina.
 - **Scena cinema**: un pulsante nella barra in alto attiva la scena che hai scelto per i film, diversa per ogni TV.
 - **«Aggiornamento disponibile» come in TiVì**: è un tondo con la freccia accanto alla rotella.
-
-<details>
-<summary><b>Versioni precedenti</b></summary>
 
 ### 1.3.2
 - **Pillola «Novità» come in TiVì**: dopo un aggiornamento compare accanto alla rotella con lo stesso aspetto di quella di TiVì: colore pieno del tema, stelline e la sola scritta «Novità».

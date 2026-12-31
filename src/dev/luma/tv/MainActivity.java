@@ -341,7 +341,7 @@ public final class MainActivity extends Activity {
             tabs.add(tab);
         }
         tabBar = new NavBar(this, unit, tabs); tabBar.placed=this::placePill;
-        root.addView(tabBar, pos(864, NavBar.H, 48, 13));
+        root.addView(tabBar, pos(864, NavBar.H+2*NavBar.PAD, 48, 13-NavBar.PAD));
         clock = text("", 18, 0xF2FFFFFF, "sans-serif-medium"); clock.setGravity(Gravity.END | Gravity.CENTER_VERTICAL); clock.setLetterSpacing(.01f);
         root.addView(clock, pos(130, 36, 782, 18));
         paintChrome();
@@ -951,7 +951,7 @@ public final class MainActivity extends Activity {
     private static final android.view.animation.PathInterpolator PILL_EASE=new android.view.animation.PathInterpolator(.2f,0,0,1);
     /** Keeps the buttons just before Settings, which opens and closes. */
     private void placePill(){
-        int away=tabBar.settingsReach()+px(10);
+        int away=tabBar.settingsReach()+px(Theme.now.glass?10+NavBar.PAD:10);
         if(filmPill!=null){filmPill.setTranslationX(L.rtl()?away:-away);away+=px(33+10);}
         if(updatePill!=null)updatePill.setTranslationX(L.rtl()?away:-away);
     }
@@ -1181,7 +1181,7 @@ public final class MainActivity extends Activity {
     private int wantedCategory;private final Runnable showCategory=()->selectCategory(wantedCategory);
     private void paintCategory(int i){
         if(i>=settingsCategories.size())return;TextView v=(TextView)settingsCategories.get(i);boolean f=v.hasFocus();
-        v.setBackground(shape(f?Theme.focus(light):i==settingsCategory?Theme.tint(light):0,16));int c=f?Theme.onFocus(light):ink(0xFF);v.setTextColor(c);v.getCompoundDrawablesRelative()[0].setTint(c);
+        v.setBackground(shape(f?Theme.focus(light):i==settingsCategory?Theme.chosen(light):0,16));int c=f?Theme.onFocus(light):ink(0xFF);v.setTextColor(c);v.getCompoundDrawablesRelative()[0].setTint(c);
     }
     /** Shows a category's rows. Their descriptions and pictures are worked out only now. */
     private void selectCategory(int index){
@@ -1199,7 +1199,9 @@ public final class MainActivity extends Activity {
     private void settings(boolean focus) {
         final int kept=settingsScroll!=null&&settingsScroll.getTag()==(Object)settingsCategory?settingsScroll.getScrollY():0;
         settingsCategories.clear();
-        FrameLayout side=new FrameLayout(this);side.setTag("still");side.setBackgroundColor(Theme.now.surface);content.addView(side,pos(340,540,0,0));
+        FrameLayout side=new FrameLayout(this);side.setTag("still");side.setBackgroundColor(Theme.now.glass?0:Theme.now.surface);content.addView(side,pos(340,540,0,0));
+        // A slab clear of the screen's edges; what it holds stays where it is.
+        if(Theme.now.glass){View slab=new View(this);slab.setBackground(Theme.slab(Theme.now.surfaceHigh,24,unit));side.addView(slab,pos(314,516,26,10));}
         side.addView(text("Settings",28,ink(0xFF),"sans-serif-medium"),pos(272,36,48,27));
         ScrollView menu=new ScrollView(this);menu.setVerticalScrollBarEnabled(false);menu.setOverScrollMode(View.OVER_SCROLL_NEVER);menu.setVerticalFadingEdgeEnabled(true);menu.setFadingEdgeLength(px(32));
         LinearLayout entries=new LinearLayout(this);entries.setOrientation(LinearLayout.VERTICAL);entries.setPaddingRelative(px(48),px(6),px(20),px(27));entries.setClipChildren(false);entries.setClipToPadding(false);
@@ -1953,10 +1955,10 @@ public final class MainActivity extends Activity {
                 bounds.set((w-bw)/2,(h-bh)/2,(w+bw)/2,(h+bh)/2);p.setAlpha(255);c.drawBitmap(app.banner,null,bounds,p);
             } else drawIcon(c,app.icon,48);
             bounds.set(0,0,w,h);float r=px(Theme.corner(16));
-            if(!Theme.now.flat()){p.setShader(finish);c.drawRoundRect(bounds,r,r,p);p.setShader(null);}
+            if(Theme.now.beam){p.setShader(finish);c.drawRoundRect(bounds,r,r,p);p.setShader(null);}
             if(!Theme.now.beam){
-                // The glass's edge; in a flat theme a hairline, for a tile of the same colour as the background.
-                p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(px(1)/k);p.setColor(Theme.alpha(Theme.now.text,0x24));if(Theme.now.glass){p.setColor(Color.WHITE);p.setShader(Theme.reflection(bounds,false));}float i=px(1)/k/2;bounds.inset(i,i);c.drawRoundRect(bounds,r-i,r-i,p);p.setShader(null);p.setStyle(Paint.Style.FILL);
+                // A hairline, for a tile of the same colour as the background.
+                p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(px(1)/k);p.setColor(Theme.alpha(Theme.now.text,0x24));float i=px(1)/k/2;bounds.inset(i,i);c.drawRoundRect(bounds,r-i,r-i,p);p.setStyle(Paint.Style.FILL);
             }
             c.restore();
         }

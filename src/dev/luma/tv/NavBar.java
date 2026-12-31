@@ -13,6 +13,9 @@ import java.util.List;
  *  frame moves three small views without laying out Home. */
 final class NavBar extends ViewGroup {
     static final float H=46;
+    /** The glass around the pages, and around Settings, reaches this far beyond them; the bar leaves the room for it,
+     *  as what is drawn outside a view may be cut. */
+    static final float PAD=5;
     private static final long MILLIS=450;
     private static final PathInterpolator EASE=new PathInterpolator(.25f,.1f,.25f,1f);
 
@@ -60,7 +63,7 @@ final class NavBar extends ViewGroup {
     void clock(boolean shown){int e=shown?Math.round(62*unit):0;if(e!=end){end=e;if(getWidth()>0){place();snap();}}}
     /** Around the focused capsule, in the theme that has one. */
     private Drawable frame;
-    void theme(){frame=null;logo.setColorFilter(Theme.now.primary,PorterDuff.Mode.MULTIPLY);invalidate();}
+    void theme(){frame=null;logo.setColorFilter(Theme.now.glass?0xFFFFFFFF:Theme.now.primary,PorterDuff.Mode.MULTIPLY);slabs();invalidate();}
 
     /** Where a tab starts when the tabs are open by these amounts; Settings, the last, sits at the far end. */
     private int x(int index,float[] open){
@@ -75,10 +78,11 @@ final class NavBar extends ViewGroup {
     /** How far Settings reaches from the bar's far end, clock included. */
     int settingsReach(){Tab t=tabs.get(tabs.size()-1);return end+t.width(t.open);}
     private void place(){
+        int pad=Math.round(PAD*unit),high=getHeight()-2*pad;
         float[] open=new float[tabs.size()];for(int i=0;i<open.length;i++)open[i]=tabs.get(i).open;
         for(int i=0;i<open.length;i++){Tab t=tabs.get(i);int w=t.width(open[i]),x=x(i,open);if(L.rtl())x=getWidth()-x-w;
-            t.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(getHeight(),MeasureSpec.EXACTLY));
-            t.layout(x,0,x+w,getHeight());t.invalidate();}
+            t.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(high,MeasureSpec.EXACTLY));
+            t.layout(x,pad,x+w,pad+high);t.invalidate();}
         if(placed!=null)placed.run();
     }
     @Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),MeasureSpec.getSize(h));}
@@ -112,15 +116,31 @@ final class NavBar extends ViewGroup {
         }
         shade=f>=1?toShade:fromShade+(toShade-fromShade)*f;shown=f>=1?fill:(int)argb.evaluate(f,fromFill,fill);invalidate();
     }
+    /** Their light runs from top to bottom only, so one of each serves every width while the tabs open. */
+    private final Paint slab=new Paint(Paint.ANTI_ALIAS_FLAG),edge=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private void slabs(){
+        float top=-PAD*unit,bottom=(H+PAD)*unit;edge.setStyle(Paint.Style.STROKE);edge.setStrokeWidth(unit);
+        slab.setShader(new LinearGradient(0,top,0,bottom,0xB84A4A50,0xB8323236,Shader.TileMode.CLAMP));
+        edge.setShader(new LinearGradient(0,top,0,bottom,new int[]{0x80FFFFFF,0x1FFFFFFF,0x14FFFFFF,0x42FFFFFF},new float[]{0,.4f,.75f,1},Shader.TileMode.CLAMP));
+    }
+    private void slab(Canvas c,View first,View last){
+        float pad=PAD*unit,l=Math.min(first.getLeft(),last.getLeft())-pad,r=Math.max(first.getRight(),last.getRight())+pad,b=getHeight()-pad,k=(b+pad)/2,i=unit/2;
+        c.drawRoundRect(l,-pad,r,b,k,k,slab);c.drawRoundRect(l+i,-pad+i,r-i,b-i,k-i,k-i,edge);
+    }
     @Override protected void onDraw(Canvas c){
-        float h=getHeight(),round=Theme.now.beam?2*unit:h/2;
+        // The tabs are drawn next on the same canvas, and have their own place already.
+        int pad=Math.round(PAD*unit);c.save();c.translate(0,pad);paint(c,pad);c.restore();
+    }
+    private void paint(Canvas c,int pad){
+        if(Theme.now.glass){View last=tabs.get(tabs.size()-1),page=null;for(Tab t:tabs)if(t!=last&&t.getVisibility()!=GONE)page=t;if(page!=null)slab(c,tabs.get(0),page);slab(c,last,last);}
+        float h=getHeight()-2*pad,round=Theme.now.beam?2*unit:h/2;
         int lh=Math.round(34*unit),lw=Math.round(39.2f*unit),lx=L.rtl()?getWidth()-lw:0,ly=Math.round((h-lh)/2);logo.setBounds(lx,ly,lx+lw,ly+lh);logo.draw(c);
         if(target<0||Float.isNaN(capX))return;
         // A soft shadow made of stacked halos: a real one is worked out again at every step of the glide.
-        // The flat themes have a mere line of it, attached to the capsule.
-        if(shade>0&&Theme.now.flat()){paint.setColor(Theme.alpha(0xFF000000,Math.round(41*shade)));c.drawRoundRect(capX,unit,capX+capW,h+unit,round,round,paint);}
-        else if(shade>0){paint.setColor(Theme.alpha(0xFF000000,Math.round(19*shade)));for(int k=1;k<=5;k++){float g=k*2.5f*unit;c.drawRoundRect(capX-g,-g+4*unit,capX+capW+g,h+g+4*unit,Theme.now.beam?g:h/2+g,Theme.now.beam?g:h/2+g,paint);}}
+        // The others have a mere line of it, attached to the capsule.
+        if(shade>0&&!Theme.now.beam){paint.setColor(Theme.alpha(0xFF000000,Math.round(41*shade)));c.drawRoundRect(capX,unit,capX+capW,h+unit,round,round,paint);}
+        else if(shade>0){paint.setColor(Theme.alpha(0xFF000000,Math.round(19*shade)));for(int k=1;k<=5;k++){float g=k*2.5f*unit;c.drawRoundRect(capX-g,-g+4*unit,capX+capW+g,h+g+4*unit,g,g,paint);}}
         paint.setColor(shown);c.drawRoundRect(capX,0,capX+capW,h,round,round,paint);
-        if(shade>0&&Theme.now.beam){if(frame==null)frame=Theme.rim(0,unit,false);frame.setBounds(Math.round(capX),0,Math.round(capX+capW),getHeight());frame.setAlpha(Math.round(255*shade));frame.draw(c);}
+        if(shade>0&&Theme.now.beam){if(frame==null)frame=Theme.rim(0,unit,false);frame.setBounds(Math.round(capX),0,Math.round(capX+capW),Math.round(h));frame.setAlpha(Math.round(255*shade));frame.draw(c);}
     }
 }

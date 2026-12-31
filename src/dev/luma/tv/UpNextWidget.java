@@ -171,7 +171,7 @@ final class UpNextWidget extends Widget {
             View shade=new View(c);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x00000000,0x8C000000}));face.addView(shade,new LayoutParams(-1,-1));
             if(item.progress>0){
                 View track=new View(c);track.setBackground(round(0x40FFFFFF,2));face.addView(track,pos(cardW-20,4,10,cardH-12));
-                View fill=new View(c);fill.setBackground(round(Theme.now.primary,2));face.addView(fill,pos((cardW-20)*item.progress,4,10,cardH-12));
+                View fill=new View(c);fill.setBackground(round(Theme.progress(),2));face.addView(fill,pos((cardW-20)*item.progress,4,10,cardH-12));
             }
         }
         GradientDrawable rim=Theme.rim(16,host.unit(),light());rim.setAlpha(0);face.setForeground(rim);

@@ -10,7 +10,8 @@ import java.util.*;
  *  flat ones, light or dark, also by the sun; the liquid glass and the set-top box have one version each. */
 final class Theme {
     final String id,name;
-    /** glass: clear slabs with a veil of light and an edge that reflects. beam: a set-top box's menus, with sharp
+    /** glass: neutral greys, and slabs with an edge that reflects for what lies over the rest (the bar, menus, panels);
+     *  cards are plain, and the focused one lifts and catches the light. beam: a set-top box's menus, with sharp
      *  corners, and the focus is a dark fill in a light frame with two flares. The others are flat. */
     final boolean light,glass,beam;
     final int background,surface,surfaceHigh,primary,onPrimary,text,text2,focusFill,onFocus,bright,onBright;
@@ -21,10 +22,10 @@ final class Theme {
     static final String BEAM="satellite";
     private static final int BEAM_EDGE=0xFF79AEFF;
     static final Theme[] ALL={
-        new Theme("viola","Violet",false,0xFF0E0F13,0xFF1A1B22,0xFF262833,0xFFB9A3FF,0xFF21005D,0xFFF1EFF7,0xFFB4B1C0,0xFFF7F4FF,0xFF14121C,0xFF9B6BFF,0xFFFFFFFF),
+        new Theme("viola","Violet",false,0xFF0E0F13,0xFF1A1B22,0xFF262833,0xFFB9A3FF,0xFF21005D,0xFFF1EFF7,0xFFB4B1C0,0xFFF7F4FF,0xFF14121C,0xFF7C4DFF,0xFFFFFFFF),
         new Theme("zucchero","Slate blue",false,0xFF0C1117,0xFF161E28,0xFF202A36,0xFF93B4D8,0xFF0A1E33,0xFFEDF2F7,0xFFAAB6C3,0xFFEAF1F8,0xFF0F1720,0xFF5FB0FF,0xFF041A33),
         new Theme("mattone","Brick",false,0xFF110D0C,0xFF1D1715,0xFF29211F,0xFFE0866A,0xFF3B0E03,0xFFF6EFEC,0xFFBFB2AD,0xFFFCF3EF,0xFF1C110E,0xFFFF6B3D,0xFF2A0A00),
-        new Theme("vetro","Liquid glass",false,0xFF07070F,0x1AFFFFFF,0x26FFFFFF,0xFF7CC0FF,0xFF001B36,0xFFFFFFFF,0xFFD9DBE6,0xF2FFFFFF,0xFF0B0B14,0xFFE0305A,0xFFFFFFFF),
+        new Theme("vetro","Liquid glass",false,0xFF0B0B0D,0x33787880,0x4D787880,0xFF5EB0FF,0xFF00182E,0xFFFFFFFF,0xFFBCBCC4,0xFFFFFFFF,0xFF1C1C1E,0xFFD70015,0xFFFFFFFF),
         new Theme(BEAM,"Satellite blue",false,0xFF0F2C9C,0xFF12339F,0xFF1A43BE,0xFFA6D0FF,0xFF04134F,0xFFFFFFFF,0xFFD5E2FF,0xFF051352,0xFFFFFFFF,0xFFE4002B,0xFFFFFFFF),
     };
     /** The light versions, in the order of the first of ALL. */
@@ -75,46 +76,63 @@ final class Theme {
     static int ink(boolean light,int alpha){return alpha(light?now.light?now.text:0xFF1D1D1F:now.light?0xFFFFFFFF:now.text,alpha);}
     /** A card or widget at rest. */
     static int card(boolean light){return now.surface;}
-    /** A corner's radius, in the caller's units: nearly none in the sharp theme, wide in the glass one. */
-    static float corner(float radius){return now.beam?Math.min(radius,2):now.glass?radius*1.375f:radius;}
+    /** A corner's radius, in the caller's units: nearly none in the sharp theme. 24 and more is a panel, which the glass
+     *  rounds to its rows' corner plus the margin around them. */
+    static float corner(float radius){return now.beam?Math.min(radius,2):radius>=24?radius*(now.glass?1.5f:28/24f):now.glass?radius*1.125f:radius;}
     /** The colour of a frame around what has the focus. */
     static int frame(boolean light){return now.beam?BEAM_EDGE:focus(light);}
     /** Every filled shape of the launcher: its corners, and what the theme adds to a focused control or a dialog. */
     static GradientDrawable shape(int color,float radius,float unit){
         boolean lit=now.beam&&color==now.focusFill;
-        boolean slab=now.glass&&(color==now.surface||color==tint(false)||color==now.focusFill||color==panel());
-        GradientDrawable d=lit?new Beam(unit):slab?new Slab(unit,corner(radius)*unit,color):new GradientDrawable();d.setColor(color);d.setCornerRadius(Math.round(corner(radius)*unit));
+        boolean slab=now.glass&&color==panel();
+        GradientDrawable d=lit?new Beam(unit):slab?new Slab(unit,corner(radius)*unit):new GradientDrawable();d.setColor(color);d.setCornerRadius(Math.round(corner(radius)*unit));
         if(now.beam&&color==panel())d.setStroke(Math.max(1,Math.round(unit)),BEAM_EDGE);
         return d;
     }
+    /** A slab of glass in a colour of its own. */
+    static GradientDrawable slab(int color,float radius,float unit){GradientDrawable d=new Slab(unit,corner(radius)*unit);d.setColor(color);d.setCornerRadius(Math.round(corner(radius)*unit));return d;}
     /** A frame to lay over a picture that has the focus. */
     static GradientDrawable rim(float radius,float unit,boolean light){
-        GradientDrawable d=now.beam?new Beam(unit):new GradientDrawable();d.setColor(0);d.setCornerRadius(Math.round(corner(radius)*unit));
-        if(!now.beam)d.setStroke(Math.round(3*unit),focus(light));
+        GradientDrawable d=now.beam?new Beam(unit):now.glass?new Lift(unit,corner(radius)*unit):new GradientDrawable();d.setColor(0);d.setCornerRadius(Math.round(corner(radius)*unit));
+        if(now.flat())d.setStroke(Math.round(3*unit),focus(light));
         return d;
     }
-    /** The glass's edge: the light catches it at the top left and, reflected, at the bottom right. */
-    static Shader reflection(RectF r,boolean strong){
-        return new LinearGradient(r.left,r.top,r.right,r.bottom,strong?new int[]{0xFFFFFFFF,0x80FFFFFF,0x66FFFFFF,0xE6FFFFFF}:new int[]{0x99FFFFFF,0x1FFFFFFF,0x0FFFFFFF,0x6BFFFFFF},new float[]{0,.32f,.68f,1},Shader.TileMode.CLAMP);
+    /** The glass's edge: vivid at the top left, hardly there half way, a reflection at the bottom. */
+    private static Shader edge(RectF r){
+        return new LinearGradient(r.left,r.top,r.left+r.height()*.35f,r.bottom,new int[]{0x9EFFFFFF,0x29FFFFFF,0x1AFFFFFF,0x57FFFFFF},new float[]{0,.35f,.7f,1},Shader.TileMode.CLAMP);
     }
-    /** One colour seen through another. */
-    private static int over(int top,int under){
-        float t=Color.alpha(top)/255f,u=Color.alpha(under)/255f*(1-t),a=t+u;if(a<=0)return 0;
-        return Color.argb(Math.round(a*255),Math.round((Color.red(top)*t+Color.red(under)*u)/a),Math.round((Color.green(top)*t+Color.green(under)*u)/a),Math.round((Color.blue(top)*t+Color.blue(under)*u)/a));
-    }
-    /** A slab of glass: its colour under a veil of light from above, in one pass as the cards are large, and the edge.
-     *  GradientDrawable gives the outline, for clipping and shadows. */
+    /** The edge of what is lifted by the focus. */
+    private static Shader lit(float top,float bottom){return new LinearGradient(0,top,0,bottom,new int[]{0xFFFFFFFF,0xB8FFFFFF,0xE6FFFFFF},null,Shader.TileMode.CLAMP);}
+    /** A slab of glass: its colour, a sheen from above and the edge. GradientDrawable gives the outline, for clipping and
+     *  shadows. */
     private static final class Slab extends GradientDrawable {
-        private final float radius,line;private final int color;private final boolean strong;private final RectF r=new RectF();
-        private final Paint fill=new Paint(Paint.ANTI_ALIAS_FLAG),edge=new Paint(Paint.ANTI_ALIAS_FLAG);
-        Slab(float unit,float radius,int color){this.radius=radius;this.color=color;strong=color==now.focusFill;line=(strong?1.5f:1)*unit;edge.setStyle(Paint.Style.STROKE);edge.setStrokeWidth(line);}
+        private final float radius,line;private final RectF r=new RectF();
+        private final Paint sheen=new Paint(Paint.ANTI_ALIAS_FLAG),edge=new Paint(Paint.ANTI_ALIAS_FLAG);
+        Slab(float unit,float radius){this.radius=radius;line=unit;edge.setStyle(Paint.Style.STROKE);edge.setStrokeWidth(line);}
         @Override protected void onBoundsChange(Rect b){
             super.onBoundsChange(b);r.set(b);
-            fill.setShader(new LinearGradient(0,r.top,0,r.bottom,new int[]{over(0x29FFFFFF,color),over(0x05FFFFFF,color),over(0x0FFFFFFF,color)},null,Shader.TileMode.CLAMP));edge.setShader(reflection(r,strong));
+            sheen.setShader(new LinearGradient(0,r.top,0,r.top+r.height()*.35f,0x1AFFFFFF,0x00FFFFFF,Shader.TileMode.CLAMP));edge.setShader(edge(r));
         }
         @Override public void draw(Canvas c){
-            if(r.isEmpty())return;float k=Math.min(radius,Math.min(r.width(),r.height())/2),i=line/2;
-            c.drawRoundRect(r,k,k,fill);c.drawRoundRect(r.left+i,r.top+i,r.right-i,r.bottom-i,k-i,k-i,edge);
+            super.draw(c);if(r.isEmpty())return;float k=Math.min(radius,Math.min(r.width(),r.height())/2),i=line/2;
+            c.drawRoundRect(r,k,k,sheen);c.drawRoundRect(r.left+i,r.top+i,r.right-i,r.bottom-i,k-i,k-i,edge);
+        }
+    }
+    /** The glass theme's focus over a picture: no ring, the card catches the light. A stroke, once set, takes the place
+     *  of its edge (an app held in the hand). */
+    private static final class Lift extends GradientDrawable {
+        private final float radius,line;private final RectF r=new RectF();private boolean stroked;
+        private final Paint sheen=new Paint(Paint.ANTI_ALIAS_FLAG),edge=new Paint(Paint.ANTI_ALIAS_FLAG);
+        Lift(float unit,float radius){this.radius=radius;line=2*unit;edge.setStyle(Paint.Style.STROKE);edge.setStrokeWidth(line);}
+        @Override public void setStroke(int width,int color){stroked=color!=now.focusFill;super.setStroke(stroked?width:0,color);invalidateSelf();}
+        @Override protected void onBoundsChange(Rect b){
+            super.onBoundsChange(b);r.set(b);
+            sheen.setShader(new LinearGradient(0,r.top,0,r.top+r.height()*.45f,0x33FFFFFF,0x00FFFFFF,Shader.TileMode.CLAMP));edge.setShader(lit(r.top,r.bottom));
+        }
+        @Override public void draw(Canvas c){
+            super.draw(c);int a=getAlpha();if(r.isEmpty()||a==0)return;float k=Math.min(radius,Math.min(r.width(),r.height())/2),i=line/2;
+            sheen.setAlpha(a);c.drawRoundRect(r,k,k,sheen);
+            if(!stroked){edge.setAlpha(a);c.drawRoundRect(r.left+i,r.top+i,r.right-i,r.bottom-i,k-i,k-i,edge);}
         }
     }
     /** A light frame with a flare in the middle of its upper and lower sides. */
@@ -134,14 +152,14 @@ final class Theme {
             }
         }
     }
-    /** The ring of a focused pill, drawn inside its edge as TiVì does; the glass theme has a thin one at rest too. Null: none. */
+    /** The ring of a focused pill, drawn inside its edge as TiVì does. Null: none. */
     static android.graphics.drawable.Drawable ring(boolean focused,float unit){
-        if(!focused&&!now.glass)return null;
+        if(!focused)return null;
         if(now.beam)return rim(0,unit,false);
-        final float w=(focused?3:1)*unit;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(w);p.setColor(now.focusFill);
+        final float w=(now.glass?2:3)*unit;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(w);p.setColor(now.focusFill);
         return new android.graphics.drawable.Drawable(){
             @Override protected void onBoundsChange(Rect b){
-                if(now.glass)p.setShader(reflection(new RectF(b),focused));
+                if(now.glass)p.setShader(lit(b.top,b.bottom));
             }
             @Override public void draw(Canvas c){RectF r=new RectF(getBounds());r.inset(w/2,w/2);c.drawRoundRect(r,r.height()/2,r.height()/2,p);}
             @Override public void setAlpha(int a){}
@@ -150,28 +168,31 @@ final class Theme {
         };
     }
     /** A control on a card, a settings row. */
-    static int tint(boolean light){return light?0x0F0B1220:0x14FFFFFF;}
+    static int tint(boolean light){return light?0x0F0B1220:now.glass?0x33787880:0x14FFFFFF;}
+    /** What is chosen but has not the focus. */
+    static int chosen(boolean light){return now.glass?0x52FFFFFF:tint(light);}
+    /** How far something has got, on a card: the glass theme leaves the colour to the pictures. */
+    static int progress(){return now.glass?0xFFFFFFFF:now.primary;}
     /** The focused control or ring. A dark theme's near-white would vanish on a pale photo: dark there. */
     static int focus(boolean light){return light&&!now.light?0xFF1D1D1F:now.focusFill;}
     static int onFocus(boolean light){return light&&!now.light?0xFFFFFFFF:now.onFocus;}
     /** Menus and dialogs. Always dark, as their text is white in every theme (TiVì does the same over a film). */
-    static int panel(){return now.glass?0xF01B1B28:alpha(dark().surfaceHigh,0xFA);}
+    static int panel(){return now.glass?0xF528282B:alpha(dark().surfaceHigh,0xFA);}
     /** A switch: its track and its knob. onFill: the row under it is the focus colour. */
-    static int track(Theme t,boolean on,boolean darkInk){return on?t.primary:darkInk?0x2E0B1220:0x2EFFFFFF;}
-    static int knob(Theme t,boolean on){return on?t.onPrimary:t.light?0xFFFFFFFF:t.text2;}
+    static int track(Theme t,boolean on,boolean darkInk){return on?t.glass?0xFF30D158:t.primary:darkInk?0x2E0B1220:0x2EFFFFFF;}
+    static int knob(Theme t,boolean on){return on?t.glass?0xFFFFFFFF:t.onPrimary:t.light?0xFFFFFFFF:t.text2;}
 
     /** The background under the screensaver's white clock: a light theme's would hide it. */
     Bitmap night(int w,int h){return version(false).backdrop(w,h);}
-    /** Soft patches of colour behind the glass, which shows only over something: x, y and radius as fractions. */
-    private static final float[][] BLOBS={{.08f,.02f,.55f},{.95f,.05f,.48f},{.88f,1.02f,.52f},{.42f,1.10f,.42f},{0,1,.36f}};
-    private static final int[] BLOB_COLORS={0xFF4B49D8,0xFF0A93B8,0xFFC23A6E,0xFF7A35C4,0xFFC46A1C};
     /** The theme's background, as TiVì draws it. */
     Bitmap backdrop(int w,int h){
         Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);c.drawColor(background);
         if(beam){beams(c,w,h);return b;}
         if(!glass)return b;
-        Paint p=new Paint(Paint.DITHER_FLAG);float r=Math.max(w,h);
-        for(int i=0;i<BLOBS.length;i++){float[] o=BLOBS[i];p.setShader(new RadialGradient(o[0]*w,o[1]*h,o[2]*r,alpha(BLOB_COLORS[i],0x9E),alpha(BLOB_COLORS[i],0),Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);}
+        // Graphite with a little light above: neutral, so that it leaves the colour to the pictures.
+        Paint p=new Paint(Paint.DITHER_FLAG);
+        p.setShader(new LinearGradient(0,0,0,h,new int[]{0xFF26272C,0xFF151619,background},null,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);
+        p.setShader(new RadialGradient(w*.18f,-h*.1f,w*.6f,0x734A5468,0x004A5468,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);
         return b;
     }
     /** The sharp theme's background: a slanting blue, a large round light and three clear circles. */

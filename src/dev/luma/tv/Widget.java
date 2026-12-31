@@ -7,7 +7,7 @@ import android.view.*;
 import android.view.animation.PathInterpolator;
 import android.widget.*;
 
-/** A Home widget: a glass card in the widget row (design units, like the rest of Home). Subclasses add their own
+/** A Home widget: a card in the widget row (design units, like the rest of Home). Subclasses add their own
  *  focusable items; WidgetBoard moves focus between them, across widgets and across pages. */
 abstract class Widget extends FrameLayout {
     final WidgetBoard.Host host;
@@ -17,10 +17,7 @@ abstract class Widget extends FrameLayout {
     boolean active;
     Widget(Context context,WidgetBoard.Host host,float width){
         super(context);this.host=host;w=width;setClipChildren(false);setClipToPadding(false);
-        GradientDrawable card=round(Theme.card(light()),24);
-        if(!Theme.now.glass){setBackground(card);return;}
-        // A large slab is costly to draw at every frame of what glides nearby: the GPU keeps it as a picture.
-        View slab=new View(context);slab.setBackground(card);slab.setLayerType(LAYER_TYPE_HARDWARE,null);addView(slab,new LayoutParams(-1,-1));
+        setBackground(round(Theme.card(light()),24));
     }
     /** Starts or stops the widget's own work (listeners, timers); only the visible page is active. */
     void setActive(boolean value){active=value;}

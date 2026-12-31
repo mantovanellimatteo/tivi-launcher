@@ -100,7 +100,7 @@ final class TiviWidget extends Widget {
             boolean pale=focused?Color.luminance(focusFill())>.4f:light();logo.setBackground(pale&&white.contains(channel.logo)?round(0xFF1C1C22,9):null);
             if(blank!=null)blank.color(focused?Theme.alpha(in,0x80):ink(0x80));
             name.setTextColor(focused?in:ink(0xF2));title.setTextColor(focused?Theme.alpha(in,0xA6):ink(0x99));
-            track.setBackground(round(focused?Theme.alpha(in,0x33):ink(0x2E),1.5f));fill.setBackground(round(focused?in:Theme.now.primary,1.5f));
+            track.setBackground(round(focused?Theme.alpha(in,0x33):ink(0x2E),1.5f));fill.setBackground(round(focused?in:Theme.progress(),1.5f));
         }
     }
 }
