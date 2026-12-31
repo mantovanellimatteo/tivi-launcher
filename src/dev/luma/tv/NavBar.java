@@ -88,13 +88,14 @@ final class NavBar extends ViewGroup {
     @Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),MeasureSpec.getSize(h));}
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){place();if(changed)snap();}
 
-    /** Moves the capsule to a tab (-1: none is lit). focused: solid, with a shadow; else a faint one marks the page. */
+    /** Moves the capsule to a tab. -1: it fades where it is, and appears again under the next tab: the focus is on one
+     *  of the round buttons beside the pages. focused: solid, with a shadow; else a faint one marks the page. */
     void show(int index,boolean focused,int fillColor,int[] textColors,boolean animate){
         boolean same=index==target&&fillColor==fill&&java.util.Arrays.equals(textColors,toColor);
         if(same&&(animate||!moving))return;
-        fromX=capX;fromW=capW;fromFill=target<0?Theme.alpha(fillColor,0):shown;fromShade=shade;
+        fromX=target<0?Float.NaN:capX;fromW=capW;fromFill=target<0?Theme.alpha(fillColor,0):shown;fromShade=shade;
         for(int i=0;i<tabs.size();i++){fromOpen[i]=tabs.get(i).open;fromColor[i]=tabs.get(i).color();toColor[i]=textColors[i];}
-        boolean first=target<0||Float.isNaN(capX);target=index;fill=fillColor;toShade=focused?1:0;
+        boolean first=Float.isNaN(capX);target=index;fill=fillColor;toShade=focused?1:0;
         started=SystemClock.uptimeMillis();
         if(!animate||first||getWidth()==0){snap();return;}
         if(!moving){moving=true;postOnAnimation(step);}
@@ -112,7 +113,9 @@ final class NavBar extends ViewGroup {
         if(getWidth()>0)place();
         if(target>=0&&getWidth()>0){
             float[] end=new float[tabs.size()];end[target]=1;float x=x(target,end),w=tabs.get(target).width(1);if(L.rtl())x=getWidth()-x-w;
-            boolean fresh=Float.isNaN(fromX)||f>=1;capX=fresh?x:fromX+(x-fromX)*f;capW=fresh?w:fromW+(w-fromW)*f;
+            if(f>=1){capX=x;capW=w;}
+            else if(Float.isNaN(fromX)){Tab t=tabs.get(target);capX=t.getLeft();capW=t.getWidth();}
+            else{capX=fromX+(x-fromX)*f;capW=fromW+(w-fromW)*f;}
         }
         shade=f>=1?toShade:fromShade+(toShade-fromShade)*f;shown=f>=1?fill:(int)argb.evaluate(f,fromFill,fill);invalidate();
     }
@@ -135,7 +138,7 @@ final class NavBar extends ViewGroup {
         if(Theme.now.glass){View last=tabs.get(tabs.size()-1),page=null;for(Tab t:tabs)if(t!=last&&t.getVisibility()!=GONE)page=t;if(page!=null)slab(c,tabs.get(0),page);slab(c,last,last);}
         float h=getHeight()-2*pad,round=Theme.now.beam?2*unit:h/2;
         int lh=Math.round(34*unit),lw=Math.round(39.2f*unit),lx=L.rtl()?getWidth()-lw:0,ly=Math.round((h-lh)/2);logo.setBounds(lx,ly,lx+lw,ly+lh);logo.draw(c);
-        if(target<0||Float.isNaN(capX))return;
+        if(Color.alpha(shown)==0||Float.isNaN(capX))return;
         // A soft shadow made of stacked halos: a real one is worked out again at every step of the glide.
         // The others have a mere line of it, attached to the capsule.
         if(shade>0&&!Theme.now.beam){paint.setColor(Theme.alpha(0xFF000000,Math.round(41*shade)));c.drawRoundRect(capX,unit,capX+capW,h+unit,round,round,paint);}

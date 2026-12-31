@@ -689,13 +689,14 @@ public final class MainActivity extends Activity {
         for(int i=index+side;i>=0&&i<tabs.size();i+=side)if(tabs.get(i).getVisibility()==View.VISIBLE)return tabs.get(i);
         return null;
     }
-    /** Slides the capsule under the focused page (solid), or the current one (a faint tint) when focus is elsewhere. */
+    /** Slides the capsule under the focused page (solid), or the current one (a faint tint) when focus is elsewhere; none on a round
+     *  button of the bar, which has a ring of its own. */
     private void moveTabIndicator(boolean animate){
         if(tabBar==null)return;
-        int focused=focusedTab(),lit=focused>=0?focused:pageTab();
+        int focused=focusedTab(),lit=focused>=0?focused:pageTab();boolean round=false;for(View pill:pills())round|=pill.hasFocus();
         int[] colors=new int[tabs.size()];
         for(int i=0;i<colors.length;i++)colors[i]=i==focused?Theme.onFocus(light):ink(i==lit?0xFF:0xB8);
-        tabBar.show(lit,focused>=0,focused>=0?Theme.focus(light):Theme.alpha(ink(0xFF),0x24),colors,animate);
+        tabBar.show(round?-1:lit,focused>=0,focused>=0?Theme.focus(light):Theme.alpha(ink(0xFF),round?0:0x24),colors,animate);
     }
     private FrameLayout overlay;private View overlayReturn;private Runnable overlayCancel;
     private void closeOverlay(boolean cancelled){
@@ -964,6 +965,7 @@ public final class MainActivity extends Activity {
             if(motion())pill.animate().scaleX(scale).scaleY(scale).setDuration(150).setInterpolator(PILL_EASE).start();
             else{pill.setScaleX(scale);pill.setScaleY(scale);} // TiVì's grow at once where animations are off
             if(f)navigationSound(0);
+            pill.post(()->moveTabIndicator(true));
             if(pill==filmPill){if(f)filmSays(House.get(this).filmName());else if(heroKey.startsWith("@film"))showGreeting();}
         });
         pill.setOnKeyListener((v,code,e)->{

@@ -152,19 +152,15 @@ Want one TV to be different? There, turn off Settings › System › **Same on e
 
 ## <img src="docs/readme/i-novita.webp" width="30" align="top" alt=""> What's new
 
+### 1.6.1
+- **Top bar fixed**: on the cinema scene button, on “What's new” and on “Update available”, Home was highlighted too. Now only the button you are on is.
+
 ### 1.6
 - **Liquid glass, redone**: the background is graphite with a little light above, and the glass is only where it helps: the top bar, menus and the Settings column. Posters and apps bring the colour.
 - **A bar in two capsules**: the pages on one side, Settings on the other.
 - **Focus**: with this theme the poster or app you are on lifts and catches the light, with no ring around it.
 - **With TiVì**: it is the same glass as in TiVì's beta [**0.9b3**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.9b3). With earlier versions everything works, but the two apps' glass looks different.
 - **Small touches**: slightly rounder panels in the flat themes.
-
-### 1.5
-- **Five new themes**: **Violet**, **Slate blue** and **Brick**, flat and with no glow, **Liquid glass**, with clear slabs and edges that reflect, and **Satellite blue**, set-top box style, with sharp corners and light flares.
-- **Light or dark**: the first three come in two versions. *Automatic* is light by day and dark from sunset, worked out for the weather's city, with no Internet.
-- **Themes removed**: Black and teal becomes dark Slate blue, Light and blue becomes light Slate blue, Christmas becomes dark Violet.
-- **With TiVì**: Satellite blue and the choice between light and dark need TiVì's beta [**0.9b2**](https://github.com/mantovanellimatteo/tivi/releases/tag/v0.9b2) or later. With earlier versions, on linked TVs the launcher doesn't offer them, and the two apps can have different colours.
-- **Channel logos**: on pale tiles, only white logos get the dark plate.
 
 Earlier versions are in the [Releases](../../releases), in Italian.
 
